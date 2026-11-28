@@ -2,8 +2,8 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PyReels Python School</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -74,11 +74,31 @@ code{font:15px "JetBrains Mono",monospace;background:light-dark(#eef3f9,#0f1b2b)
 .done{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
 .muted{color:var(--mute)}
 .ok-msg{color:var(--good);font-weight:700;margin-top:8px}
-@media (prefers-reduced-motion:no-preference){.today{animation:up .5s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
+.bar{position:fixed;top:0;left:0;height:4px;background:var(--yellow);z-index:9;width:0;transition:width .15s}
+.pyu{display:flex;gap:12px;align-items:flex-end;margin:18px 0 4px}
+.pyu svg{flex:none;width:86px;height:86px}
+.bubble{position:relative;background:var(--card);border-radius:18px;padding:12px 14px;font-weight:600;box-shadow:0 6px 18px rgba(10,30,60,.12)}
+.bubble:after{content:"";position:absolute;left:-8px;bottom:16px;border:8px solid transparent;border-right-color:var(--card);border-left:0}
+.prog{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#4fb0ff);border-radius:999px}
+.lv .prog{margin:0 16px 14px}
+.rank{background:var(--yellow);color:#1b2433;border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px;margin-left:6px}
+.party{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,20,40,.72);padding:20px}
+.party div{background:var(--card);border-radius:24px;padding:26px;max-width:420px;text-align:center}
+.party h2{font-size:32px;margin:8px 0}
+.cf{position:fixed;top:-12px;width:10px;height:14px;border-radius:3px;z-index:30;pointer-events:none}
+.blk.rv{opacity:0;transform:translateY(14px)}.blk.in{opacity:1;transform:none;transition:opacity .45s ease-out,transform .45s ease-out}
+.xp-pop{position:fixed;right:18px;top:64px;z-index:25;background:var(--yellow);color:#1b2433;font-weight:800;border-radius:999px;padding:6px 14px}
+@media (prefers-reduced-motion:no-preference){.today{animation:up .5s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}
+.cf{animation:fall linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.pyu svg{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.xp-pop{animation:pop 1.4s ease-out forwards}@keyframes pop{0%{transform:scale(.5);opacity:0}20%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{transform:translateY(-20px);opacity:0}}}
+@media (prefers-reduced-motion:reduce){.blk.rv{opacity:1;transform:none}.cf{display:none}}
 </style>
 </head>
 <body>
-<div class="top"><b>🐍 PyReels</b><span class="chip" id="streak">🔥 0</span><button id="toHome" aria-label="Home">Home</button><button id="toIndex" aria-label="Index">Index</button></div>
+<div class="bar" id="bar"></div>
+<div class="top"><b>🐍 PyReels</b><span class="chip" id="xp">⭐ 0</span><span class="chip" id="streak">🔥 0</span><button id="toHome" aria-label="Home">Home</button><button id="toIndex" aria-label="Index">Index</button></div>
 <main id="app"><p class="muted" style="padding:30px 0">Load ho raha hai...</p></main>
 <script>
 {
@@ -94,7 +114,12 @@ let SYL = null; const CACHE = {};
 
 async function syllabus() { if (!SYL) SYL = await (await fetch("data/syllabus.json")).json(); return SYL; }
 async function lessonsOf(n) { if (!CACHE[n]) CACHE[n] = await (await fetch("data/L" + n + ".json")).json(); return CACHE[n]; }
-const allWritten = () => SYL.levels.flatMap((l) => l.lessons.map((x) => ({...x, level: l.n})));
+// a written level stays locked until 70% of the level before it is done (it then opens by itself)
+const doneIn = (l) => l.lessons.filter((x) => S.done[x.id]).length;
+const needFor = (l) => { const prev = SYL.levels.find((x) => x.n === l.n - 1); return prev ? Math.ceil(prev.lessons.length * 0.7) : 0; };
+const unlocked = (l) => { if (l.n <= 1) return true; const prev = SYL.levels.find((x) => x.n === l.n - 1);
+  return !!prev && prev.lessons.length > 0 && unlocked(prev) && doneIn(prev) >= needFor(l); };
+const allWritten = () => SYL.levels.filter(unlocked).flatMap((l) => l.lessons.map((x) => ({...x, level: l.n})));
 
 function streak() {
   const days = new Set(Object.values(S.done));
@@ -103,7 +128,39 @@ function streak() {
   while (days.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
-function header() { document.getElementById("streak").textContent = "🔥 " + streak(); }
+function header() { document.getElementById("streak").textContent = "🔥 " + streak(); document.getElementById("xp").textContent = "⭐ " + (S.xp || 0); }
+
+// ---------------------------------------------------------------- motivation: XP, ranks, confetti, Pyu the mascot
+const RANKS = [[0, "Beginner 🌱"], [100, "Coder 🐣"], [250, "Scripter ⚡"], [500, "Builder 🛠️"], [900, "Automator 🤖"], [1500, "Engineer 🚀"], [2500, "AI Engineer 🧠"]];
+const rank = () => RANKS.filter(([x]) => (S.xp || 0) >= x).pop()[1];
+function addXP(key, n) {                       // each lesson / challenge / quiz gives XP only once
+  S.got = S.got || {}; if (S.got[key]) return; S.got[key] = 1; S.xp = (S.xp || 0) + n; save(); header();
+  const el = document.createElement("div"); el.className = "xp-pop"; el.textContent = "+" + n + " XP"; document.body.appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+function confetti(n) {
+  const cols = ["#ffd43b", "#2f6aa8", "#4fb0ff", "#1f9d5b", "#ff7b54", "#c58bff"];
+  for (let i = 0; i < n; i++) { const c = document.createElement("i"); c.className = "cf";
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % cols.length]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3800); }
+}
+const LINES = ["Roz thoda thoda - yahi asli jaadu hai. Aaj bas ek lesson!", "Galti karna seekhne ka hissa hai. Error se mat daro, use padho.",
+  "Jo code tum aaj samjhe, wahi tumhare bots ko chalata hai.", "Har bada AI engineer kabhi print(\"Hello\") se shuru hua tha.",
+  "15 minute aaj = ek nayi superpower kal.", "Code chala ke dekho, badal ke dekho, tod ke dekho - aise hi pakka hota hai.",
+  "Streak mat todna! Kal wala tum aaj wale ko thank you bolega.", "Samajh na aaye to dobara padho - ye race nahi, safar hai."];
+const pyu = (msg) => `<div class="pyu"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 86c10-14 30-10 34-26 4-14-14-18-10-32 4-12 22-16 32-6" fill="none" stroke="#2f6aa8" stroke-width="16" stroke-linecap="round"/>
+<path d="M18 86c10-14 30-10 34-26 4-14-14-18-10-32 4-12 22-16 32-6" fill="none" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 9"/>
+<circle cx="76" cy="24" r="15" fill="#2f6aa8"/><circle cx="71" cy="20" r="4.5" fill="#fff"/><circle cx="82" cy="20" r="4.5" fill="#fff"/><circle cx="72" cy="21" r="2.2" fill="#122033"/><circle cx="83" cy="21" r="2.2" fill="#122033"/>
+<path d="M71 29q5 4 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M89 27l7 2-7 2" stroke="#ff5a6e" stroke-width="2.2" fill="none"/></svg><div class="bubble">${esc(msg)}</div></div>`;
+function checkUnlocks() {                      // a level that just opened gets a celebration screen
+  S.seen = S.seen || [0, 1];
+  const fresh = SYL.levels.filter((l) => l.lessons.length && unlocked(l) && !S.seen.includes(l.n));
+  if (!fresh.length) return;
+  const l = fresh[0]; S.seen.push(l.n); save(); confetti(120);
+  const d = document.createElement("div"); d.className = "party";
+  d.innerHTML = `<div><div style="font-size:54px">🔓</div><h2>Level ${l.n} khul gaya!</h2><p>${esc(l.name)} - ${esc(l.goal)}</p><button class="btn" style="margin-top:12px">Chalo shuru karein →</button></div>`;
+  d.querySelector("button").onclick = () => { d.remove(); location.hash = "l" + l.lessons[0].id; };
+  document.body.appendChild(d);
+}
 
 function mapSVG(levels) {
   const n = levels.length, W = 360, rowH = 46, H = Math.ceil(n / 2) * rowH + 40;
@@ -111,7 +168,7 @@ function mapSVG(levels) {
     return [left ? 60 : 300, 30 + r * rowH + (i % 2) * 18]; });
   const path = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
   const nodes = levels.map((l, i) => { const tot = l.lessons.length, d = l.lessons.filter((x) => S.done[x.id]).length;
-    const state = tot && d === tot ? "full" : d ? "half" : tot ? "open" : "soon";
+    const state = !unlocked(l) ? "soon" : tot && d === tot ? "full" : d ? "half" : tot ? "open" : "soon";
     const fill = {full: "#ffd43b", half: "#8fc1f0", open: "#2f6aa8", soon: "#33506f"}[state];
     const [x, y] = pts[i];
     return `<g><circle cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="#fff" stroke-width="3"/>` +
@@ -128,8 +185,10 @@ async function home() {
   <div class="today"><small>${doneN === all.length ? "Sab likhe hue lessons poore! Naye jaldi aa rahe hain" : "AAJ KA LESSON · Level " + next.level}</small>
   <h2>${esc(next.title)}</h2><p class="muted">⏱️ ${next.mins} min · padho, code chalao, quiz do</p>
   <div class="row"><a class="btn" href="#l${next.id}">${S.done[next.id] ? "Dobara padho" : "Shuru karo →"}</a><a class="btn ghost" href="#index">Poora index</a></div></div>
-  <div class="stats"><div class="stat"><b>${doneN}</b><span>lessons poore</span></div><div class="stat"><b>${streak()}</b><span>din ka streak</span></div><div class="stat"><b>${all.length}</b><span>lessons ready</span></div></div>
-  <p class="muted">Tip: roz isi page ko kholo. Jo lesson poora karo, end mein "Poora hua" dabao - streak aur map dono badhenge.</p>`;
+  ${pyu(LINES[new Date().getDate() % LINES.length])}
+  <div class="stats"><div class="stat"><b>${doneN}</b><span>lessons poore</span></div><div class="stat"><b>${streak()}</b><span>din ka streak</span></div><div class="stat"><b>${S.xp || 0}</b><span>XP · ${esc(rank())}</span></div></div>
+  <p class="muted">Tip: roz isi page ko kholo. Lesson ke end mein "Poora hua" dabao - XP, streak aur map sab badhenge, aur agla level apne aap khulega.</p>`;
+  checkUnlocks();
 }
 
 async function index() {
@@ -137,9 +196,15 @@ async function index() {
   app.innerHTML = `<div class="lh"><small>INDEX</small><h1>Poora syllabus</h1><p class="muted">Har level ek manzil. Khule lessons padho, baaki jaldi aa rahe hain.</p></div>` +
     syl.levels.map((l) => {
       const d = l.lessons.filter((x) => S.done[x.id]).length;
+      if (l.lessons.length && !unlocked(l)) {
+        const prev = syl.levels.find((x) => x.n === l.n - 1);
+        return `<details class="lv locked"><summary><span class="num">${l.n}</span><span><h3>${esc(l.name)} 🔒</h3><p>Tayyar hai! Level ${prev.n} ke ${needFor(l)} lessons poore karo (abhi ${doneIn(prev)}), ye khud khul jayega.</p></span></summary>` +
+          l.lessons.map((x) => `<div class="ls soon"><i>🔒</i><span>${x.id} · ${esc(x.title)}</span><em>${x.mins} min</em></div>`).join("") + `</details>`;
+      }
       const rows = l.lessons.map((x) => `<a class="ls" href="#l${x.id}"><i>${S.done[x.id] ? "✅" : "📘"}</i><span>${x.id} · ${esc(x.title)}</span><em>${x.mins} min</em></a>`).join("") +
         l.planned.map((x) => `<div class="ls soon"><i>🔒</i><span>${esc(x.title)}</span><em>jaldi</em></div>`).join("");
-      return `<details class="lv ${l.lessons.length ? "" : "locked"}" ${l.lessons.length && d < l.lessons.length ? "open" : ""}><summary><span class="num">${l.n}</span><span><h3>${esc(l.name)}</h3><p>${esc(l.goal)}${l.lessons.length ? ` · ${d}/${l.lessons.length} poore` : ""}</p></span></summary>${rows}</details>`;
+      const bar = l.lessons.length ? `<div class="prog"><i style="width:${Math.round(d / l.lessons.length * 100)}%"></i></div>` : "";
+      return `<details class="lv ${l.lessons.length ? "" : "locked"}" ${l.lessons.length && d < l.lessons.length ? "open" : ""}><summary><span class="num">${l.n}</span><span><h3>${esc(l.name)}${l.lessons.length && d === l.lessons.length ? '<span class="rank">Poora ⭐</span>' : ""}</h3><p>${esc(l.goal)}${l.lessons.length ? ` · ${d}/${l.lessons.length} poore` : ""}</p></span></summary>${bar}${rows}</details>`;
     }).join("");
 }
 
@@ -187,11 +252,16 @@ async function lesson(id) {
   const syl = await syllabus(); header();
   const n = Number(id.split("-")[0]); const list = await lessonsOf(n); const L = list.find((x) => x.id === id);
   if (!L) { app.innerHTML = `<p style="padding:30px 0">Ye lesson abhi nahi bana. <a href="#index">Index</a></p>`; return; }
+  if (!unlocked(syl.levels.find((l) => l.n === n))) { app.innerHTML = `<p style="padding:30px 0">🔒 Ye level abhi band hai - pichhle level ke lessons poore karo, ye khud khul jayega. <a href="#index">Index</a></p>`; return; }
   const all = allWritten(), pos = all.findIndex((x) => x.id === id), next = all[pos + 1], lvl = syl.levels.find((l) => l.n === n);
   app.innerHTML = `<div class="lh"><small>LEVEL ${n} · ${esc(lvl.name)} · ${L.mins} min</small><h1>${esc(L.title)}</h1></div>` +
     L.blocks.map((b, k) => block(b, k)).join("") +
     `<div class="done"><button class="btn" id="mark">${S.done[id] ? "✅ Poora ho chuka" : "Poora hua ✅"}</button>${next ? `<a class="btn ghost" href="#l${next.id}">Agla: ${esc(next.title)} →</a>` : ""}</div>`;
   scrollTo(0, 0);
+  const cards = app.querySelectorAll(".blk");          // cards rise in as you scroll
+  cards.forEach((c, i) => { if (i > 2) c.classList.add("rv"); });
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), {rootMargin: "0px 0px -8% 0px"});
+    cards.forEach((c) => io.observe(c)); } else cards.forEach((c) => c.classList.add("in"));
   app.onclick = async (e) => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.run !== undefined) {
@@ -203,7 +273,9 @@ async function lesson(id) {
         if (r.err) html += `<div class="out err">${esc(r.err)}</div>${r.hint ? `<div class="hint">🧭 ${esc(r.hint)}</div>` : ""}`;
         if (b.t === "task" && !r.err) {
           const got = (r.out || "").trim(), want = (b.expect || "").trim();
-          html += !want || got === want || got.split("\n").pop().trim() === want ? `<div class="ok-msg">🎉 Shabaash! Sahi jawab.</div>` : `<div class="hint">Output "${esc(want)}" aana chahiye. Ek baar aur try karo!</div>`;
+          const win = !want || got === want || got.split("\n").pop().trim() === want;
+          html += win ? `<div class="ok-msg">🎉 Shabaash! Sahi jawab.</div>` : `<div class="hint">Output "${esc(want)}" aana chahiye. Ek baar aur try karo!</div>`;
+          if (win) { confetti(60); addXP("t" + id + "-" + k, 5); }
         }
         o.innerHTML = html;
       } catch (err) { o.innerHTML = `<div class="out err">${esc(err.message)}</div>`; }
@@ -214,8 +286,11 @@ async function lesson(id) {
       const k = t.dataset.q, b = L.blocks[k], i = Number(t.dataset.i);
       t.parentElement.querySelectorAll(".opt").forEach((x, j) => { x.classList.toggle("ok", j === b.a); x.classList.toggle("no", j === i && i !== b.a); });
       document.getElementById("why" + k).innerHTML = `<div class="${i === b.a ? "ok-msg" : "hint"}">${i === b.a ? "✅ Sahi!" : "❌ Galat - sahi jawab hara wala hai."}</div><div class="why">${md(b.why)}</div>`;
+      if (i === b.a && !S.got?.["q" + id + "-" + k]) { confetti(18); addXP("q" + id + "-" + k, 2); } else if (i !== b.a) { S.got = S.got || {}; S.got["q" + id + "-" + k] = 1; save(); }
     } else if (t.id === "mark") {
+      const first = !S.done[id];
       S.done[id] = S.done[id] || today(); save(); header(); t.textContent = "✅ Poora ho chuka";
+      if (first) { confetti(140); addXP("l" + id, 10); }
     }
   };
   app.onkeydown = (e) => { if (e.key === "Tab" && e.target.classList.contains("ed")) { e.preventDefault(); const a = e.target, s = a.selectionStart; a.setRangeText("    ", s, a.selectionEnd, "end"); } };
@@ -229,6 +304,8 @@ function route() {
 document.getElementById("toHome").onclick = () => { location.hash = "home"; };
 document.getElementById("toIndex").onclick = () => { location.hash = "index"; };
 addEventListener("hashchange", route);
+addEventListener("scroll", () => { const h = document.documentElement, max = h.scrollHeight - innerHeight;   // reading progress
+  document.getElementById("bar").style.width = (/^#l\d/.test(location.hash) && max > 0 ? Math.min(100, scrollY / max * 100) : 0) + "%"; }, {passive: true});
 route();
 }
 </script>
