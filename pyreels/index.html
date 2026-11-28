@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PyReels Python School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient elder sibling teaching a child - warm, simple, never boring.
+   IDEA: a game's level map: every topic is a stop on one winding road from "computer kya hai" to "AI engineer".
+   PICTURE: the road map itself on the home screen, stops lit as lessons are finished.
+   COLOUR and TYPE: Python's own blue as the ground, its yellow as the one accent; Baloo 2 headings, Hind body, JetBrains Mono code.
+   LAYOUT: one column for the phone, map first, today's lesson right under it, the index one tap away. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0e1724);--card:light-dark(#ffffff,#16233a);--ink:light-dark(#122033,#e8eef7);--mute:light-dark(#5b6b80,#9fb0c6);
+--blue:#2f6aa8;--deep:light-dark(#1c4a7c,#0b1d33);--yellow:#ffd43b;--line:light-dark(#dbe4ef,#24364f);--good:#1f9d5b;--bad:#d9433c;--code:light-dark(#0f1b2b,#0a121e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:var(--deep);color:#fff}
+.top b{font-family:"Baloo 2";font-size:22px;flex:1}
+.top button{background:none;border:0;color:#fff;min-height:44px;padding:0 10px;border-radius:10px}
+.top button:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 80px}
+.hero{background:var(--deep);color:#fff;margin:0 calc(-1*max(4vw,14px));padding:18px max(4vw,14px) 26px}
+.hero h1{font-size:clamp(30px,8vw,44px)}
+.hero p{margin:6px 0 0;color:#cfe0f5}
+.map{width:100%;height:auto;display:block;margin-top:12px}
+.today{background:var(--card);border-radius:22px;padding:20px;margin-top:-14px;box-shadow:0 10px 30px rgba(10,30,60,.15);position:relative}
+.today small{color:var(--mute);font-weight:600}
+.today h2{font-size:28px;margin:4px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--yellow);color:#1b2433;font-weight:700;font-size:17px;text-decoration:none}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-family:"Baloo 2";font-size:30px;line-height:1}
+.stat span{color:var(--mute);font-size:14px}
+.lv{background:var(--card);border-radius:18px;margin:12px 0;overflow:hidden}
+.lv summary{list-style:none;display:flex;gap:14px;align-items:center;padding:16px;cursor:pointer}
+.lv summary::-webkit-details-marker{display:none}
+.num{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-family:"Baloo 2";font-size:22px;background:var(--blue);color:#fff}
+.lv.locked .num{background:var(--line);color:var(--mute)}
+.lv h3{font-size:21px}.lv p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.ls{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);text-decoration:none;min-height:52px}
+.ls i{font-style:normal;width:26px;text-align:center;flex:none}
+.ls span{flex:1}.ls em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
+.ls.soon{color:var(--mute)}
+.lh{padding:22px 0 8px}.lh small{color:var(--blue);font-weight:700}
+.lh h1{font-size:clamp(28px,7vw,40px);margin-top:4px}
+.blk{background:var(--card);border-radius:18px;padding:16px 18px;margin:12px 0}
+.blk p{margin:0}
+.blk h2{font-size:24px}
+.h2{background:none;padding:14px 0 0}
+.term{border-left:6px solid var(--blue)}.term b{color:var(--blue);font-family:"Baloo 2";font-size:19px}
+.tip{border-left:6px solid var(--yellow)}.warn{border-left:6px solid var(--bad)}.real{border-left:6px solid var(--good)}
+.tag{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+code{font:15px "JetBrains Mono",monospace;background:light-dark(#eef3f9,#0f1b2b);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.ed{width:100%;min-height:120px;resize:vertical;border:0;border-radius:14px;padding:14px;background:var(--code);color:#e6edf6;font:15px/1.55 "JetBrains Mono",monospace;tab-size:4}
+.inbox{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:15px "JetBrains Mono",monospace;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.run{background:var(--good);color:#fff}
+.out{white-space:pre-wrap;font:14px/1.5 "JetBrains Mono",monospace;background:var(--code);color:#d7f5df;border-radius:12px;padding:12px;margin-top:10px;overflow-x:auto}
+.out.err{color:#ffc9c4}
+.hint{margin-top:8px;color:var(--bad);font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;min-height:46px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.opt.ok{border-color:var(--good);background:light-dark(#e7f7ee,#123524)}.opt.no{border-color:var(--bad);background:light-dark(#fdeceb,#3a1716)}
+.why{margin-top:8px;color:var(--mute)}
+.done{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+.muted{color:var(--mute)}
+.ok-msg{color:var(--good);font-weight:700;margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.today{animation:up .5s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="top"><b>🐍 PyReels</b><span class="chip" id="streak">🔥 0</span><button id="toHome" aria-label="Home">Home</button><button id="toIndex" aria-label="Index">Index</button></div>
+<main id="app"><p class="muted" style="padding:30px 0">Load ho raha hai...</p></main>
+<script>
+{
+const app = document.getElementById("app");
+const KEY = "pyreels-v1";
+let S = {done: {}};
+try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+const today = () => new Date().toISOString().slice(0, 10);
+let SYL = null; const CACHE = {};
+
+async function syllabus() { if (!SYL) SYL = await (await fetch("data/syllabus.json")).json(); return SYL; }
+async function lessonsOf(n) { if (!CACHE[n]) CACHE[n] = await (await fetch("data/L" + n + ".json")).json(); return CACHE[n]; }
+const allWritten = () => SYL.levels.flatMap((l) => l.lessons.map((x) => ({...x, level: l.n})));
+
+function streak() {
+  const days = new Set(Object.values(S.done));
+  let n = 0, d = new Date();
+  if (!days.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
+  while (days.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function header() { document.getElementById("streak").textContent = "🔥 " + streak(); }
+
+function mapSVG(levels) {
+  const n = levels.length, W = 360, rowH = 46, H = Math.ceil(n / 2) * rowH + 40;
+  const pts = levels.map((l, i) => { const r = Math.floor(i / 2), left = (r % 2 === 0) === (i % 2 === 0);
+    return [left ? 60 : 300, 30 + r * rowH + (i % 2) * 18]; });
+  const path = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+  const nodes = levels.map((l, i) => { const tot = l.lessons.length, d = l.lessons.filter((x) => S.done[x.id]).length;
+    const state = tot && d === tot ? "full" : d ? "half" : tot ? "open" : "soon";
+    const fill = {full: "#ffd43b", half: "#8fc1f0", open: "#2f6aa8", soon: "#33506f"}[state];
+    const [x, y] = pts[i];
+    return `<g><circle cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="#fff" stroke-width="3"/>` +
+      `<text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Baloo 2" font-size="15" fill="${state === "full" ? "#1b2433" : "#fff"}">${l.n}</text>` +
+      `<text x="${x + (x < 180 ? 30 : -30)}" y="${y + 5}" text-anchor="${x < 180 ? "start" : "end"}" font-family="Hind" font-size="13" fill="#cfe0f5">${esc(l.name)}</text></g>`; }).join("");
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Level map"><path d="${path}" fill="none" stroke="#ffd43b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>${nodes}</svg>`;
+}
+
+async function home() {
+  const syl = await syllabus(); header();
+  const all = allWritten(), next = all.find((x) => !S.done[x.id]) || all[all.length - 1];
+  const doneN = all.filter((x) => S.done[x.id]).length;
+  app.innerHTML = `<section class="hero"><h1>Python se AI Engineer tak</h1><p>Roz ek lesson. Bilkul shuru se, pyaar se, poori gehrai ke saath.</p>${mapSVG(syl.levels)}</section>
+  <div class="today"><small>${doneN === all.length ? "Sab likhe hue lessons poore! Naye jaldi aa rahe hain" : "AAJ KA LESSON · Level " + next.level}</small>
+  <h2>${esc(next.title)}</h2><p class="muted">⏱️ ${next.mins} min · padho, code chalao, quiz do</p>
+  <div class="row"><a class="btn" href="#l${next.id}">${S.done[next.id] ? "Dobara padho" : "Shuru karo →"}</a><a class="btn ghost" href="#index">Poora index</a></div></div>
+  <div class="stats"><div class="stat"><b>${doneN}</b><span>lessons poore</span></div><div class="stat"><b>${streak()}</b><span>din ka streak</span></div><div class="stat"><b>${all.length}</b><span>lessons ready</span></div></div>
+  <p class="muted">Tip: roz isi page ko kholo. Jo lesson poora karo, end mein "Poora hua" dabao - streak aur map dono badhenge.</p>`;
+}
+
+async function index() {
+  const syl = await syllabus(); header();
+  app.innerHTML = `<div class="lh"><small>INDEX</small><h1>Poora syllabus</h1><p class="muted">Har level ek manzil. Khule lessons padho, baaki jaldi aa rahe hain.</p></div>` +
+    syl.levels.map((l) => {
+      const d = l.lessons.filter((x) => S.done[x.id]).length;
+      const rows = l.lessons.map((x) => `<a class="ls" href="#l${x.id}"><i>${S.done[x.id] ? "✅" : "📘"}</i><span>${x.id} · ${esc(x.title)}</span><em>${x.mins} min</em></a>`).join("") +
+        l.planned.map((x) => `<div class="ls soon"><i>🔒</i><span>${esc(x.title)}</span><em>jaldi</em></div>`).join("");
+      return `<details class="lv ${l.lessons.length ? "" : "locked"}" ${l.lessons.length && d < l.lessons.length ? "open" : ""}><summary><span class="num">${l.n}</span><span><h3>${esc(l.name)}</h3><p>${esc(l.goal)}${l.lessons.length ? ` · ${d}/${l.lessons.length} poore` : ""}</p></span></summary>${rows}</details>`;
+    }).join("");
+}
+
+const HINTS = {SyntaxError: "Grammar galat hai - quote, bracket ya colon (:) check karo.", IndentationError: "Line ke aage ki space galat hai - if/for/def ke andar 4 space do.",
+  NameError: "Ye naam (variable) bana hi nahi - spelling check karo.", TypeError: "Galat type mix hua - jaise text + number. str() ya int() lagao.",
+  ZeroDivisionError: "0 se bhaag nahi hota.", ValueError: "Value ka format galat - jaise int(\"abc\").", IndexError: "Index list/string ki lambai se bahar hai."};
+
+let py = null, pyLoading = null;
+function loadPy() {
+  if (py) return Promise.resolve(py);
+  if (!pyLoading) pyLoading = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    s.onload = async () => { try { py = await loadPyodide({indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"}); res(py); } catch (e) { rej(e); } };
+    s.onerror = () => rej(new Error("Python load nahi hua - internet check karo")); document.head.appendChild(s); });
+  return pyLoading;
+}
+async function runPy(src, stdin) {
+  const p = await loadPy(); const out = []; const lines = (stdin || "").split("\n");
+  p.setStdout({batched: (s) => out.push(s)}); p.setStderr({batched: (s) => out.push(s)});
+  p.setStdin({stdin: () => (lines.length ? lines.shift() : null)});
+  try { await p.runPythonAsync(src); return {out: out.join("\n"), err: null}; }
+  catch (e) { const msg = String(e.message || e).trim().split("\n"); const last = msg[msg.length - 1];
+    const kind = (last.match(/^(\w+Error)/) || [])[1]; return {out: out.join("\n"), err: last, hint: HINTS[kind] || ""}; }
+}
+
+function codeBox(b, k, task) {
+  return `<textarea class="ed" id="ed${k}" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Python code">${esc(task ? b.starter : b.x)}</textarea>` +
+    `<input class="inbox" id="in${k}" placeholder="Input (input() ke liye, har line ek jawab)" value="${esc(b.stdin || "")}" aria-label="Input">` +
+    `<div class="row"><button class="btn run" data-run="${k}">▶ Run</button><button class="btn ghost" data-reset="${k}">Reset</button></div><div id="out${k}"></div>`;
+}
+function block(b, k) {
+  if (b.t === "h") return `<div class="blk h2"><h2>${md(b.x)}</h2></div>`;
+  if (b.t === "p") return `<div class="blk"><p>${md(b.x)}</p></div>`;
+  if (b.t === "term") return `<div class="blk term"><b>${esc(b.k)}</b><p>${md(b.x)}</p></div>`;
+  if (b.t === "tip") return `<div class="blk tip"><span class="tag">💡 Tip</span><p>${md(b.x)}</p></div>`;
+  if (b.t === "warn") return `<div class="blk warn"><span class="tag">⚠️ Dhyaan do</span><p>${md(b.x)}</p></div>`;
+  if (b.t === "real") return `<div class="blk real"><span class="tag">🏢 Asli duniya mein</span><p>${md(b.x)}</p></div>`;
+  if (b.t === "code") return `<div class="blk"><span class="tag">🐍 Code - chala ke dekho, badal ke dekho</span>${codeBox(b, k)}</div>`;
+  if (b.t === "quiz") return `<div class="blk"><span class="tag">❓ Quiz</span><p>${md(b.q)}</p>${b.o.map((o, i) => `<button class="opt" data-q="${k}" data-i="${i}">${md(o)}</button>`).join("")}<div id="why${k}"></div></div>`;
+  if (b.t === "task") return `<div class="blk tip"><span class="tag">🎯 Challenge</span><p>${md(b.x)}</p>${codeBox(b, k, true)}</div>`;
+  return "";
+}
+
+async function lesson(id) {
+  const syl = await syllabus(); header();
+  const n = Number(id.split("-")[0]); const list = await lessonsOf(n); const L = list.find((x) => x.id === id);
+  if (!L) { app.innerHTML = `<p style="padding:30px 0">Ye lesson abhi nahi bana. <a href="#index">Index</a></p>`; return; }
+  const all = allWritten(), pos = all.findIndex((x) => x.id === id), next = all[pos + 1], lvl = syl.levels.find((l) => l.n === n);
+  app.innerHTML = `<div class="lh"><small>LEVEL ${n} · ${esc(lvl.name)} · ${L.mins} min</small><h1>${esc(L.title)}</h1></div>` +
+    L.blocks.map((b, k) => block(b, k)).join("") +
+    `<div class="done"><button class="btn" id="mark">${S.done[id] ? "✅ Poora ho chuka" : "Poora hua ✅"}</button>${next ? `<a class="btn ghost" href="#l${next.id}">Agla: ${esc(next.title)} →</a>` : ""}</div>`;
+  scrollTo(0, 0);
+  app.onclick = async (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.run !== undefined) {
+      const k = t.dataset.run, b = L.blocks[k], o = document.getElementById("out" + k);
+      t.disabled = true; o.innerHTML = `<div class="out">${py ? "Chal raha hai..." : "Python load ho raha hai (pehli baar 5-10 sec)..."}</div>`;
+      try {
+        const r = await runPy(document.getElementById("ed" + k).value, document.getElementById("in" + k).value);
+        let html = `<div class="out">${esc(r.out || (r.err ? "" : "(koi output nahi)"))}</div>`;
+        if (r.err) html += `<div class="out err">${esc(r.err)}</div>${r.hint ? `<div class="hint">🧭 ${esc(r.hint)}</div>` : ""}`;
+        if (b.t === "task" && !r.err) {
+          const got = (r.out || "").trim(), want = (b.expect || "").trim();
+          html += !want || got === want || got.split("\n").pop().trim() === want ? `<div class="ok-msg">🎉 Shabaash! Sahi jawab.</div>` : `<div class="hint">Output "${esc(want)}" aana chahiye. Ek baar aur try karo!</div>`;
+        }
+        o.innerHTML = html;
+      } catch (err) { o.innerHTML = `<div class="out err">${esc(err.message)}</div>`; }
+      t.disabled = false;
+    } else if (t.dataset.reset !== undefined) {
+      const k = t.dataset.reset, b = L.blocks[k]; document.getElementById("ed" + k).value = b.t === "task" ? b.starter : b.x; document.getElementById("out" + k).innerHTML = "";
+    } else if (t.dataset.q !== undefined) {
+      const k = t.dataset.q, b = L.blocks[k], i = Number(t.dataset.i);
+      t.parentElement.querySelectorAll(".opt").forEach((x, j) => { x.classList.toggle("ok", j === b.a); x.classList.toggle("no", j === i && i !== b.a); });
+      document.getElementById("why" + k).innerHTML = `<div class="${i === b.a ? "ok-msg" : "hint"}">${i === b.a ? "✅ Sahi!" : "❌ Galat - sahi jawab hara wala hai."}</div><div class="why">${md(b.why)}</div>`;
+    } else if (t.id === "mark") {
+      S.done[id] = S.done[id] || today(); save(); header(); t.textContent = "✅ Poora ho chuka";
+    }
+  };
+  app.onkeydown = (e) => { if (e.key === "Tab" && e.target.classList.contains("ed")) { e.preventDefault(); const a = e.target, s = a.selectionStart; a.setRangeText("    ", s, a.selectionEnd, "end"); } };
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  app.onclick = null;
+  if (h === "index") index(); else if (/^l\d+-\d+$/.test(h)) lesson(h.slice(1)); else home();
+}
+document.getElementById("toHome").onclick = () => { location.hash = "home"; };
+document.getElementById("toIndex").onclick = () => { location.hash = "index"; };
+addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
