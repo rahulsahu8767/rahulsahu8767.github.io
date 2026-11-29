@@ -94,12 +94,51 @@ code{font:15px "JetBrains Mono",monospace;background:light-dark(#eef3f9,#0f1b2b)
 .pyu svg{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
 .xp-pop{animation:pop 1.4s ease-out forwards}@keyframes pop{0%{transform:scale(.5);opacity:0}20%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{transform:translateY(-20px);opacity:0}}}
 @media (prefers-reduced-motion:reduce){.blk.rv{opacity:1;transform:none}.cf{display:none}}
+/* doubt + notes side panel */
+.fab{position:fixed;right:14px;bottom:14px;z-index:7;display:flex;gap:8px}
+.fab button,.selbar button{min-height:48px;padding:0 16px;border-radius:999px;border:0;font-weight:700;box-shadow:0 8px 22px rgba(10,30,60,.25)}
+.fab .ask,.selbar .ask{background:var(--yellow);color:#1b2433}.fab .nb,.selbar .nb{background:var(--blue);color:#fff}
+.cnt{background:#fff;color:var(--blue);border-radius:999px;padding:0 7px;margin-left:6px;font-size:13px}
+#side{position:fixed;top:0;right:0;bottom:0;width:min(470px,100vw);background:var(--bg);border-left:1px solid var(--line);z-index:12;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s ease-out;box-shadow:-10px 0 30px rgba(10,30,60,.18)}
+#side.open{transform:none}
+.sh{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--deep);color:#fff}
+.sh button{background:none;border:0;color:#cfe0f5;min-height:44px;padding:0 12px;border-radius:10px;font-weight:700}
+.sh button.on{background:rgba(255,255,255,.16);color:#fff}.sh .x{margin-left:auto;font-size:22px}
+.sb{flex:1;overflow-y:auto;padding:12px 14px}
+.sf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}
+.sf textarea{flex:1;resize:none;height:64px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:16px Hind,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.sf .btn{min-height:64px;padding:0 16px}
+.msg{border-radius:16px;padding:10px 13px;margin:10px 0;line-height:1.55}
+.msg.me{background:var(--blue);color:#fff;margin-left:40px}.msg.ai{background:var(--card);margin-right:10px}
+.ans pre{background:var(--code);color:#e8eef7;padding:10px 12px;border-radius:10px;overflow-x:auto;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre}
+.ans ul{margin:6px 0;padding-left:20px}.ans p{margin:6px 0}
+.ans code{background:rgba(47,106,168,.15);padding:1px 5px;border-radius:6px;font-family:"JetBrains Mono",monospace;font-size:.9em}
+.msg.me code{background:rgba(255,255,255,.2)}
+.note{background:var(--card);border-radius:14px;padding:10px 13px;margin:10px 0;border-left:5px solid var(--yellow)}
+.note .nh{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.note .nh button{margin-left:auto;background:none;border:0;color:var(--mute);min-height:36px;min-width:36px;border-radius:8px}
+.note .nh a{color:var(--blue);font-weight:600}
+.lvn{font-family:"Baloo 2";font-size:18px;margin:16px 0 0;color:var(--blue)}
+.dots:after{content:"...";animation:dots 1.2s steps(4) infinite;display:inline-block;width:1.2em;overflow:hidden;vertical-align:bottom}
+@keyframes dots{from{width:0}to{width:1.2em}}
+.selbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:11;display:none;gap:8px}
+.selbar.show{display:flex}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:var(--deep);color:#fff;border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 8px 22px rgba(10,30,60,.3)}
+@media (min-width:1000px){body.split main{margin-right:490px;margin-left:max(16px,calc((100vw - 490px - 760px)/2))}body.split .top{padding-right:490px}body.split .fab{display:none}}
+@media (max-width:999px){body.split .fab{display:none}}
 </style>
 </head>
 <body>
 <div class="bar" id="bar"></div>
 <div class="top"><b>🐍 PyReels</b><span class="chip" id="xp">⭐ 0</span><span class="chip" id="streak">🔥 0</span><button id="toHome" aria-label="Home">Home</button><button id="toIndex" aria-label="Index">Index</button></div>
 <main id="app"><p class="muted" style="padding:30px 0">Load ho raha hai...</p></main>
+<div class="fab"><button class="ask" id="fabAsk">❓ Doubt</button><button class="nb" id="fabNotes">📒 Notes<span class="cnt" id="ncount">0</span></button></div>
+<div class="selbar" id="selbar"><button class="nb" id="selNote">📝 Notes mein daalo</button><button class="ask" id="selAsk">❓ Iska doubt</button></div>
+<aside id="side" aria-label="Doubt aur Notes">
+  <div class="sh"><button id="tabAsk">❓ Doubt poocho</button><button id="tabNotes">📒 Mere Notes</button><button class="x" id="sideX" aria-label="Band karo">✕</button></div>
+  <div class="sb" id="sideBody"></div>
+  <div class="sf" id="sideFoot"></div>
+</aside>
 <script>
 {
 const app = document.getElementById("app");
@@ -253,6 +292,7 @@ async function lesson(id) {
   const n = Number(id.split("-")[0]); const list = await lessonsOf(n); const L = list.find((x) => x.id === id);
   if (!L) { app.innerHTML = `<p style="padding:30px 0">Ye lesson abhi nahi bana. <a href="#index">Index</a></p>`; return; }
   if (!unlocked(syl.levels.find((l) => l.n === n))) { app.innerHTML = `<p style="padding:30px 0">🔒 Ye level abhi band hai - pichhle level ke lessons poore karo, ye khud khul jayega. <a href="#index">Index</a></p>`; return; }
+  CUR = {id, title: L.title, context: L.blocks.map((b) => [b.k, b.x, b.q, b.why].filter(Boolean).join(": ")).join("\n").slice(0, 2500)};
   const all = allWritten(), pos = all.findIndex((x) => x.id === id), next = all[pos + 1], lvl = syl.levels.find((l) => l.n === n);
   app.innerHTML = `<div class="lh"><small>LEVEL ${n} · ${esc(lvl.name)} · ${L.mins} min</small><h1>${esc(L.title)}</h1></div>` +
     L.blocks.map((b, k) => block(b, k)).join("") +
@@ -296,9 +336,104 @@ async function lesson(id) {
   app.onkeydown = (e) => { if (e.key === "Tab" && e.target.classList.contains("ed")) { e.preventDefault(); const a = e.target, s = a.selectionStart; a.setRangeText("    ", s, a.selectionEnd, "end"); } };
 }
 
+// ---------------------------------------------------------------- doubts + notes (side panel, free Cloudflare AI)
+const TUTOR = "https://pyreels-tutor.rahulsahu-ai.workers.dev";
+let CUR = null, TAB = "ask", BUSY = false;
+const side = document.getElementById("side"), sbody = document.getElementById("sideBody"), sfoot = document.getElementById("sideFoot");
+const inline = (t) => t.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/^#{1,4}\s*(.+)$/, "<b>$1</b>");
+function rich(s) {                                   // small markdown: code blocks, bullet lists, bold, inline code
+  return String(s).split(/```[a-zA-Z]*\n?([\s\S]*?)```/g).map((part, i) => {
+    if (i % 2) return `<pre>${esc(part.replace(/\n$/, ""))}</pre>`;
+    let html = "", list = [];
+    const flush = () => { if (list.length) html += `<ul>${list.map((x) => `<li>${x}</li>`).join("")}</ul>`; list = []; };
+    for (const line of esc(part).split("\n")) {
+      const m = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+      if (m) list.push(inline(m[1])); else { flush(); if (line.trim()) html += `<p>${inline(line)}</p>`; }
+    }
+    flush(); return html;
+  }).join("");
+}
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+async function callAI(path, body) {
+  const r = await fetch(TUTOR + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.text) throw new Error(d.text || "Internet ya AI mein dikkat aayi. Thodi der baad try karo.");
+  return d.text;
+}
+function countNotes() { document.getElementById("ncount").textContent = (S.notes || []).length; }
+function openSide(tab) { TAB = tab; side.classList.add("open"); document.body.classList.add("split"); drawSide(); }
+function closeSide() { side.classList.remove("open"); document.body.classList.remove("split"); }
+function drawSide() {
+  document.getElementById("tabAsk").classList.toggle("on", TAB === "ask");
+  document.getElementById("tabNotes").classList.toggle("on", TAB === "notes");
+  if (TAB === "ask") {
+    const chat = S.chat || [];
+    sbody.innerHTML = (chat.length ? "" : `${pyu("Koi bhi doubt poocho - chhota ya bada. Main aasaan bhasha mein, example ke saath samjhaunga!")}
+      <p class="muted">Tip: lesson mein koi line select karo aur "❓ Iska doubt" dabao.${CUR ? ` Abhi ka lesson: <b>${esc(CUR.title)}</b>` : ""}</p>`)
+      + chat.map((m) => `<div class="msg ${m.role === "user" ? "me" : "ai"} ans">${rich(m.content)}</div>`).join("")
+      + (BUSY ? `<div class="msg ai"><span class="dots">🐍 Pyu soch raha hai</span></div>` : "")
+      + (chat.length ? `<p style="text-align:center"><button class="btn ghost" id="clearChat" style="min-height:40px;font-size:15px">🧹 Chat saaf karo</button></p>` : "");
+    sfoot.innerHTML = `<textarea id="q" placeholder="Apna doubt yahan likho..."></textarea><button class="btn" id="send" ${BUSY ? "disabled" : ""}>Bhejo</button>`;
+    sbody.scrollTop = sbody.scrollHeight;
+  } else {
+    const notes = (S.notes || []).slice().reverse(), groups = {};
+    notes.forEach((x) => (groups[x.title] = groups[x.title] || []).push(x));
+    sbody.innerHTML = notes.length ? Object.entries(groups).map(([t, xs]) => `<div class="lvn">${esc(t)}</div>` + xs.map((x) =>
+      `<div class="note ans"><div class="nh">${esc(x.date)}${x.lid ? ` · <a href="#l${esc(x.lid)}">lesson kholo</a>` : ""}<button data-del="${x.id}" aria-label="Note hatao">🗑</button></div>${rich(x.text)}</div>`).join("")).join("")
+      : `${pyu("Padhte waqt koi bhi line select karo aur 📝 dabao - main uska chhota, saaf note bana ke yahan rakh dunga.")}`;
+    sfoot.innerHTML = `<textarea id="myNote" placeholder="Ya apna note khud likho..."></textarea><button class="btn" id="saveNote">Save</button>`;
+  }
+}
+function addNote(text, raw) {
+  S.notes = S.notes || [];
+  S.notes.push({id: Date.now(), lid: CUR?.id || "", title: CUR?.title || "General", date: today(), text, raw: raw || ""});
+  save(); countNotes(); if (side.classList.contains("open") && TAB === "notes") drawSide();
+}
+async function ask(q) {
+  if (!q || BUSY) return;
+  S.chat = (S.chat || []).concat({role: "user", content: q}).slice(-40); save();
+  BUSY = true; drawSide();
+  try {
+    const a = await callAI("/ask", {q, lesson: CUR?.title || "", context: CUR?.context || "", history: S.chat.slice(-7, -1)});
+    S.chat.push({role: "assistant", content: a}); addXP("ask-" + today() + "-" + S.chat.length, 1);
+  } catch (e) { S.chat.push({role: "assistant", content: "⚠️ " + e.message}); }
+  BUSY = false; save(); if (TAB === "ask") drawSide();
+}
+side.addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.id === "tabAsk") { TAB = "ask"; drawSide(); } else if (t.id === "tabNotes") { TAB = "notes"; drawSide(); }
+  else if (t.id === "sideX") closeSide();
+  else if (t.id === "send") { const q = document.getElementById("q").value.trim(); ask(q); }
+  else if (t.id === "clearChat") { S.chat = []; save(); drawSide(); }
+  else if (t.id === "saveNote") { const v = document.getElementById("myNote").value.trim(); if (v) { addNote(v); toast("✅ Note save hua"); } }
+  else if (t.dataset.del) { if (confirm("Ye note hata dein?")) { S.notes = (S.notes || []).filter((x) => String(x.id) !== t.dataset.del); save(); countNotes(); drawSide(); } }
+});
+side.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && e.target.id === "q") { e.preventDefault(); ask(e.target.value.trim()); } });
+document.getElementById("fabAsk").onclick = () => openSide("ask");
+document.getElementById("fabNotes").onclick = () => openSide("notes");
+// select text in a lesson -> make a note or ask about it
+const selbar = document.getElementById("selbar"); let SEL = "", selT;
+document.addEventListener("selectionchange", () => { clearTimeout(selT); selT = setTimeout(() => {
+  const s = getSelection(), txt = s ? s.toString().trim() : "";
+  const inside = s && s.rangeCount && app.contains(s.anchorNode);
+  if (txt.length >= 6 && inside) { SEL = txt; selbar.classList.add("show"); } else selbar.classList.remove("show");
+}, 200); });
+selbar.addEventListener("pointerdown", (e) => e.preventDefault());       // keep the selection while tapping
+document.getElementById("selNote").onclick = async () => {
+  const txt = SEL; selbar.classList.remove("show"); getSelection().removeAllRanges(); if (!txt) return;
+  toast("📝 Note ban raha hai...");
+  try { addNote(await callAI("/note", {text: txt, lesson: CUR?.title || ""}), txt); toast("✅ Note save hua - 📒 Notes mein dekho"); }
+  catch (e) { addNote(txt, txt); toast("✅ Line note mein save hui (AI abhi busy tha)"); }
+};
+document.getElementById("selAsk").onclick = () => {
+  const txt = SEL; selbar.classList.remove("show"); getSelection().removeAllRanges();
+  openSide("ask"); const q = document.getElementById("q"); q.value = `"${txt.slice(0, 600)}" - ye aasaan bhasha mein samjhao, example ke saath.`; q.focus();
+};
+countNotes();
+
 function route() {
   const h = location.hash.slice(1);
-  app.onclick = null;
+  app.onclick = null; CUR = null; if (side.classList.contains("open")) setTimeout(drawSide, 0);
   if (h === "index") index(); else if (/^l\d+-\d+$/.test(h)) lesson(h.slice(1)); else home();
 }
 document.getElementById("toHome").onclick = () => { location.hash = "home"; };
