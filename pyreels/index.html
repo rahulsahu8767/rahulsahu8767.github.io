@@ -31,7 +31,12 @@ main{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 80px}
 .hero{background:var(--deep);color:#fff;margin:0 calc(-1*max(4vw,14px));padding:18px max(4vw,14px) 26px}
 .hero h1{font-size:clamp(30px,8vw,44px)}
 .hero p{margin:6px 0 0;color:#cfe0f5}
-.map{width:100%;height:auto;display:block;margin-top:12px}
+.map{width:100%;max-width:470px;height:auto;display:block;margin:6px auto 0}
+.journey{background:var(--deep);color:#fff;border-radius:22px;padding:16px 10px 8px;margin-top:16px}
+.journey h3{font-size:22px;padding:0 8px}.journey p{margin:2px 8px 0;color:#cfe0f5;font-size:15px}
+.map a{cursor:pointer}.map a:focus-visible circle.core{stroke:var(--yellow)}
+@media (prefers-reduced-motion:no-preference){.map .pulse{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}}
 .today{background:var(--card);border-radius:22px;padding:20px;margin-top:-14px;box-shadow:0 10px 30px rgba(10,30,60,.15);position:relative}
 .today small{color:var(--mute);font-weight:600}
 .today h2{font-size:28px;margin:4px 0 6px}
@@ -202,29 +207,49 @@ function checkUnlocks() {                      // a level that just opened gets 
 }
 
 function mapSVG(levels) {
-  const n = levels.length, W = 360, rowH = 46, H = Math.ceil(n / 2) * rowH + 40;
-  const pts = levels.map((l, i) => { const r = Math.floor(i / 2), left = (r % 2 === 0) === (i % 2 === 0);
-    return [left ? 60 : 300, 30 + r * rowH + (i % 2) * 18]; });
-  const path = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
-  const nodes = levels.map((l, i) => { const tot = l.lessons.length, d = l.lessons.filter((x) => S.done[x.id]).length;
-    const state = !unlocked(l) ? "soon" : tot && d === tot ? "full" : d ? "half" : tot ? "open" : "soon";
-    const fill = {full: "#ffd43b", half: "#8fc1f0", open: "#2f6aa8", soon: "#33506f"}[state];
-    const [x, y] = pts[i];
-    return `<g><circle cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="#fff" stroke-width="3"/>` +
-      `<text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Baloo 2" font-size="15" fill="${state === "full" ? "#1b2433" : "#fff"}">${l.n}</text>` +
-      `<text x="${x + (x < 180 ? 30 : -30)}" y="${y + 5}" text-anchor="${x < 180 ? "start" : "end"}" font-family="Hind" font-size="13" fill="#cfe0f5">${esc(l.name)}</text></g>`; }).join("");
-  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Level map"><path d="${path}" fill="none" stroke="#ffd43b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>${nodes}</svg>`;
+  // one level per row on a winding road: nodes swing left/right, the road curves between rows (never through a
+  // label), each node has a progress ring; done = gold ✓, current = pulsing, locked = 🔒
+  const W = 360, rowH = 78, top = 40, H = top + levels.length * rowH;
+  const pts = levels.map((l, i) => [i % 2 ? 288 : 72, top + i * rowH]);
+  let road = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i];
+    road += ` C${a} ${b + rowH * 0.7} ${c} ${d - rowH * 0.7} ${c} ${d}`; }
+  const cur = levels.find((l) => unlocked(l) && l.lessons.length && doneIn(l) < l.lessons.length);
+  const nodes = levels.map((l, i) => {
+    const tot = l.lessons.length, d = doneIn(l), open = unlocked(l) && tot > 0, full = open && d === tot, now = l === cur;
+    const [x, y] = pts[i], right = i % 2 === 0, R = now ? 25 : 21, ring = R + 6, C = 2 * Math.PI * ring;
+    const fill = full ? "#ffd43b" : open ? "#2f6aa8" : "#2a3f5a";
+    const mark = full ? "✓" : open ? String(l.n) : "🔒";
+    const sub = !tot ? "jaldi aa raha hai" : !open ? `${tot} lessons · band` : full ? `poora ⭐ ${tot}/${tot}` : `${d}/${tot} lessons`;
+    const subT = (now ? "👉 tum yahan ho · " : "") + sub;
+    const name = l.name.length > 24 ? l.name.slice(0, 23) + "…" : l.name, w = Math.max(name.length * 7.4, subT.length * 6.2) + 24;
+    const lx = right ? x + ring + 10 : x - ring - 10 - w;
+    const node = `<circle cx="${x}" cy="${y}" r="${ring}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/>`
+      + (open && d ? `<circle cx="${x}" cy="${y}" r="${ring}" fill="none" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * d / tot).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>` : "")
+      + (now ? `<circle class="pulse" cx="${x}" cy="${y}" r="${R}" fill="none" stroke="#ffd43b" stroke-width="3"/>` : "")
+      + `<circle class="core" cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="#fff" stroke-width="${open ? 3 : 2}" stroke-opacity="${open ? 1 : .35}"/>`
+      + `<text x="${x}" y="${y + (mark === "🔒" ? 6 : 7)}" text-anchor="middle" font-family="Baloo 2" font-size="${mark === "🔒" ? 16 : 20}" font-weight="700" fill="${full ? "#1b2433" : "#fff"}">${mark}</text>`;
+    const label = `<rect x="${lx}" y="${y - 24}" width="${w}" height="48" rx="14" fill="${now ? "rgba(255,212,59,.16)" : "rgba(255,255,255,.07)"}" stroke="${now ? "rgba(255,212,59,.6)" : "none"}"/>`
+      + `<text x="${lx + 12}" y="${y - 3}" font-family="Baloo 2" font-size="14" font-weight="700" fill="${open ? "#fff" : "#8aa0bb"}">${esc(name)}</text>`
+      + `<text x="${lx + 12}" y="${y + 15}" font-family="Hind" font-size="11.5" fill="${now ? "#ffd43b" : "#9fb4cc"}">${esc(subT)}</text>`;
+    const g = `<g>${node}${label}</g>`;
+    return open ? `<a href="#l${(l.lessons.find((x) => !S.done[x.id]) || l.lessons[0]).id}" aria-label="Level ${l.n}: ${esc(l.name)}">${g}</a>` : g;
+  }).join("");
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Level map">
+    <path d="${road}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="16" stroke-linecap="round"/>
+    <path d="${road}" fill="none" stroke="#ffd43b" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round" opacity=".75"/>${nodes}</svg>`;
 }
 
 async function home() {
   const syl = await syllabus(); header();
   const all = allWritten(), next = all.find((x) => !S.done[x.id]) || all[all.length - 1];
   const doneN = all.filter((x) => S.done[x.id]).length;
-  app.innerHTML = `<section class="hero"><h1>Python se AI Engineer tak</h1><p>Roz ek lesson. Bilkul shuru se, pyaar se, poori gehrai ke saath.</p>${mapSVG(syl.levels)}</section>
+  app.innerHTML = `<section class="hero"><h1>Python se AI Engineer tak</h1><p>Roz ek lesson. Bilkul shuru se, pyaar se, poori gehrai ke saath.</p></section>
   <div class="today"><small>${doneN === all.length ? "Sab likhe hue lessons poore! Naye jaldi aa rahe hain" : "AAJ KA LESSON · Level " + next.level}</small>
   <h2>${esc(next.title)}</h2><p class="muted">⏱️ ${next.mins} min · padho, code chalao, quiz do</p>
   <div class="row"><a class="btn" href="#l${next.id}">${S.done[next.id] ? "Dobara padho" : "Shuru karo →"}</a><a class="btn ghost" href="#index">Poora index</a></div></div>
   ${pyu(LINES[new Date().getDate() % LINES.length])}
+  <section class="journey"><h3>🗺️ Tumhara safar</h3><p>14 manzil: Python ki pehli line se AI Engineer tak. Kisi bhi khule level pe tap karo.</p>${mapSVG(syl.levels)}</section>
   <div class="stats"><div class="stat"><b>${doneN}</b><span>lessons poore</span></div><div class="stat"><b>${streak()}</b><span>din ka streak</span></div><div class="stat"><b>${S.xp || 0}</b><span>XP · ${esc(rank())}</span></div></div>
   <p class="muted">Tip: roz isi page ko kholo. Lesson ke end mein "Poora hua" dabao - XP, streak aur map sab badhenge, aur agla level apne aap khulega.</p>`;
   checkUnlocks();
