@@ -319,7 +319,7 @@ Keep numbers, prices, currencies (USD, INR, $, ₹), phone numbers, emails and U
 French typography: non-breaking space before : ; ? ! and use « … » for quotation marks.
 Spanish typography: use opening ¿ and ¡ correctly.
 Use natural, patient-friendly medical terminology used in the target country.`;
-const S={orModels:[],keys:[],kst:{},models:[],inDir:null,inFiles:null,outDir:null,pages:[],outMem:new Map(),cool:{}};
+const S={tmc:{},orModels:[],keys:[],kst:{},models:[],inDir:null,inFiles:null,outDir:null,pages:[],outMem:new Map(),cool:{}};
 let J=null;
 
 /* ---------- quota / keys ---------- */
@@ -441,8 +441,10 @@ async function subDir(root,rel,create){let d=root;for(const s of rel.split('/').
 async function readIn(p){if(p.url){const r=await fetchHtml(p.url);p.final=r.url;return r.html}if(S.inFiles)return S.inFiles.get(p.rel).text();return (await (await (await subDir(S.inDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
 async function outSize(p){if(!FS)return 0;try{return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).size}catch{return 0}}
 async function readOut(p){if(S.outMem.has(p.rel))return S.outMem.get(p.rel);return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
-async function writeFile(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close()}
-async function writeOut(p,html){if(FS)await writeFile(await subDir(S.outDir,p.rel,true),p.file,html);else S.outMem.set(p.rel,html)}
+async function writeFile(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();try{await w.write(text);await w.close()}catch(e){try{await w.abort()}catch{}throw e}}
+async function writeOut(p,html){if(!FS){S.outMem.set(p.rel,html);return}let last;
+ for(let a=0;a<3;a++){try{await writeFile(await subDir(S.outDir,p.rel,true),p.file,html);S.outMem.delete(p.rel);return}catch(e){last=e;log(`  Saving failed (${e.name}) — retrying with a fresh file handle…`,'warn');await sleep(700*(a+1))}}
+ S.outMem.set(p.rel,html);$('#zipBtn').classList.remove('hidden');log(`⚠ Could not save this page into the folder (${last&&last.message}). The translation is NOT lost — click "Download ZIP" above to save it. Tip: pick an output folder that is not synced by OneDrive / Google Drive.`,'warn')}
 
 /* ---------- Gemini ---------- */
 function sysPrompt(c,p2){const L=c.L;return `You are a senior professional translator and website localizer. Translate English website text into ${L.name} (language code: ${L.code}) at native, publication-ready quality.
@@ -603,7 +605,10 @@ async function updatePage(p,c,sels,action){stage(0);const src=new DOMParser().pa
  if(action==='restore')log(`  ${found} part(s) restored to the English original`,'ok');else{log(`  Re-translating ${found} part(s) from the English original`,'inf');await translateUnits(units,c,false)}
  stage(4);J.subTxt='Saving';ui();finalize(out,c,ctx);await writeOut(p,'<!DOCTYPE html>\n'+out.documentElement.outerHTML);await saveTM();return units.length}
 const tmName=c=>`_sitelocalizer-memory-${c.L.code}.json`;
-async function loadTM(c){J.tm=new Map();if(!FS)return;if(c.fresh){log('Fresh translation: translation memory is ignored for this run','inf');return}try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();J.tm=new Map(Object.entries(JSON.parse(t)));log(`Loaded translation memory: ${J.tm.size} strings (saves API quota)`,'ok')}catch{}}
+async function loadTM(c){const k=c.L.code;if(c.fresh){J.tm=S.tmc[k]=new Map();log('Fresh translation: translation memory is ignored for this run','inf');return}
+ J.tm=S.tmc[k]||(S.tmc[k]=new Map());const had=J.tm.size;if(!FS)return;
+ try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();for(const [a,b] of Object.entries(JSON.parse(t)))if(!J.tm.has(a))J.tm.set(a,b)}catch{}
+ if(J.tm.size)log(`Loaded translation memory: ${J.tm.size} strings${had?` (${had} from this session)`:''} — saves API quota`,'ok')}
 async function saveTM(){if(!FS)return;try{await writeFile(S.outDir,tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)))}catch(e){log('Could not save translation memory: '+e.message,'warn')}}
 
 /* ---------- job ---------- */
