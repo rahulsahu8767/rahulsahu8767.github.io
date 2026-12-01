@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SiteLocalizer Pro — HTML Website Localization Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EAあ%3C/text%3E%3C/svg%3E">
+<style>
+:root{--p:#4f46e5;--p2:#6366f1;--pl:#eef2ff;--bg:#f5f6fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--ok:#059669;--okl:#ecfdf5;--wa:#b45309;--wal:#fffbeb;--er:#dc2626;--erl:#fef2f2;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--p)}
+.top{background:linear-gradient(120deg,#312e81,#4f46e5 60%,#7c3aed);color:#fff;padding:22px 20px 70px}
+.top .in{max-width:1100px;margin:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:14px;background:#fff2;display:grid;place-items:center;font-weight:800;font-size:18px;border:1px solid #fff4}
+.top h1{margin:0;font-size:24px;letter-spacing:-.3px}.top p{margin:2px 0 0;opacity:.85;font-size:14px}
+.pills{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.pill{background:#fff2;border:1px solid #fff3;padding:5px 11px;border-radius:99px;font-size:12.5px}
+.wrap{max-width:1100px;margin:-50px auto 40px;padding:0 16px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:20px 22px;box-shadow:0 1px 2px #0f172a0a,0 8px 24px #0f172a0d}
+.card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px}
+.num{width:26px;height:26px;border-radius:8px;background:var(--pl);color:var(--p);display:grid;place-items:center;font-size:13px;font-weight:700}
+.sub{color:var(--mu);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+label.f{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#334155}
+input[type=text],input[type=password],input[type=url],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;background:#fff;color:var(--tx);transition:border .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p2);box-shadow:0 0 0 3px #6366f126}
+textarea{min-height:120px;resize:vertical;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bd);background:#fff;color:var(--tx);padding:9px 14px;border-radius:10px;font:600 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,transform .05s}
+.btn:hover{background:#f8fafc}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}.btn.pri:hover{background:#4338ca}
+.btn.ghost{border-color:transparent;background:var(--pl);color:var(--p)}
+.btn.sm{padding:6px 10px;font-size:13px}.btn.big{padding:14px 26px;font-size:16px;border-radius:12px}
+.btn.red{color:var(--er)}.btn.warn{color:var(--wa)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tip{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;font-weight:700;cursor:help;position:relative;vertical-align:middle;margin-left:4px}
+.tip:hover::after{content:attr(data-tip);position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-weight:400;font-size:12.5px;line-height:1.4;padding:8px 10px;border-radius:8px;width:250px;z-index:20;white-space:normal}
+.keyrow{display:grid;grid-template-columns:88px 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;background:#fcfcfe}
+.keyrow .kl{font-weight:700;font-size:13px}.keyrow .kl small{display:block;font-weight:400;color:var(--mu)}
+.keyrow .meta{grid-column:2/4;font-size:12.5px;color:var(--mu);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kin{position:relative}.kin input{padding-right:40px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:15px;opacity:.6}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#f1f5f9;color:#475569}
+.badge.ok{background:var(--okl);color:var(--ok)}.badge.er{background:var(--erl);color:var(--er)}.badge.wa{background:var(--wal);color:var(--wa)}.badge.run{background:var(--pl);color:var(--p)}
+.note{border-radius:12px;padding:12px 14px;font-size:13.5px;border:1px solid}
+.note.info{background:#f0f9ff;border-color:#bae6fd;color:#075985}.note.warn{background:var(--wal);border-color:#fde68a;color:#92400e}.note.err{background:var(--erl);border-color:#fecaca;color:#991b1b}.note.ok{background:var(--okl);border-color:#a7f3d0;color:#065f46}
+.hidden{display:none!important}
+.seg{display:inline-flex;background:#f1f5f9;border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:600 13px system-ui;cursor:pointer;color:#475569}.seg button.on{background:#fff;color:var(--p);box-shadow:0 1px 3px #0002}
+.pick{display:flex;gap:10px;align-items:center;padding:12px;border:1.5px dashed #c7d2fe;border-radius:12px;background:#fafaff}
+.pick .nm{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu)}.pick .nm.set{color:var(--tx);font-weight:600}
+.list{border:1px solid var(--bd);border-radius:12px;max-height:300px;overflow:auto;margin-top:8px}
+.list label{display:flex;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #f1f5f9;font-size:13.5px;cursor:pointer;font-family:ui-monospace,Consolas,monospace}
+.list label:hover{background:#f8fafc}.list .empty{padding:18px;text-align:center;color:var(--mu);font-family:system-ui}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;cursor:pointer}
+.sw input{width:18px;height:18px;margin-top:2px;accent-color:var(--p);flex:none}.sw b{display:block;font-size:14px}.sw span{font-size:12.5px;color:var(--mu)}
+input[type=range]{width:100%;accent-color:var(--p)}
+details.adv summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--p);margin-top:8px}
+.startbar{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+/* monitor */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:10px 14px}.stat small{color:var(--mu);font-size:12px;display:block}.stat b{font-size:20px;font-variant-numeric:tabular-nums}
+.pbar{height:16px;background:#eef2f7;border-radius:99px;overflow:hidden;position:relative}
+.pbar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--p),#8b5cf6);border-radius:99px;transition:width .6s ease;position:relative;overflow:hidden}
+.pbar.busy .fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,#ffffff38 0 10px,transparent 10px 20px);background-size:28px 28px;animation:stripe .9s linear infinite}
+.pbar.sm{height:9px}.pbar.sm .fill{background:linear-gradient(90deg,#0ea5e9,#22c55e)}
+@keyframes stripe{to{background-position:28px 0}}
+.plabel{display:flex;justify-content:space-between;font-size:13.5px;margin:12px 0 6px;font-weight:600}.plabel span:last-child{font-variant-numeric:tabular-nums;color:var(--mu)}
+.steps{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+.step{flex:1;min-width:130px;padding:9px 10px;border-radius:10px;background:#f1f5f9;color:#94a3b8;font-size:12.5px;font-weight:600;text-align:center;border:1px solid transparent;transition:all .3s}
+.step.act{background:var(--pl);color:var(--p);border-color:#c7d2fe;box-shadow:0 0 0 3px #6366f11a}.step.done{background:var(--okl);color:var(--ok)}
+.log{background:#0b1020;color:#cbd5e1;border-radius:12px;padding:12px 14px;height:260px;overflow:auto;font:12.5px/1.6 ui-monospace,Consolas,monospace}
+.log .t{color:#64748b}.log .ok{color:#4ade80}.log .warn{color:#fbbf24}.log .err{color:#f87171}.log .inf{color:#93c5fd}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #f1f5f9}th{font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+.banner{position:sticky;top:0;z-index:30;background:#7c2d12;color:#fff;padding:14px 18px;box-shadow:0 6px 20px #0003}
+.banner .in{max-width:1100px;margin:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.banner b{font-size:15px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:60;background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;max-width:380px;font-size:13.5px;box-shadow:0 10px 30px #0004;transition:opacity .3s}
+/* modal */
+.modal{position:fixed;inset:0;background:#0f172a99;z-index:50;display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:24px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.mhead h3{margin:0;font-size:20px}
+.gstep{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid #f1f5f9}
+.gstep h4{margin:0 0 6px;display:flex;gap:10px;align-items:center;font-size:16px}.gstep p{margin:0;color:#475569;font-size:14px}
+@media(max-width:700px){.gstep{grid-template-columns:1fr}.keyrow{grid-template-columns:1fr}.keyrow .meta{grid-column:1}}
+.mock{border:1px solid #dadce0;border-radius:12px;overflow:hidden;background:#fff;font:13px Arial,sans-serif;box-shadow:0 4px 14px #0001}
+.mock .bar{background:#f1f3f4;padding:7px 10px;display:flex;gap:6px;align-items:center}.mock .bar i{width:9px;height:9px;border-radius:50%;background:#dadce0;display:block}
+.mock .url{flex:1;background:#fff;border-radius:99px;padding:3px 10px;font-size:11.5px;color:#5f6368;margin-left:6px}
+.mock .body{padding:14px;min-height:120px;position:relative}
+.gbtn{display:inline-block;background:#1a73e8;color:#fff;border-radius:6px;padding:7px 14px;font-weight:600;font-size:12.5px}
+.ring{position:relative}.ring::after{content:"";position:absolute;inset:-6px;border:2.5px solid #f97316;border-radius:10px;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
+.hand{position:absolute;font-size:22px}
+.mrow{display:flex;justify-content:space-between;align-items:center;border:1px solid #e8eaed;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:12px;color:#3c4043}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="quotaBanner" class="banner hidden"><div class="in"><div style="flex:1;min-width:260px"><b>⚠️ Sab API keys ka aaj ka free quota khatam — job PAUSED (kuch lost nahi hua)</b><div style="font-size:13.5px;opacity:.92;margin-top:4px">👉 <u>Dusre Gmail account</u> se nayi free key banao → neeche <b>"+ Add Backup API Key"</b> mein paste karo → job apne aap resume ho jayega. Ya quota reset ka wait karo: <b id="qbReset"></b>.</div></div><button class="btn sm" onclick="openGuide()">How to get a key</button><button class="btn sm pri" onclick="addKey(true)">+ Add Backup API Key</button></div></div>
+
+<header class="top"><div class="in">
+  <div class="logo">Aあ</div>
+  <div><h1>SiteLocalizer Pro</h1><p>Automated HTML Website Localization Studio · powered by Google Gemini</p></div>
+  <div class="pills"><span class="pill">⚡ Runs in your browser — no install</span><span class="pill">🔒 Keys never leave this device</span><span class="pill">🪶 ~0% CPU load</span></div>
+</div></header>
+
+<main class="wrap">
+<div id="compat" class="note warn hidden"><b>Limited browser:</b> folder write access needs <b>Chrome or Edge on a computer</b>. You can still continue — pick the input folder via upload and you'll get the translated site as a <b>ZIP download</b>.</div>
+
+<!-- 1 KEYS -->
+<section class="card">
+  <h2><span class="num">1</span>Gemini API Keys <span class="tip" data-tip="Free key from Google AI Studio. Each Gmail account gets its own free daily quota. Add backup keys from other Gmail accounts — the tool switches automatically when one runs out.">?</span></h2>
+  <p class="sub">Free key chahiye? 2 minute ka kaam hai — guide dekho. Big jobs ke liye 3–4 Gmail accounts ki keys add kar do.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="openGuide()">📘 How to Get Free API Key (Step-by-Step Guide)</button><a class="btn sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Open Google AI Studio ↗</a></div>
+  <div id="keys"></div>
+  <div class="row" style="justify-content:space-between;margin-top:4px">
+    <button class="btn sm" onclick="addKey()">+ Add Backup API Key</button>
+    <label class="row" style="font-size:13px;color:var(--mu);gap:6px"><input type="checkbox" id="rememberKeys" data-save checked> Remember keys on this device</label>
+  </div>
+  <div class="note info" style="margin-top:12px">ℹ️ Free quota har din <b>US midnight</b> pe reset hota hai — aapke time se <b id="resetTxt"></b>. Jab ek key ka quota khatam hoga, tool khud agli key pe switch karega aur upar batayega <i>"ab dusri Gmail wali key chal rahi hai"</i>. Saari keys khatam → job pause, nayi key daalo → auto resume.</div>
+</section>
+
+<!-- 2 SOURCE / OUTPUT -->
+<section class="card">
+  <h2><span class="num">2</span>Source &amp; Output Folders</h2>
+  <p class="sub">Input = English site folder (har page ek subfolder mein <code>index.html</code>). Output = jahan translated site save hogi (same folder structure).</p>
+  <div class="grid">
+    <div><label class="f">Input folder (English site) <span class="tip" data-tip="e.g. C:\Users\ASUS\Downloads\guides\Master_GUIDE_94\output — all subfolders containing index.html are detected automatically.">?</span></label>
+      <div class="pick"><span class="nm" id="inName">No folder selected</span><button class="btn sm pri" onclick="pickInput()">📂 Browse Folder</button></div>
+      <input type="file" id="inUpload" webkitdirectory multiple class="hidden"></div>
+    <div id="outWrap"><label class="f">Output folder (translated site) <span class="tip" data-tip="e.g. D:\french-cardiac. Pick an EMPTY folder (or the same output folder again to resume an interrupted job).">?</span></label>
+      <div class="pick"><span class="nm" id="outName">No folder selected</span><button class="btn sm pri" onclick="pickOutput()">📂 Browse Folder</button></div></div>
+  </div>
+  <div style="margin-top:16px" id="pagesBox" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <b style="font-size:14px">Detected pages — <span id="selCount">0</span> selected</b>
+      <div class="row"><input type="text" id="pageSearch" placeholder="🔍 Filter pages…" style="width:200px;padding:7px 10px"><button class="btn sm" onclick="selAll(true)">Select All</button><button class="btn sm" onclick="selAll(false)">Deselect All</button></div>
+    </div>
+    <div class="list" id="pageList"></div>
+  </div>
+  <h3 style="font-size:14px;margin:20px 0 8px">Target URL structure <span class="tip" data-tip="Used for canonical, hreflang, og:url, &lt;base href&gt; (so CSS/images load from the live English site) and internal link rewriting.">?</span></h3>
+  <div class="grid">
+    <div><label class="f">Live site domain</label><input type="url" id="domain" data-save placeholder="https://guides.rtechailabs.com"></div>
+    <div><label class="f">English base path</label><input type="text" id="enBase" data-save placeholder="/geo-in/"></div>
+    <div><label class="f">Target language base path</label><input type="text" id="tBase" data-save placeholder="/cardiac/fr-int/"></div>
+  </div>
+  <p class="sub" style="margin:8px 0 0" id="urlPreview"></p>
+</section>
+
+<!-- 3 LANGUAGE -->
+<section class="card">
+  <h2><span class="num">3</span>Language &amp; Domain Settings</h2>
+  <p class="sub">Target language, tone aur glossary (kya translate NAHI karna).</p>
+  <div class="grid">
+    <div><label class="f">Target language</label><select id="lang" data-save></select></div>
+    <div><label class="f">Tone &amp; formality <span class="tip" data-tip="Formal = vous / usted / Sie / вы / आप. Best for medical & business sites.">?</span></label><select id="tone" data-save><option value="formal">Formal (vous / usted / Sie)</option><option value="neutral">Neutral / friendly</option></select></div>
+  </div>
+  <div class="grid hidden" id="customLang" style="margin-top:12px">
+    <div><label class="f">Language name</label><input type="text" id="cName" data-save placeholder="Italian"></div>
+    <div><label class="f">Code (lang attr)</label><input type="text" id="cCode" data-save placeholder="it"></div>
+    <div><label class="f">OG locale</label><input type="text" id="cLoc" data-save placeholder="it_IT"></div>
+    <div style="display:flex;gap:14px;align-items:end"><label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="cRtl" data-save> Right-to-left</label><label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="cNonLatin" data-save> Non-Latin script</label></div>
+  </div>
+  <label class="f" style="margin-top:14px">Domain context / glossary rules <span class="tip" data-tip="Sent to Gemini with every batch. Add names that must stay unchanged and any typography rules.">?</span></label>
+  <textarea id="glossary" data-save></textarea>
+  <label class="sw" style="margin-top:12px"><input type="checkbox" id="wa" data-save checked><div><b>Localize WhatsApp pre-filled messages</b><span>Translates and re-encodes the <code>?text=</code> in wa.me / api.whatsapp.com links.</span></div></label>
+</section>
+
+<!-- 4 PERFORMANCE -->
+<section class="card">
+  <h2><span class="num">4</span>Resume &amp; Performance</h2>
+  <p class="sub">Defaults best hain — kuch change karne ki zarurat nahi.</p>
+  <div class="grid">
+    <label class="sw"><input type="checkbox" id="skip" data-save checked><div><b>Smart auto-skip translated files</b><span>Skips output pages already &gt; 10 KB, so a stopped job resumes instantly.</span></div></label>
+    <label class="sw"><input type="checkbox" id="pass2" data-save checked><div><b>Two-pass verification</b><span>Pass 2 finds any leftover English and fixes it automatically.</span></div></label>
+    <div><label class="f">Batch size: <span id="batchV">250</span> strings / API call <span class="tip" data-tip="Bigger = fewer API calls (saves quota). If a batch fails it is split automatically.">?</span></label><input type="range" id="batch" data-save min="50" max="350" step="10" value="250"></div>
+  </div>
+  <details class="adv"><summary>Advanced</summary>
+    <div class="grid" style="margin-top:10px">
+      <div><label class="f">Model fallback chain (auto-filled after "Test API Key")</label><input type="text" id="models" data-save></div>
+      <label class="sw"><input type="checkbox" id="navHeader" data-save><div><b>Also translate top site header / nav</b><span>Off by default so the main menu stays untouched.</span></div></label>
+    </div>
+  </details>
+</section>
+
+<section class="card startbar">
+  <div><b style="font-size:15px">Ready?</b><div class="sub" style="margin:0" id="readyTxt">Add a key, pick folders, select pages.</div></div>
+  <button class="btn pri big" id="startBtn" onclick="startJob()">🚀 Start Localization</button>
+</section>
+
+<!-- MONITOR -->
+<section class="card hidden" id="monitor">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0"><span class="num">▶</span>Live Execution Monitor <span class="badge run" id="jobState">Running</span></h2>
+    <div class="row"><button class="btn sm warn" id="pauseBtn" onclick="togglePause()">⏸ Pause</button><button class="btn sm red" id="stopBtn" onclick="stopJob()">⏹ Stop</button><button class="btn sm hidden" id="zipBtn" onclick="downloadZip()">⬇ Download ZIP</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Elapsed</small><b id="elapsed">00h 00m 00s</b></div>
+    <div class="stat"><small>Time remaining</small><b id="eta" style="font-size:16px">Calculating ETA…</b></div>
+    <div class="stat"><small>Pages</small><b id="frac">0 / 0</b></div>
+    <div class="stat"><small>Strings translated</small><b id="strCount">0</b></div>
+  </div>
+  <div class="plabel"><span>Overall job progress</span><span id="pct">0.0%</span></div>
+  <div class="pbar" id="bar1"><div class="fill"></div></div>
+  <div class="plabel"><span id="curPage">—</span><span id="subTxt"></span></div>
+  <div class="pbar sm" id="bar2"><div class="fill"></div></div>
+  <div class="steps" id="steps"><div class="step">1. Loading HTML</div><div class="step">2. Extracting Text &amp; Schemas</div><div class="step">3. Gemini AI Translation</div><div class="step">4. Pass-2 English Cleanup</div><div class="step">5. Saving &amp; Link Rewrite</div></div>
+  <div class="note ok hidden" id="doneNote"></div>
+  <div class="log" id="log"></div>
+  <h3 style="font-size:14px;margin:18px 0 6px">Completed pages</h3>
+  <div style="overflow:auto"><table><thead><tr><th>Page</th><th>Status</th><th>Time</th><th>Strings</th><th></th></tr></thead><tbody id="doneRows"></tbody></table></div>
+</section>
+<p style="text-align:center;color:var(--mu);font-size:12.5px">SiteLocalizer Pro · works best in Chrome / Edge · your files and keys stay on your computer — only page text is sent to Google Gemini for translation.</p>
+</main>
+
+<!-- GUIDE MODAL -->
+<div class="modal hidden" id="guide" onclick="if(event.target===this)closeGuide()"><div class="mbox">
+  <div class="mhead"><h3>🔑 How to Get a Free Gemini API Key</h3><button class="btn sm" onclick="closeGuide()">✕ Close</button></div>
+  <p class="sub" style="margin-top:6px">Takes ~2 minutes. No credit card needed. Repeat with another Gmail to get a backup key.</p>
+  <div class="gstep"><div><h4><span class="num">1</span>Open Google AI Studio</h4><p>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a> and sign in with any Google (Gmail) account. Accept the terms if asked.</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">🔒 aistudio.google.com/apikey</span></div><div class="body" style="text-align:center"><div style="font-size:16px;margin:4px 0 2px">Sign in</div><div style="color:#5f6368;font-size:12px">to continue to Google AI Studio</div><div style="border:1px solid #dadce0;border-radius:6px;padding:8px;margin:10px auto;max-width:220px;text-align:left;color:#80868b">Email or phone</div><span class="gbtn ring">Next</span></div></div></div>
+  <div class="gstep"><div><h4><span class="num">2</span>Click "Create API key"</h4><p>On the <b>API Keys</b> page, click the blue <b>"Create API key"</b> button (top-right).</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">🔒 aistudio.google.com/apikey</span></div><div class="body"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">API Keys</b><span class="gbtn ring">🔑 Create API key</span></div><div class="mrow"><span>No API keys yet</span><span style="color:#80868b">—</span></div><span class="hand" style="right:22px;top:52px">👆</span></div></div></div>
+  <div class="gstep"><div><h4><span class="num">3</span>Create key in new project &amp; copy</h4><p>Choose <b>"Create API key in new project"</b>. Your key appears (starts with <code>AIza…</code> or <code>AQ…</code>). Click <b>Copy</b>.</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">🔒 aistudio.google.com/apikey</span></div><div class="body"><b>Create API key</b><div class="mrow ring" style="border-color:#1a73e8;background:#e8f0fe"><span>➕ Create API key in new project</span><span>›</span></div><div class="mrow"><code style="font-size:12px">AIzaSyB•••••••••••••••••Xq4</code><span class="gbtn" style="padding:4px 10px">Copy</span></div></div></div></div>
+  <div class="gstep" style="border:0"><div><h4><span class="num">4</span>Paste here &amp; Test</h4><p>Paste the key into <b>Key #1</b> and click <b>"Test API Key"</b>. You'll see a green <b>"Connected! Models Ready"</b> badge in ~2 seconds.</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">SiteLocalizer Pro</span></div><div class="body"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;border:1px solid #c7d2fe;border-radius:8px;padding:8px;font-family:monospace;font-size:12px">AIzaSyB•••••Xq4</div><span class="gbtn ring" style="background:#4f46e5">Test API Key</span></div><div style="margin-top:12px"><span class="badge ok">✓ Connected! Models Ready</span></div></div></div></div>
+  <div class="note warn" style="margin-top:8px">💡 <b>Free quota tip:</b> har Gmail account/project ka apna daily free limit hota hai. Bahut saare pages hain? 3–4 alag Gmail se ek-ek key banao aur <b>"+ Add Backup API Key"</b> se add karo — tool khud switch karega aur batayega kab nayi key chahiye.</div>
+</div></div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),API='https://generativelanguage.googleapis.com/v1beta/';
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('slp_'+k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem('slp_'+k,JSON.stringify(v))}catch{}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FS='showDirectoryPicker' in window;
+const PREF_MODELS=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash'];
+const DEF_MODELS=[...PREF_MODELS,'gemini-2.5-flash-lite','gemini-2.5-flash'];
+const LANGS=[['fr','French','fr_FR'],['es','Spanish','es_ES'],['ar','Arabic','ar_AE',1,1],['ru','Russian','ru_RU',0,1],['de','German','de_DE'],['pt','Portuguese (Brazil)','pt_BR'],['hi','Hindi','hi_IN',0,1],['bn','Bengali','bn_BD',0,1],['it','Italian','it_IT'],['tr','Turkish','tr_TR'],['ur','Urdu','ur_PK',1,1],['custom','Custom language…','']];
+const GLOSSARY=`Preserve exactly (never translate): brand names, website names, doctor names, hospital and clinic names, city/area names as written, drug and device brand names.
+Keep medical acronyms unchanged: MVR, AVR, TAVI, TAVR, PTCA, CABG, LVAD, ICU, CCU, NICU, ECG, EKG, ECHO, MRI, CT, PET, IVF, NABH, JCI, WHO.
+Keep numbers, prices, currencies (USD, INR, $, ₹), phone numbers, emails and URLs exactly as in the source.
+French typography: non-breaking space before : ; ? ! and use « … » for quotation marks.
+Spanish typography: use opening ¿ and ¡ correctly.
+Use natural, patient-friendly medical terminology used in the target country.`;
+const S={keys:[],kst:{},models:[],inDir:null,inFiles:null,outDir:null,pages:[],outMem:new Map(),cool:{}};
+let J=null;
+
+/* ---------- quota / keys ---------- */
+const ptDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+const kid=k=>{if(!k)return'';let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))|0;return k.slice(-6)+'_'+(h>>>0).toString(36)};
+function quota(){let q=LS.get('quota',null);if(!q||q.date!==ptDate()){q={date:ptDate(),used:{},dead:{}};LS.set('quota',q)}return q}
+function resetAt(){const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);const sec=(+p.hour%24)*3600+(+p.minute)*60+(+p.second);const d=new Date(Date.now()+(86400-sec)*1000);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(d.getDate()!==new Date().getDate()?' (tomorrow)':' (today)')}
+function bump(k){const q=quota();q.used[kid(k)]=(q.used[kid(k)]||0)+1;LS.set('quota',q);renderKeyMeta()}
+function markDead(k,m){const q=quota(),id=kid(k);q.dead[id]=[...new Set([...(q.dead[id]||[]),m])];LS.set('quota',q);renderKeyMeta()}
+const keyDead=k=>{const d=quota().dead[kid(k)]||[];return S.models.length>0&&S.models.every(m=>d.includes(m))};
+function saveKeys(){LS.set('keys',$('#rememberKeys').checked?S.keys:[])}
+function addKey(focus){S.keys.push({k:''});renderKeys();saveKeys();if(focus){const ins=document.querySelectorAll('#keys input');ins[ins.length-1].scrollIntoView({block:'center'});ins[ins.length-1].focus()}}
+function rmKey(i){S.keys.splice(i,1);S.kst={};renderKeys();saveKeys()}
+function renderKeys(){$('#keys').innerHTML=S.keys.map((o,i)=>`<div class="keyrow" data-i="${i}"><div class="kl">Key #${i+1}<small>${i?'Backup · Gmail '+(i+1):'Main · Gmail 1'}</small></div>
+<div class="kin"><input type="password" value="${esc(o.k)}" placeholder="Paste key: AIza… or AQ…" autocomplete="off" spellcheck="false" oninput="S.keys[${i}].k=this.value.trim();delete S.kst[${i}];saveKeys();renderKeyMeta()"><button class="eye" title="Show/hide" onclick="const x=this.previousElementSibling;x.type=x.type==='password'?'text':'password'">👁</button></div>
+<div class="row"><button class="btn sm pri" onclick="testKey(${i})">Test API Key</button>${i?`<button class="btn sm red" title="Remove" onclick="rmKey(${i})">✕</button>`:''}</div>
+<div class="meta" id="km${i}"></div></div>`).join('');renderKeyMeta()}
+function renderKeyMeta(){const q=quota();S.keys.forEach((o,i)=>{const el=$('#km'+i);if(!el)return;const st=S.kst[i];let b='<span class="badge">Not tested</span>';
+ if(!o.k)b='<span class="badge">Empty</span>';else if(st?.s==='testing')b='<span class="badge run">⏳ Testing…</span>';else if(st?.s==='bad')b=`<span class="badge er">✕ ${esc(st.msg)}</span>`;else if(keyDead(o.k))b=`<span class="badge wa">⛔ Today's free quota used up · resets ${resetAt()}</span>`;else if(st?.s==='ok')b=`<span class="badge ok">✓ ${esc(st.msg)}</span>`;
+ const act=J&&J.activeKey===i&&J.running?'<span class="badge run">● In use now</span>':'';el.innerHTML=b+act+(o.k?`<span>Requests today: <b>${q.used[kid(o.k)]||0}</b></span>`:'')});
+ $('#resetTxt').textContent=resetAt();$('#qbReset').textContent=resetAt()}
+async function testKey(i){const k=S.keys[i].k;if(!k||k.length<20){S.kst[i]={s:'bad',msg:'Key looks empty or incomplete'};return renderKeyMeta()}
+ S.kst[i]={s:'testing'};renderKeyMeta();
+ try{const r=await fetch(API+'models?pageSize=1000',{headers:{'x-goog-api-key':k},signal:AbortSignal.timeout(12000)});const j=await r.json().catch(()=>({}));
+  if(!r.ok)S.kst[i]={s:'bad',msg:(j.error?.message||'HTTP '+r.status).slice(0,140)};
+  else{const names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));buildChain(names);S.kst[i]={s:'ok',msg:`Connected! Models Ready (${S.models.length})`}}}
+ catch(e){S.kst[i]={s:'bad',msg:'Network error — check internet ('+e.name+')'}}
+ renderKeyMeta();checkReady()}
+function buildChain(names){const av=new Set(names),ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]);
+ const pref=PREF_MODELS.filter(m=>av.has(m));let extra=names.filter(n=>/^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(n));
+ if(!extra.length&&!pref.length)extra=names.filter(n=>/^gemini-[\d.]+-flash/.test(n)&&!/image|tts|audio|live|exp|thinking/.test(n));
+ extra=extra.filter(n=>!pref.includes(n)).sort((a,b)=>ver(b)-ver(a)||(b.includes('lite')-a.includes('lite')));
+ const chain=[...pref,...extra].slice(0,5);if(chain.length){S.models=chain;$('#models').value=chain.join(', ');LS.set('f_models',$('#models').value)}}
+
+/* ---------- settings ---------- */
+function initSettings(){$('#lang').innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}${l[2]?' ('+l[0]+', '+l[2]+')':''}</option>`).join('');
+ $('#glossary').value=GLOSSARY;$('#models').value=DEF_MODELS.join(', ');
+ document.querySelectorAll('[data-save]').forEach(el=>{const v=LS.get('f_'+el.id,null);if(v!==null){if(el.type==='checkbox')el.checked=v;else el.value=v}
+  el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{LS.set('f_'+el.id,el.type==='checkbox'?el.checked:el.value);onSetting(el.id)})});
+ S.keys=LS.get('keys',[]);if(!S.keys.length)S.keys=[{k:''}];onSetting()}
+function onSetting(id){$('#batchV').textContent=$('#batch').value;$('#customLang').classList.toggle('hidden',$('#lang').value!=='custom');
+ S.models=$('#models').value.split(/[\s,]+/).filter(Boolean);if(id==='rememberKeys')saveKeys();
+ const c=cfg(),ex=S.pages.find(p=>p.sel)?.rel||'page-name';$('#urlPreview').innerHTML=c.domain?`Example: <code>${esc(urlFor(c.domain,c.enBase,ex))}</code> → <code>${esc(urlFor(c.domain,c.tBase,ex))}</code>`:'Tip: fill these for correct canonical / hreflang / CSS &amp; image loading.';checkReady()}
+const normBase=b=>('/'+(b||'').trim().replace(/^\/+|\/+$/g,'')+'/').replace(/^\/\/$/,'/');
+const urlFor=(d,b,rel)=>d.replace(/\/+$/,'')+normBase(b)+(rel?rel.split('/').map(encodeURIComponent).join('/')+'/':'');
+function lang(){const v=$('#lang').value;if(v==='custom')return{code:$('#cCode').value.trim()||'xx',name:$('#cName').value.trim()||'the target language',loc:$('#cLoc').value.trim()||$('#cCode').value.trim(),rtl:$('#cRtl').checked,nonLatin:$('#cNonLatin').checked};
+ const l=LANGS.find(x=>x[0]===v);return{code:l[0],name:l[1].replace(/ \(.*/,''),loc:l[2],rtl:!!l[3],nonLatin:!!l[4]}}
+function cfg(){let d=$('#domain').value.trim();if(d&&!/^https?:\/\//i.test(d))d='https://'+d;return{domain:d.replace(/\/+$/,''),enBase:normBase($('#enBase').value),tBase:normBase($('#tBase').value),L:lang(),tone:$('#tone').value,glossary:$('#glossary').value.trim(),wa:$('#wa').checked,skip:$('#skip').checked,pass2:$('#pass2').checked,batch:+$('#batch').value,navHeader:$('#navHeader').checked}}
+function checkReady(){const k=S.keys.some(o=>o.k),n=S.pages.filter(p=>p.sel).length,miss=[];if(!k)miss.push('an API key');if(!S.pages.length)miss.push('input folder');if(FS&&!S.outDir)miss.push('output folder');
+ $('#readyTxt').textContent=miss.length?'Still needed: '+miss.join(', ')+'.':`${n} page(s) → ${lang().name}. All set!`}
+
+/* ---------- folders ---------- */
+async function pickInput(){if(!FS)return $('#inUpload').click();try{const d=await showDirectoryPicker({id:'slp-in',mode:'read'});S.inDir=d;$('#inName').textContent='📁 '+d.name+'  (scanning…)';$('#inName').classList.add('set');const out=[];await scanDir(d,'',out,0);setPages(out,d.name)}catch(e){if(e.name!=='AbortError')toast('Could not open folder: '+e.message)}}
+async function scanDir(dir,rel,out,depth){for await(const [name,h] of dir.entries()){if(h.kind==='file'&&/^index\.html?$/i.test(name))out.push({rel,file:name});else if(h.kind==='directory'&&depth<10&&!/^(\.|node_modules$|_sitelocalizer)/i.test(name))await scanDir(h,rel?rel+'/'+name:name,out,depth+1)}}
+$('#inUpload').addEventListener('change',e=>{const files=[...e.target.files];if(!files.length)return;S.inFiles=new Map();const out=[];let root='';
+ files.forEach(f=>{const parts=f.webkitRelativePath.split('/');root=parts.shift();if(/^index\.html?$/i.test(parts[parts.length-1])){const file=parts.pop(),rel=parts.join('/');S.inFiles.set(rel,f);out.push({rel,file})}});
+ $('#inName').classList.add('set');setPages(out,root)});
+function setPages(out,name){out.sort((a,b)=>a.rel.localeCompare(b.rel));S.pages=out.map(p=>({...p,sel:true}));$('#inName').textContent=`📁 ${name} — ${out.length} page(s) found`;$('#pagesBox').classList.remove('hidden');renderPages();onSetting();if(!out.length)toast('No index.html found in this folder or its subfolders.')}
+function renderPages(){const q=$('#pageSearch').value.toLowerCase();$('#pageList').innerHTML=S.pages.map((p,i)=>`<label class="${q&&!(p.rel||'(root)').toLowerCase().includes(q)?'hidden':''}"><input type="checkbox" data-pi="${i}" ${p.sel?'checked':''}> ${esc(p.rel||'(root page)')}/${esc(p.file)}</label>`).join('')||'<div class="empty">No pages detected.</div>';$('#selCount').textContent=S.pages.filter(p=>p.sel).length}
+$('#pageList').addEventListener('change',e=>{const i=e.target.dataset.pi;if(i!=null){S.pages[i].sel=e.target.checked;$('#selCount').textContent=S.pages.filter(p=>p.sel).length;checkReady()}});
+$('#pageSearch').addEventListener('input',renderPages);
+function selAll(v){const q=$('#pageSearch').value.toLowerCase();S.pages.forEach(p=>{if(!q||(p.rel||'(root)').toLowerCase().includes(q))p.sel=v});renderPages();checkReady()}
+async function pickOutput(){try{const d=await showDirectoryPicker({id:'slp-out',mode:'readwrite'});if(S.inDir&&await d.isSameEntry(S.inDir))return toast('Output cannot be the same as the input folder — pick a new/empty folder.');S.outDir=d;$('#outName').textContent='📁 '+d.name;$('#outName').classList.add('set');checkReady()}catch(e){if(e.name!=='AbortError')toast('Could not open folder: '+e.message)}}
+async function subDir(root,rel,create){let d=root;for(const s of rel.split('/').filter(Boolean))d=await d.getDirectoryHandle(s,{create});return d}
+async function readIn(p){if(S.inFiles)return S.inFiles.get(p.rel).text();return (await (await (await subDir(S.inDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
+async function outSize(p){if(!FS)return 0;try{return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).size}catch{return 0}}
+async function readOut(p){if(S.outMem.has(p.rel))return S.outMem.get(p.rel);return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
+async function writeFile(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close()}
+async function writeOut(p,html){if(FS)await writeFile(await subDir(S.outDir,p.rel,true),p.file,html);else S.outMem.set(p.rel,html)}
+
+/* ---------- Gemini ---------- */
+function sysPrompt(c,p2){const L=c.L;return `You are an expert website localizer. Translate English website text into ${L.name} (language code: ${L.code}).
+RULES:
+1. Input is a JSON array of strings from ONE web page, in page order. Output ONLY a JSON array of translated strings with EXACTLY the same number of items, in the same order.
+2. Some items are fragments of one sentence split by inline tags (bold text, links). Translate each fragment so the fragments read naturally when joined in order. Never merge, split, drop or reorder items.
+3. Keep numbers, prices, currencies, units, dates, phone numbers, emails, URLs, hashtags, HTML entities and placeholders like {name} or %s unchanged.
+4. Never translate brand, website, doctor, hospital or product names or medical acronyms. If an item should not change (a name, code, or already ${L.name}), return it unchanged.
+5. Tone: ${c.tone==='formal'?'formal and professional (use the formal "you": vous / usted / Sie / вы / आप or the equivalent)':'neutral, warm and easy to read'}.
+6. Write fluent, natural, SEO-friendly ${L.name} as a native professional would — not word-for-word. No explanations, notes or quotes around items.
+${p2?`7. IMPORTANT: these items were left in English by a previous pass. Translate every one fully into ${L.name}, unless it is purely a proper name or acronym.\n`:''}
+DOMAIN CONTEXT & GLOSSARY:
+${c.glossary}`}
+class StopErr extends Error{}
+async function gate(){while(J.paused&&!J.stop)await sleep(300);if(J.stop)throw new StopErr('stopped')}
+function pick(){const q=quota(),now=Date.now();for(let pass=0;pass<2;pass++)for(let i=0;i<S.keys.length;i++){const k=S.keys[i].k;if(!k||S.kst[i]?.s==='bad')continue;const dead=q.dead[kid(k)]||[];for(const m of S.models){if(dead.includes(m))continue;if(!pass&&(S.cool[m]||0)>now)continue;return{i,k,m}}}return null}
+async function waitForKey(){J.waiting=true;$('#quotaBanner').classList.remove('hidden');ui();log('All API keys used up for today. Job paused — add a key from another Gmail account (job resumes automatically).','err');
+ notify('SiteLocalizer: all keys used up — add a backup key');while(!pick()&&!J.stop)await sleep(3000);J.waiting=false;$('#quotaBanner').classList.add('hidden');if(!J.stop)log('New quota available — resuming.','ok');ui()}
+async function gemini(sys,arr){const body=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:JSON.stringify(arr)}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'STRING'}}}});
+ let trans=0,minute=0;
+ for(;;){await gate();const p=pick();if(!p){await waitForKey();continue}
+  if(J.activeKey!==p.i){if(J.activeKey!=null&&p.i>J.activeKey){log(`Key #${J.activeKey+1} ka aaj ka quota pura use ho gaya → ab Key #${p.i+1} (dusra Gmail) use ho rahi hai.`,'warn');toast(`Key #${J.activeKey+1} used up for today → switched to Key #${p.i+1}`)}J.activeKey=p.i;renderKeyMeta()}
+  if(J.model!==p.m){if(J.model)log('Model switch → '+p.m,'inf');J.model=p.m}
+  let r,txt;J.inflight=true;ui();
+  try{r=await fetch(`${API}models/${p.m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':p.k},body,signal:AbortSignal.timeout(180000)});txt=await r.text()}
+  catch(e){J.inflight=false;ui();if(++trans>6)throw new Error('Network keeps failing: '+e.message);const d=Math.min(2**trans,30);log(`Network issue (${e.name}) — retry in ${d}s`,'warn');await sleep(d*1000);continue}
+  J.inflight=false;ui();bump(p.k);
+  if(r.ok){try{const j=JSON.parse(txt),c=j.candidates?.[0],out=(c?.content?.parts||[]).map(x=>x.text||'').join('');const a=JSON.parse(out);
+    if(Array.isArray(a)&&a.length===arr.length)return a.map((x,i)=>typeof x==='string'&&x.trim()?x.trim():arr[i]);throw new Error(`got ${Array.isArray(a)?a.length:'no'} items, expected ${arr.length}`)}
+   catch(e){const er=new Error('Unusable reply ('+e.message.slice(0,80)+')');er.parse=true;throw er}}
+  let msg='';try{msg=JSON.parse(txt).error?.message||''}catch{}
+  if(r.status===429){if(/PerDay|per.day|daily/i.test(txt)||minute>=3){markDead(p.k,p.m);log(`Key #${p.i+1} · ${p.m}: daily free limit reached → trying next model/key`,'warn');minute=0;continue}
+   minute++;const d=+((txt.match(/"retryDelay":\s*"(\d+)/)||[])[1])||20;log(`Key #${p.i+1} · ${p.m}: per-minute limit — waiting ${d}s (normal on free tier)`,'warn');await sleep((d+1)*1000);continue}
+  if(r.status===404||(r.status===400&&/not found|is not supported|unknown model/i.test(msg))){S.models=S.models.filter(m=>m!==p.m);log(`Model ${p.m} not available for this key — removed from chain`,'warn');if(!S.models.length)throw new Error('No usable Gemini model. Click "Test API Key" to auto-detect models.');continue}
+  if(r.status===403||(r.status===400&&/api.?key/i.test(msg))){S.kst[p.i]={s:'bad',msg:'Rejected: '+msg.slice(0,90)};renderKeyMeta();log(`Key #${p.i+1} rejected by Google: ${msg}`,'err');continue}
+  if(r.status>=500||r.status===408){if(++trans>7)throw new Error(`Gemini ${r.status}: ${msg}`);const d=Math.min(2**trans,30);if(trans>=2)S.cool[p.m]=Date.now()+60000;log(`${p.m} busy (${r.status}) — retry in ${d}s${trans>=2?' on next model':''}`,'warn');await sleep(d*1000);continue}
+  throw new Error(`Gemini error ${r.status}: ${(msg||txt).slice(0,200)}`)}}
+async function translateBatch(arr,sys,depth=0){for(let a=1;;a++){try{return await gemini(sys,arr)}catch(e){if(!e.parse)throw e;
+  if(arr.length>1&&a>=2){log(`Splitting batch of ${arr.length} into 2 smaller batches`,'inf');const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
+  if(a>=3){log(`Kept 1 string in English (model could not translate): "${arr[0].slice(0,60)}"`,'warn');return arr.slice()}
+  log(e.message+` — retry in ${2**a}s`,'warn');await sleep(2**a*1000)}}}
+function chunks(list,n,maxChars){const out=[];let cur=[],ch=0;for(const s of list){if(cur.length&&(cur.length>=n||ch+s.length>maxChars)){out.push(cur);cur=[];ch=0}cur.push(s);ch+=s.length}if(cur.length)out.push(cur);return out}
+
+/* ---------- engine ---------- */
+const MOJI=[['â€º','›'],['â °','›'],['â€¹','‹'],['â€™','’'],['â€˜','‘'],['â€œ','“'],['â€\u009d','”'],['â€“','–'],['â€”','—'],['â€¦','…'],['â€¢','•'],['Â©','©'],['Â®','®'],['Â·','·'],['Â\u00a0','\u00a0']];
+const fixMoji=h=>/â€|Â/.test(h)?MOJI.reduce((s,[a,b])=>s.split(a).join(b),h):h;
+const SKIP='script,style,svg,code,pre,form,noscript,template,textarea,iframe,math,kbd,samp,[translate="no"],.notranslate';
+const META=new Set(['description','keywords','og:title','og:description','og:image:alt','twitter:title','twitter:description','twitter:image:alt']);
+const LD_SKIP=new Set(['Organization','Person','Hospital','Place','Physician','MedicalOrganization','MedicalClinic','LocalBusiness','PostalAddress','Brand','Corporation']);
+const LD_KEYS=new Set(['headline','name','description','text','keywords','alternativeHeadline','abstract']);
+const LD_LANG=/^(WebPage|MedicalWebPage|Article|MedicalScholarlyArticle|BlogPosting|NewsArticle|FAQPage|HowTo|QAPage|CollectionPage|AboutPage)$/;
+const EN_STOP=new Set('the and with your you is are what how why this that from our will which should about after before when does do can for of to it its they their there here these those has have was were be been an or not only more most best than into'.split(' '));
+function worth(s){return s.length>1&&/[A-Za-z]{2}/.test(s)&&!/^(https?:\/\/|www\.|mailto:|tel:)\S*$/i.test(s)&&!/^[\w.+-]+@[\w.-]+\.\w+$/.test(s)&&!/^[A-Z0-9&\/+.\-]{2,6}$/.test(s)&&!/^\{\{.*\}\}$/.test(s)}
+function looksEnglish(s,src,L){const w=s.match(/[A-Za-z']+/g)||[];if(w.length<2)return false;
+ if(L.nonLatin){const letters=s.replace(/[\s\d\p{P}\p{S}]/gu,'').length;return letters>0&&w.join('').length/letters>0.75}
+ let c=0;for(const x of w)if(EN_STOP.has(x.toLowerCase()))c++;return c>=2||(c>=1&&s===src&&w.length>=3)}
+function skipped(el,c){if(!el||el.closest(SKIP))return true;if(!c.navHeader){const h=el.closest('header');if(h&&!h.closest('main,article,aside,section,dialog'))return true}return false}
+function collect(doc,c,ctx){const units=[];
+ const add=(text,set)=>{const m=(text||'').match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!worth(core))return;const u={src:core,cur:core,set:v=>{u.cur=v;set(m[1]+v+m[3])}};units.push(u)};
+ const t=doc.querySelector('title');if(t)add(t.textContent,v=>t.textContent=v);
+ doc.querySelectorAll('meta[content]').forEach(me=>{const k=(me.getAttribute('name')||me.getAttribute('property')||'').toLowerCase();if(META.has(k))add(me.getAttribute('content'),v=>me.setAttribute('content',v))});
+ if(doc.body){const w=doc.createTreeWalker(doc.body,4);let n;while((n=w.nextNode())){if(skipped(n.parentElement,c))continue;const node=n;add(node.nodeValue,v=>node.nodeValue=v)}
+  doc.body.querySelectorAll('[alt],[title],[aria-label],[placeholder]').forEach(el=>{if(skipped(el,c))return;for(const a of ['alt','title','aria-label','placeholder'])if(el.hasAttribute(a))add(el.getAttribute(a),v=>el.setAttribute(a,v))})}
+ ctx.lds=[];doc.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{const obj=JSON.parse(s.textContent);ctx.lds.push({s,obj});walkLD(obj,add,ctx)}catch{log('Skipped 1 invalid JSON-LD block','warn')}});
+ if(c.wa)doc.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(!/wa\.me\/|whatsapp\.com\/send|^whatsapp:/i.test(h))return;const m=h.match(/([?&]text=)([^&#]*)/);if(!m)return;let dec;try{dec=decodeURIComponent(m[2].replace(/\+/g,' '))}catch{return}add(dec,v=>a.setAttribute('href',h.replace(m[0],m[1]+encodeURIComponent(v.trim()))))});
+ return units}
+function walkLD(o,add,ctx){if(Array.isArray(o)){o.forEach(x=>walkLD(x,add,ctx));return}if(!o||typeof o!=='object')return;const types=[].concat(o['@type']||[]);if(types.some(t=>LD_SKIP.has(t)))return;
+ if('inLanguage' in o||types.some(t=>LD_LANG.test(t)))o.inLanguage=ctx.L.code;
+ for(const [k,v] of Object.entries(o)){if(typeof v==='string'){if(ctx.enUrl&&(k==='url'||k==='@id'||k==='mainEntityOfPage')&&(v===ctx.enUrl||v.startsWith(ctx.enUrl+'#')||v===ctx.enUrl.replace(/\/$/,'')))o[k]=ctx.tUrl+v.slice(Math.min(v.length,ctx.enUrl.length));else if(LD_KEYS.has(k))add(v,x=>o[k]=x)}
+  else if(Array.isArray(v)&&LD_KEYS.has(k)&&v.every(x=>typeof x==='string'))v.forEach((x,i)=>add(x,y=>v[i]=y));else if(v&&typeof v==='object')walkLD(v,add,ctx)}}
+function finalize(doc,c,ctx){const html=doc.documentElement,head=doc.head;html.setAttribute('lang',c.L.code);if(c.L.rtl)html.setAttribute('dir','rtl');else if(html.getAttribute('dir')==='rtl')html.removeAttribute('dir');
+ ctx.lds.forEach(({s,obj})=>s.textContent='\n'+JSON.stringify(obj,null,2).replace(/</g,'\\u003c')+'\n');
+ if(!c.domain)return 0;
+ head.querySelectorAll('base').forEach(b=>b.remove());const base=doc.createElement('base');base.setAttribute('href',ctx.enUrl);const cs=head.querySelector('meta[charset]');cs?cs.after(base):head.prepend(base);
+ const link=(rel,href,hl)=>{const l=doc.createElement('link');l.setAttribute('rel',rel);if(hl)l.setAttribute('hreflang',hl);l.setAttribute('href',href);head.appendChild(l);return l};
+ head.querySelectorAll('link[rel="canonical"],link[rel="alternate"][hreflang]').forEach(l=>l.remove());link('canonical',ctx.tUrl);link('alternate',ctx.enUrl,'en');link('alternate',ctx.tUrl,c.L.code);link('alternate',ctx.enUrl,'x-default');
+ const meta=(prop,val)=>{let m=head.querySelector(`meta[property="${prop}"],meta[name="${prop}"]`);if(!m){m=doc.createElement('meta');m.setAttribute('property',prop);head.appendChild(m)}m.setAttribute('content',val)};
+ meta('og:url',ctx.tUrl);meta('og:locale',c.L.loc||c.L.code);if(head.querySelector('meta[name="twitter:url"],meta[property="twitter:url"]'))meta('twitter:url',ctx.tUrl);
+ const root=new URL(urlFor(c.domain,c.enBase,''));let n=0;
+ doc.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href').trim();if(!h||h[0]==='#'||/^(mailto|tel|javascript|whatsapp|data|sms):/i.test(h))return;let u;try{u=new URL(h,ctx.enUrl)}catch{return}if(u.origin!==root.origin)return;
+  let p;try{p=decodeURIComponent(u.pathname)}catch{return}if(!p.startsWith(root.pathname)&&p+'/'!==root.pathname)return;const rel=p.slice(root.pathname.length).replace(/(^|\/)index\.html?$/i,'').replace(/^\/+|\/+$/g,'');
+  if(!ctx.selected.has(rel))return;a.setAttribute('href',urlFor(c.domain,c.tBase,rel)+u.search+u.hash);n++});
+ if(doc.body&&!doc.getElementById('slp-anchor-fix')){const s=doc.createElement('script');s.id='slp-anchor-fix';s.textContent="document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href^=\"#\"]');if(!a)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));e.preventDefault();var t=id&&document.getElementById(id);if(t){t.scrollIntoView({behavior:'smooth'});history.replaceState(null,'','#'+id)}else if(!id){scrollTo({top:0,behavior:'smooth'})}});";doc.body.appendChild(s)}
+ return n}
+async function processPage(p,c){stage(0);let raw=fixMoji(await readIn(p));
+ stage(1);const doc=new DOMParser().parseFromString(raw,'text/html');raw=null;
+ const ctx={L:c.L,selected:J.selected,enUrl:c.domain?urlFor(c.domain,c.enBase,p.rel):'',tUrl:c.domain?urlFor(c.domain,c.tBase,p.rel):''};
+ const units=collect(doc,c,ctx),uniq=[...new Set(units.map(u=>u.src))],todo=uniq.filter(s=>!J.tm.has(s));
+ log(`  ${units.length} text items · ${uniq.length} unique · ${uniq.length-todo.length} from memory`,'inf');
+ stage(2);const sys=sysPrompt(c,false),bs=chunks(todo,c.batch,24000),p2=c.pass2?1:0;J.sub={n:0,tot:bs.length+p2};
+ for(let i=0;i<bs.length;i++){J.subTxt=`Translating batch ${i+1} of ${bs.length}`;ui();await gate();const res=await translateBatch(bs[i],sys);bs[i].forEach((s,j)=>J.tm.set(s,res[j]));J.strings+=bs[i].length;J.sub.n++;ui()}
+ if(!bs.length){J.subTxt='All text found in translation memory';ui()}
+ units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null)u.set(t)});
+ let fixed=0;if(c.pass2){stage(3);J.subTxt='Pass 2: scanning for leftover English';ui();
+  const left=[...new Set(units.filter(u=>looksEnglish(u.cur,u.src,c.L)&&!J.p2seen.has(u.src)).map(u=>u.src))];left.forEach(s=>J.p2seen.add(s));
+  if(left.length){const s2=sysPrompt(c,true);for(const b of chunks(left,c.batch,24000)){await gate();const res=await translateBatch(b,s2);b.forEach((s,j)=>{if(res[j]!==s){J.tm.set(s,res[j]);fixed++}})}
+   units.forEach(u=>{if(left.includes(u.src))u.set(J.tm.get(u.src)??u.src)})}
+  log(`  Pass 2: ${left.length} suspicious item(s) checked, ${fixed} auto-fixed`,fixed?'ok':'inf');J.sub.n++;ui()}
+ stage(4);J.subTxt='Saving & rewriting links';ui();const links=finalize(doc,c,ctx);
+ await writeOut(p,'<!DOCTYPE html>\n'+doc.documentElement.outerHTML);if(links)log(`  ${links} internal link(s) rewritten to ${c.L.name} pages`,'inf');
+ await saveTM();return units.length}
+const tmName=c=>`_sitelocalizer-memory-${c.L.code}.json`;
+async function loadTM(c){J.tm=new Map();if(!FS)return;try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();J.tm=new Map(Object.entries(JSON.parse(t)));log(`Loaded translation memory: ${J.tm.size} strings (saves API quota)`,'ok')}catch{}}
+async function saveTM(){if(!FS)return;try{await writeFile(S.outDir,tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)))}catch(e){log('Could not save translation memory: '+e.message,'warn')}}
+
+/* ---------- job ---------- */
+async function startJob(){if(J&&J.running)return;const c=cfg(),pages=S.pages.filter(p=>p.sel);
+ if(!S.keys.some(o=>o.k))return toast('Add at least one Gemini API key (see the guide).');if(!pages.length)return toast('Pick the input folder and select at least one page.');if(FS&&!S.outDir)return toast('Pick an output folder.');
+ if(!c.domain&&!confirm('Live site domain is empty — canonical, hreflang, <base href> and link rewriting will be skipped, so CSS/images may not load in preview. Continue anyway?'))return;
+ if(FS&&(await S.outDir.queryPermission({mode:'readwrite'}))!=='granted'&&(await S.outDir.requestPermission({mode:'readwrite'}))!=='granted')return toast('Output folder permission denied.');
+ J={running:true,paused:false,stop:false,cfg:c,pages,i:0,done:0,strings:0,t0:Date.now(),pageT:[],sub:{n:0,tot:1},subTxt:'',stage:-1,selected:new Set(S.pages.filter(p=>p.sel).map(p=>p.rel)),p2seen:new Set(),activeKey:null,model:null};
+ $('#monitor').classList.remove('hidden');$('#doneRows').innerHTML='';$('#log').innerHTML='';$('#doneNote').classList.add('hidden');$('#zipBtn').classList.toggle('hidden',FS);S.outMem.clear();
+ $('#startBtn').disabled=true;$('#monitor').scrollIntoView({behavior:'smooth'});
+ log(`Job started: ${pages.length} page(s) → ${c.L.name} · batch ${c.batch} · models: ${S.models.join(' → ')}`,'inf');await loadTM(c);
+ J.tick=setInterval(tick,1000);let ok=0,sk=0,fail=0;
+ for(;J.i<pages.length;J.i++){const p=pages[J.i],name=(p.rel||'(root)')+'/'+p.file;J.cur=name;J.sub={n:0,tot:1};J.pageStart=Date.now();
+  if(J.stop)break;
+  try{if(c.skip&&(await outSize(p))>10240){log(`⏭ Skipped (already translated): ${name}`,'t');addRow(p,'skip',0,0);sk++;J.done++;ui();continue}
+   log(`▶ ${name}`);const n=await processPage(p,c);const sec=(Date.now()-J.pageStart)/1000;J.pageT.push(sec);ok++;J.done++;log(`✓ Done in ${sec.toFixed(1)}s: ${name}`,'ok');addRow(p,'ok',sec,n)}
+  catch(e){if(e instanceof StopErr)break;fail++;J.done++;log(`✕ Failed: ${name} — ${e.message}`,'err');addRow(p,'fail',(Date.now()-J.pageStart)/1000,0)}
+  ui();await sleep(30)}
+ clearInterval(J.tick);J.running=false;J.inflight=false;stage(J.stop?-1:5);const tot=fmt((Date.now()-J.t0)/1000);
+ const msg=J.stop?`Stopped. ${ok} translated, ${sk} skipped. Start again later with auto-skip ON to resume.`:`All done in ${tot}! ✓ ${ok} translated · ⏭ ${sk} skipped${fail?` · ✕ ${fail} failed (run again to retry)`:''}.`;
+ log(msg,J.stop?'warn':'ok');$('#doneNote').textContent=msg+(FS?` Files are in your output folder "${S.outDir.name}".`:' Click "Download ZIP" to save the site.');$('#doneNote').classList.remove('hidden');
+ $('#startBtn').disabled=false;$('#startBtn').textContent='🔁 Run Again / Resume';notify('SiteLocalizer: '+msg);ui();renderKeyMeta()}
+function togglePause(){if(!J||!J.running)return;J.paused=!J.paused;log(J.paused?'Paused — will hold after the current batch.':'Resumed.','warn');ui()}
+function stopJob(){if(!J||!J.running)return;if(!confirm('Stop the job? Finished pages are saved; you can resume later.'))return;J.stop=true;J.paused=false;log('Stopping after the current batch…','warn');ui()}
+function stage(i){J.stage=i;document.querySelectorAll('.step').forEach((s,k)=>{s.className='step'+(k<i?' done':k===i?' act':'')})}
+function frac(){if(!J)return 0;const t=J.pages.length;const sub=J.running&&J.done<t?Math.min(.98,(J.sub.n+(J.inflight?.5:0))/Math.max(1,J.sub.tot)):0;return t?Math.min(1,(J.done+sub)/t):0}
+function ui(){if(!J)return;const f=frac(),t=J.pages.length;$('#pct').textContent=(f*100).toFixed(1)+'%';$('#bar1 .fill').style.width=(f*100)+'%';
+ $('#bar1').classList.toggle('busy',!!J.inflight);$('#bar2').classList.toggle('busy',!!J.inflight);$('#frac').textContent=`${J.done} / ${t}`;$('#strCount').textContent=J.strings.toLocaleString();
+ const sp=J.sub.tot?J.sub.n/J.sub.tot:0;$('#bar2 .fill').style.width=(J.running?sp*100:100)+'%';$('#curPage').textContent=J.running?'Current: '+(J.cur||'—'):'Finished';$('#subTxt').textContent=J.running?`${J.subTxt} — ${Math.round(sp*100)}%`:'';
+ const st=$('#jobState');st.className='badge '+(J.waiting?'er':J.paused?'wa':J.running?'run':'ok');st.textContent=J.waiting?'Waiting for API key':J.paused?'Paused':J.stop&&J.running?'Stopping…':J.running?'Running':'Finished';
+ $('#pauseBtn').textContent=J.paused?'▶ Resume':'⏸ Pause';$('#pauseBtn').disabled=$('#stopBtn').disabled=!J.running;
+ if(J.pageT.length){const avg=J.pageT.reduce((a,b)=>a+b,0)/J.pageT.length;J.etaAt=Date.now()+avg*(t-J.done-(J.running?Math.min(.9,sp):0))*1000}tick()}
+function tick(){if(!J)return;$('#elapsed').textContent=fmt(((J.running?Date.now():J.end||(J.end=Date.now()))-J.t0)/1000);
+ $('#eta').textContent=!J.running?'Done ✓':J.waiting?'Waiting for key…':J.etaAt?'~'+fmt(Math.max(0,(J.etaAt-Date.now())/1000),1)+' remaining':'Calculating ETA…'}
+function fmt(s,short){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return short&&!h?`${p(m)}m ${p(x)}s`:`${p(h)}h ${p(m)}m ${p(x)}s`}
+function log(m,cls){const box=$('#log'),d=document.createElement('div');d.innerHTML=`<span class="t">[${new Date().toLocaleTimeString([],{hour12:false})}]</span> <span class="${cls||''}">${esc(m)}</span>`;box.appendChild(d);while(box.childElementCount>500)box.firstChild.remove();box.scrollTop=box.scrollHeight}
+function addRow(p,s,sec,n){const tr=document.createElement('tr'),badge={ok:'<span class="badge ok">✓ Translated</span>',skip:'<span class="badge">⏭ Skipped</span>',fail:'<span class="badge er">✕ Failed</span>'}[s];
+ tr.innerHTML=`<td class="mono">${esc((p.rel||'(root)')+'/'+p.file)}</td><td>${badge}</td><td>${sec?'Done in '+sec.toFixed(1)+'s':'—'}</td><td>${n||'—'}</td><td>${s!=='fail'?'<button class="btn sm">👁 Preview in Browser</button>':''}</td>`;
+ const b=tr.querySelector('button');if(b)b.onclick=()=>preview(p);$('#doneRows').prepend(tr)}
+async function preview(p){const w=window.open('','_blank');try{const h=await readOut(p);const u=URL.createObjectURL(new Blob([h],{type:'text/html'}));w.location=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){w&&w.close();toast('Preview failed: '+e.message)}}
+async function downloadZip(){if(!S.outMem.size)return toast('Nothing to download yet.');toast('Building ZIP…');if(!window.JSZip)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=res;s.onerror=()=>rej(new Error('could not load ZIP library'));document.head.appendChild(s)}).catch(e=>toast(e.message));
+ if(!window.JSZip)return;const z=new JSZip();S.outMem.forEach((h,rel)=>z.file((rel?rel+'/':'')+'index.html',h));z.file(tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)));
+ const b=await z.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`localized-${J.cfg.L.code}.zip`;a.click()}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add('hidden'),300)},5000)}
+function notify(m){if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(m)}
+function openGuide(){$('#guide').classList.remove('hidden')}function closeGuide(){$('#guide').classList.add('hidden')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide()});
+window.addEventListener('beforeunload',e=>{if(J&&J.running){e.preventDefault();e.returnValue=''}});
+$('#startBtn').addEventListener('click',()=>{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()},{once:true});
+if(!FS){$('#compat').classList.remove('hidden');$('#outWrap').innerHTML='<label class="f">Output</label><div class="pick"><span class="nm set">⬇ Download as ZIP when finished</span></div>'}
+initSettings();renderKeys();setInterval(renderKeyMeta,60000);
+</script>
+</body>
+</html>
