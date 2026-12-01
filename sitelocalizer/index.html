@@ -151,7 +151,7 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
   </div>
   <div class="grid" style="margin-top:18px">
     <div><label class="f">🌐 English site link (live) <span class="tip" data-tip="Live web address of these English pages, e.g. https://guides.rtechailabs.com/geo-in/ — translated pages load their CSS, fonts and images from here. Filled automatically in Crawl / Paste Links mode.">?</span></label><input type="url" id="enSite" data-save placeholder="https://guides.rtechailabs.com/geo-in/"></div>
-    <div><label class="f">🎯 Translated site link (jahan upload karoge) <span class="tip" data-tip="Where the translated pages will live, e.g. https://guides.rtechailabs.com/cardiac/fr-int/ — used for Google SEO tags (canonical, hreflang) and to point internal links to the translated pages.">?</span></label><input type="url" id="tSite" data-save placeholder="https://guides.rtechailabs.com/cardiac/fr-int/"></div>
+    <div><label class="f">🎯 Translated site link <span style="font-weight:400;color:var(--mu)">(optional)</span> <span class="tip" data-tip="Where the translated pages will live, e.g. https://guides.rtechailabs.com/cardiac/fr-int/ — used for Google SEO tags (canonical, hreflang) and to point internal links to the translated pages.">?</span></label><input type="url" id="tSite" data-save placeholder="https://guides.rtechailabs.com/cardiac/fr-int/"></div>
   </div>
   <p class="sub" style="margin:8px 0 0" id="urlPreview"></p>
 </section>
@@ -305,7 +305,7 @@ function initSettings(){$('#lang').innerHTML=LANGS.map(l=>`<option value="${l[0]
  S.keys=LS.get('keys',[]);if(!S.keys.length)S.keys=[{k:''}];onSetting()}
 function onSetting(id){$('#batchV').textContent=$('#batch').value;$('#customLang').classList.toggle('hidden',$('#lang').value!=='custom');
  S.models=$('#models').value.split(/[\s,]+/).filter(Boolean);S.orModels=$('#orModels').value.split(/[\s,]+/).filter(Boolean);if(id==='rememberKeys')saveKeys();
- const c=cfg(),ex=S.pages.find(p=>p.sel)?.key||'page-name';$('#urlPreview').innerHTML=c.enRoot&&c.tRoot?`Example: <code>${esc(join(c.enRoot,ex))}</code> → <code>${esc(join(c.tRoot,ex))}</code>`:'💡 Dono links bharo — taaki translated page mein CSS / images sahi dikhe aur Google ko sahi language ke links milen.';checkReady()}
+ const c=cfg(),ex=S.pages.find(p=>p.sel)?.key||'page-name';$('#urlPreview').innerHTML=c.enRoot&&c.tRoot?`Example: <code>${esc(join(c.enRoot,ex))}</code> → <code>${esc(join(c.tRoot,ex))}</code>`:'💡 Ye tool site ko upload/deploy NAHI karta — sirf translated files tumhare folder mein save karta hai. Ye 2 links bas HTML ke andar sahi address likhne ke liye hain: <b>English link</b> = CSS/images kahan se load hon, <b>Translated link</b> = upload ke baad page ka address (Google SEO tags ke liye). Pata nahi to translated link khaali chhod do.';checkReady()}
 const normBase=b=>('/'+(b||'').trim().replace(/^\/+|\/+$/g,'')+'/').replace(/^\/\/$/,'/');
 const site=v=>{v=(v||'').trim();if(!v)return'';if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);u.hash='';u.search='';u.pathname=u.pathname.replace(/[^/]*\.html?$/i,'');if(!u.pathname.endsWith('/'))u.pathname+='/';return u.href}catch{return''}};
 const join=(root,key)=>root+(key?key.split('/').map(encodeURIComponent).join('/')+(/\.html?$/i.test(key)?'':'/'):'');
