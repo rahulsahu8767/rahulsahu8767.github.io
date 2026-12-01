@@ -396,9 +396,9 @@ async function gemini(sys,arr){let trans=0,minute=0;
    headers=OR?{'content-type':'application/json',authorization:'Bearer '+p.k,'HTTP-Referer':location.origin,'X-Title':'SiteLocalizer Pro'}:{'content-type':'application/json','x-goog-api-key':p.k},
    body=JSON.stringify(OR?{model:p.m,temperature:0.2,messages:[{role:'system',content:sys+'\nReply with ONLY the JSON array of strings — no markdown, no comments.'},{role:'user',content:JSON.stringify(arr)}]}
     :{systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:JSON.stringify(arr)}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'STRING'}}}});
-  let r,txt;J.inflight=true;ui();
-  try{r=await fetch(url,{method:'POST',headers,body,signal:AbortSignal.timeout(180000)});txt=await r.text()}
-  catch(e){J.inflight=false;ui();if(++trans>6)throw new Error('Network keeps failing: '+e.message);const d=Math.min(2**trans,30);log(`Network issue (${e.name}) — retry in ${d}s`,'warn');await sleep(d*1000);continue}
+  let r,txt;J.inflight=true;J.reqStart=Date.now();ui();
+  try{r=await fetch(url,{method:'POST',headers,body,signal:AbortSignal.timeout(120000)});txt=await r.text()}
+  catch(e){J.inflight=false;ui();if(++trans>7)throw new Error('Network keeps failing: '+e.message);const slow=e.name==='TimeoutError';if(slow){S.cool[p.m]=Date.now()+90000;if(arr.length>40){const er=new Error(`${p.m} did not answer in 2 min — splitting the batch into smaller pieces`);er.parse=true;er.split=true;throw er}}const d=Math.min(2**trans,30);log(slow?`${p.m} did not answer in 2 min — trying the next model in ${d}s`:`Network issue (${e.name}) — retry in ${d}s`,'warn');await sleep(d*1000);continue}
   J.inflight=false;ui();bump(p.k);
   let st=r.status,msg='',j=null;try{j=JSON.parse(txt);if(j.error){msg=String(j.error.message||'');if(r.ok)st=+j.error.code||502}}catch{}
   if(st===200){try{if(!j)throw new Error('not JSON');let out=OR?(j.choices?.[0]?.message?.content||''):(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
@@ -411,11 +411,13 @@ async function gemini(sys,arr){let trans=0,minute=0;
    minute++;const d=+((txt.match(/"retryDelay":\s*"(\d+)/)||[])[1])||(OR?15:20);log(`${who}: per-minute limit — waiting ${d}s (normal on free tier)`,'warn');await sleep((d+1)*1000);continue}
   if(st===404||(st===400&&/not found|is not supported|unknown model|not a valid model/i.test(msg))){if(OR)S.orModels=S.orModels.filter(m=>m!==p.m);else S.models=S.models.filter(m=>m!==p.m);log(`Model ${p.m} not available — removed from chain`,'warn');if(!chainOf(p.k).length&&OR)await loadOrModels(true);if(!S.models.length&&!S.orModels.length)throw new Error('No usable model. Click "Test" next to your key to auto-detect models.');continue}
   if(st===401||st===403||(st===400&&/api.?key/i.test(msg))||(OR&&st===402)){S.kst[p.i]={s:'bad',msg:'Rejected: '+(msg||'HTTP '+st).slice(0,90)};renderKeyMeta();log(`Key #${p.i+1} rejected: ${msg||st}`,'err');continue}
-  if(st>=500||st===408){if(++trans>7)throw new Error(`${PNAME[p.pv]} ${st}: ${msg}`);const d=Math.min(2**trans,30);if(trans>=2)S.cool[p.m]=Date.now()+60000;log(`${p.m} busy (${st}) — retry in ${d}s${trans>=2?' on next model':''}`,'warn');await sleep(d*1000);continue}
+  if(st>=500||st===408){if(++trans>9)throw new Error(`${PNAME[p.pv]} ${st}: ${msg}`);S.cool[p.m]=Date.now()+60000;const why=msg?': '+msg.slice(0,90):'';
+   if(trans>=3&&arr.length>40){const er=new Error(`Models are overloaded (${st}${why}) — splitting the batch into smaller pieces`);er.parse=true;er.split=true;throw er}
+   const d=Math.min(2**trans,30);log(`${p.m} busy (${st}${why}) — retry in ${d}s on the next model`,'warn');await sleep(d*1000);continue}
   throw new Error(`${PNAME[p.pv]} error ${st}: ${(msg||txt).slice(0,200)}`)}}
 async function translateBatch(arr,sys,depth=0){const pk=pick();if(pk&&pk.pv==='or'&&arr.length>60){const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
  for(let a=1;;a++){try{return await gemini(sys,arr)}catch(e){if(!e.parse)throw e;
-  if(arr.length>1&&a>=2){log(`Splitting batch of ${arr.length} into 2 smaller batches`,'inf');const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
+  if(arr.length>1&&(a>=2||e.split)){log(e.split?e.message:`Splitting batch of ${arr.length} into 2 smaller batches`,e.split?'warn':'inf');const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
   if(a>=3){log(`Kept 1 string in English (model could not translate): "${arr[0].slice(0,60)}"`,'warn');return arr.slice()}
   log(e.message+` — retry in ${2**a}s`,'warn');await sleep(2**a*1000)}}}
 function chunks(list,n,maxChars){const out=[];let cur=[],ch=0;for(const s of list){if(cur.length&&(cur.length>=n||ch+s.length>maxChars)){out.push(cur);cur=[];ch=0}cur.push(s);ch+=s.length}if(cur.length)out.push(cur);return out}
@@ -514,7 +516,7 @@ function ui(){if(!J)return;const f=frac(),t=J.pages.length;$('#pct').textContent
  const st=$('#jobState');st.className='badge '+(J.waiting?'er':J.paused?'wa':J.running?'run':'ok');st.textContent=J.waiting?'Waiting for API key':J.paused?'Paused':J.stop&&J.running?'Stopping…':J.running?'Running':'Finished';
  $('#pauseBtn').textContent=J.paused?'▶ Resume':'⏸ Pause';$('#pauseBtn').disabled=$('#stopBtn').disabled=!J.running;
  if(J.pageT.length){const avg=J.pageT.reduce((a,b)=>a+b,0)/J.pageT.length;J.etaAt=Date.now()+avg*(t-J.done-(J.running?Math.min(.9,sp):0))*1000}tick()}
-function tick(){if(!J)return;$('#elapsed').textContent=fmt(((J.running?Date.now():J.end||(J.end=Date.now()))-J.t0)/1000);
+function tick(){if(!J)return;if(J.running&&J.inflight&&J.reqStart)$('#subTxt').textContent=`${J.subTxt} — waiting for AI reply… ${Math.round((Date.now()-J.reqStart)/1000)}s`;$('#elapsed').textContent=fmt(((J.running?Date.now():J.end||(J.end=Date.now()))-J.t0)/1000);
  $('#eta').textContent=!J.running?'Done ✓':J.waiting?'Waiting for key…':J.etaAt?'~'+fmt(Math.max(0,(J.etaAt-Date.now())/1000),1)+' remaining':'Calculating ETA…'}
 function fmt(s,short){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return short&&!h?`${p(m)}m ${p(x)}s`:`${p(h)}h ${p(m)}m ${p(x)}s`}
 function log(m,cls){const box=$('#log'),d=document.createElement('div');d.innerHTML=`<span class="t">[${new Date().toLocaleTimeString([],{hour12:false})}]</span> <span class="${cls||''}">${esc(m)}</span>`;box.appendChild(d);while(box.childElementCount>500)box.firstChild.remove();box.scrollTop=box.scrollHeight}
