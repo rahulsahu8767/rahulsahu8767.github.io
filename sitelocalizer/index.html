@@ -122,9 +122,24 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
 <!-- 2 SOURCE / OUTPUT -->
 <section class="card">
   <h2><span class="num">2</span>Source &amp; Output Folders</h2>
-  <p class="sub">Input = English site folder (har page ek subfolder mein <code>index.html</code>). Output = jahan translated site save hogi (same folder structure).</p>
+  <p class="sub">English pages kahan se lene hain chuno. Output = jahan translated site save hogi (same folder structure).</p>
+  <div class="seg" id="srcSeg" style="margin-bottom:14px;flex-wrap:wrap"><button data-m="folder" class="on">📁 Local Folder</button><button data-m="crawl">🌐 Crawl Website (1 link)</button><button data-m="urls">🔗 Paste Links</button></div>
+  <div id="srcCrawl" class="hidden" style="margin-bottom:14px">
+    <label class="f">Website link — home page or any page <span class="tip" data-tip="The tool opens this page, follows its internal links up to the chosen depth and lists every page found. You then tick which ones to translate.">?</span></label>
+    <div class="row"><input type="url" id="crawlUrl" data-save placeholder="https://guides.rtechailabs.com/geo-in/" style="flex:1;min-width:240px">
+      <select id="depth" data-save style="width:auto"><option value="1">1 level deep</option><option value="2">2 levels</option><option value="3">3 levels</option><option value="4">4 levels</option><option value="5" selected>5 levels</option></select>
+      <select id="maxPages" data-save style="width:auto"><option value="50">max 50 pages</option><option value="100">max 100</option><option value="300" selected>max 300</option><option value="1000">max 1000</option></select>
+      <button class="btn pri" id="scanBtn" onclick="crawl()">🔍 Scan Website</button></div>
+    <label class="row" style="gap:6px;font-size:13px;color:var(--mu);margin-top:8px"><input type="checkbox" id="sameFolder" data-save checked> Only pages inside this link's folder (recommended — skips unrelated parts of the site)</label>
+    <div class="sub" id="crawlStatus" style="margin:6px 0 0"></div>
+  </div>
+  <div id="srcUrls" class="hidden" style="margin-bottom:14px">
+    <label class="f">Paste page links — one per line <span class="tip" data-tip="All links must be from the same website. Tip: fill 'English base path' below first so the folder structure matches your live site.">?</span></label>
+    <textarea id="urlList" data-save style="min-height:110px;font-family:ui-monospace,Consolas,monospace" placeholder="https://guides.rtechailabs.com/geo-in/heart-bypass-cost/&#10;https://guides.rtechailabs.com/geo-in/knee-replacement/"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" onclick="loadUrls()">✅ Load Links</button><span class="sub" id="urlStatus" style="margin:0"></span></div>
+  </div>
   <div class="grid">
-    <div><label class="f">Input folder (English site) <span class="tip" data-tip="e.g. C:\Users\ASUS\Downloads\guides\Master_GUIDE_94\output — all subfolders containing index.html are detected automatically.">?</span></label>
+    <div id="srcFolder"><label class="f">Input folder (English site) <span class="tip" data-tip="e.g. C:\Users\ASUS\Downloads\guides\Master_GUIDE_94\output — all subfolders containing index.html are detected automatically.">?</span></label>
       <div class="pick"><span class="nm" id="inName">No folder selected</span><button class="btn sm pri" onclick="pickInput()">📂 Browse Folder</button></div>
       <input type="file" id="inUpload" webkitdirectory multiple class="hidden"></div>
     <div id="outWrap"><label class="f">Output folder (translated site) <span class="tip" data-tip="e.g. D:\french-cardiac. Pick an EMPTY folder (or the same output folder again to resume an interrupted job).">?</span></label>
@@ -288,29 +303,66 @@ function initSettings(){$('#lang').innerHTML=LANGS.map(l=>`<option value="${l[0]
  S.keys=LS.get('keys',[]);if(!S.keys.length)S.keys=[{k:''}];onSetting()}
 function onSetting(id){$('#batchV').textContent=$('#batch').value;$('#customLang').classList.toggle('hidden',$('#lang').value!=='custom');
  S.models=$('#models').value.split(/[\s,]+/).filter(Boolean);if(id==='rememberKeys')saveKeys();
- const c=cfg(),ex=S.pages.find(p=>p.sel)?.rel||'page-name';$('#urlPreview').innerHTML=c.domain?`Example: <code>${esc(urlFor(c.domain,c.enBase,ex))}</code> → <code>${esc(urlFor(c.domain,c.tBase,ex))}</code>`:'Tip: fill these for correct canonical / hreflang / CSS &amp; image loading.';checkReady()}
+ const c=cfg(),ex=S.pages.find(p=>p.sel)?.key||'page-name';$('#urlPreview').innerHTML=c.domain?`Example: <code>${esc(urlFor(c.domain,c.enBase,ex))}</code> → <code>${esc(urlFor(c.domain,c.tBase,ex))}</code>`:'Tip: fill these for correct canonical / hreflang / CSS &amp; image loading.';checkReady()}
 const normBase=b=>('/'+(b||'').trim().replace(/^\/+|\/+$/g,'')+'/').replace(/^\/\/$/,'/');
-const urlFor=(d,b,rel)=>d.replace(/\/+$/,'')+normBase(b)+(rel?rel.split('/').map(encodeURIComponent).join('/')+'/':'');
+const urlFor=(d,b,rel)=>d.replace(/\/+$/,'')+normBase(b)+(rel?rel.split('/').map(encodeURIComponent).join('/')+(/\.html?$/i.test(rel)?'':'/'):'');
 function lang(){const v=$('#lang').value;if(v==='custom')return{code:$('#cCode').value.trim()||'xx',name:$('#cName').value.trim()||'the target language',loc:$('#cLoc').value.trim()||$('#cCode').value.trim(),rtl:$('#cRtl').checked,nonLatin:$('#cNonLatin').checked};
  const l=LANGS.find(x=>x[0]===v);return{code:l[0],name:l[1].replace(/ \(.*/,''),loc:l[2],rtl:!!l[3],nonLatin:!!l[4]}}
 function cfg(){let d=$('#domain').value.trim();if(d&&!/^https?:\/\//i.test(d))d='https://'+d;return{domain:d.replace(/\/+$/,''),enBase:normBase($('#enBase').value),tBase:normBase($('#tBase').value),L:lang(),tone:$('#tone').value,glossary:$('#glossary').value.trim(),wa:$('#wa').checked,skip:$('#skip').checked,pass2:$('#pass2').checked,batch:+$('#batch').value,navHeader:$('#navHeader').checked}}
-function checkReady(){const k=S.keys.some(o=>o.k),n=S.pages.filter(p=>p.sel).length,miss=[];if(!k)miss.push('an API key');if(!S.pages.length)miss.push('input folder');if(FS&&!S.outDir)miss.push('output folder');
+function checkReady(){const k=S.keys.some(o=>o.k),n=S.pages.filter(p=>p.sel).length,miss=[];if(!k)miss.push('an API key');if(!S.pages.length)miss.push(S.mode==='crawl'?'scan the website':S.mode==='urls'?'load the links':'input folder');if(FS&&!S.outDir)miss.push('output folder');
  $('#readyTxt').textContent=miss.length?'Still needed: '+miss.join(', ')+'.':`${n} page(s) → ${lang().name}. All set!`}
 
 /* ---------- folders ---------- */
-async function pickInput(){if(!FS)return $('#inUpload').click();try{const d=await showDirectoryPicker({id:'slp-in',mode:'read'});S.inDir=d;$('#inName').textContent='📁 '+d.name+'  (scanning…)';$('#inName').classList.add('set');const out=[];await scanDir(d,'',out,0);setPages(out,d.name)}catch(e){if(e.name!=='AbortError')toast('Could not open folder: '+e.message)}}
+async function pickInput(){if(!FS)return $('#inUpload').click();try{const d=await showDirectoryPicker({id:'slp-in',mode:'read'});S.inDir=d;S.inFiles=null;$('#inName').textContent='📁 '+d.name+'  (scanning…)';$('#inName').classList.add('set');const out=[];await scanDir(d,'',out,0);setPages(out);$('#inName').textContent=`📁 ${d.name} — ${out.length} page(s) found`}catch(e){if(e.name!=='AbortError')toast('Could not open folder: '+e.message)}}
+/* ---------- website sources (crawl / pasted links) ---------- */
+const PROXY='https://slp-fetch.rahulsahu-ai.workers.dev/?url=',direct={};
+const NONHTML=/\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|css|js|mjs|json|xml|rss|txt|csv|zip|rar|7z|mp4|webm|mp3|wav|woff2?|ttf|eot|docx?|xlsx?|pptx?)$/i;
+async function fetchHtml(url){const o=new URL(url).origin;
+ if(direct[o]!==false){try{const r=await fetch(url,{signal:AbortSignal.timeout(20000)});if(r.ok){direct[o]=true;return{html:await r.text(),url:r.url||url}}}catch{direct[o]=false}}
+ let r;try{r=await fetch(PROXY+encodeURIComponent(url),{signal:AbortSignal.timeout(40000)})}catch(e){throw new Error(`Could not load ${url} (${e.name})`)}
+ if(!r.ok){let m='';try{m=(await r.json()).error}catch{}throw new Error(`Could not load ${url} (HTTP ${r.status}${m?': '+m:''})`)}return{html:await r.text(),url:r.headers.get('X-Final-Url')||url}}
+function normUrl(h,base){try{const u=new URL(h,base);if(!/^https?:$/.test(u.protocol))return null;u.hash='';u.search='';return NONHTML.test(u.pathname)?null:u}catch{return null}}
+function pageFromUrl(u,scope){let p;try{p=decodeURIComponent(u.pathname)}catch{return null}if(u.origin!==scope.origin||!(p.startsWith(scope.pathname)||p+'/'===scope.pathname))return null;
+ const key=p.slice(scope.pathname.length).replace(/(^|\/)index\.html?$/i,'').replace(/^\/+|\/+$/g,''),parts=key?key.split('/'):[],file=/\.html?$/i.test(key)?parts.pop():'index.html';return{rel:parts.join('/'),file,url:u.href,key}}
+function useSite(scope){$('#domain').value=scope.origin;$('#enBase').value=scope.pathname;LS.set('f_domain',scope.origin);LS.set('f_enBase',scope.pathname);onSetting()}
+async function crawl(){if(S.crawling){S.crawling=false;return}
+ const raw=$('#crawlUrl').value.trim(),start=normUrl(/^https?:/i.test(raw)?raw:'https://'+raw);if(!raw||!start)return toast('Enter a valid website link first.');
+ const scope=new URL(start.href);scope.pathname=$('#sameFolder').checked?start.pathname.replace(/[^/]*$/,''):'/';
+ const maxD=+$('#depth').value,maxP=+$('#maxPages').value,st=$('#crawlStatus'),queue=[{u:start,d:0}],seen=new Set([pageFromUrl(start,scope).key]),found=[];let active=0,fails=0,lastErr='';
+ S.crawling=true;$('#scanBtn').textContent='⏹ Stop Scan';S.pages=[];renderPages();
+ const w=async()=>{for(;;){if(!S.crawling||found.length>=maxP)return;if(!queue.length){if(!active)return;await sleep(120);continue}
+  const {u,d}=queue.shift();active++;st.textContent=`⏳ Scanning (level ${d} of ${maxD})… ${found.length} page(s) found · ${queue.length} in queue`;
+  try{const {html,url}=await fetchHtml(u.href),pg=pageFromUrl(u,scope);pg.url=url;if(found.length<maxP)found.push(pg);
+   if(d<maxD){const doc=new DOMParser().parseFromString(html,'text/html'),b=doc.querySelector('base[href]'),bu=b?new URL(b.getAttribute('href'),url).href:url;
+    doc.querySelectorAll('a[href]').forEach(a=>{const n=normUrl(a.getAttribute('href'),bu),q=n&&pageFromUrl(n,scope);if(!q||seen.has(q.key))return;seen.add(q.key);queue.push({u:n,d:d+1})})}}
+  catch(e){fails++;lastErr=e.message}finally{active--}}};
+ await Promise.all([w(),w(),w()]);const stopped=!S.crawling;S.crawling=false;$('#scanBtn').textContent='🔍 Scan Website';
+ st.innerHTML=found.length?`✓ <b>${found.length}</b> page(s) found under <code>${esc(scope.origin+scope.pathname)}</code>${fails?` · ${fails} link(s) could not load`:''}${found.length>=maxP?' · page limit reached':''}${stopped&&found.length<maxP?' · scan stopped':''}`:`✕ Could not load any page from this link — ${esc(lastErr||'unknown error')}. Check that the link opens in your browser.`;
+ if(found.length){useSite(scope);setPages(found)}}
+function loadUrls(){const us=[];for(const l of $('#urlList').value.split(/[\s,]+/).filter(Boolean)){const u=normUrl(/^https?:/i.test(l)?l:'https://'+l);if(u)us.push(u)}
+ if(!us.length)return toast('Paste at least one valid page link.');const o=us[0].origin,same=us.filter(u=>u.origin===o),other=us.length-same.length;
+ const eb=normBase($('#enBase').value),parent=p=>p.endsWith('/')?p.replace(/[^/]+\/$/,''):p.replace(/[^/]*$/,'');let pre;
+ if(eb!=='/'&&same.every(u=>decodeURIComponent(u.pathname).startsWith(eb)))pre=eb;else{pre=parent(same[0].pathname);for(const u of same)while(!parent(u.pathname).startsWith(pre))pre=pre.replace(/[^/]+\/$/,'')}
+ const scope=new URL(o+pre),seen=new Set(),pages=[];for(const u of same){const p=pageFromUrl(u,scope);if(p&&!seen.has(p.key)){seen.add(p.key);pages.push(p)}}
+ useSite(scope);setPages(pages);$('#urlStatus').innerHTML=`✓ ${pages.length} link(s) loaded · base <code>${esc(scope.href)}</code>${other?` · ⚠ ${other} link(s) from another website ignored (translate them in a separate run)`:''}`}
+function setMode(m){S.mode=m;LS.set('mode',m);document.querySelectorAll('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('#srcFolder').classList.toggle('hidden',m!=='folder');$('#srcCrawl').classList.toggle('hidden',m!=='crawl');$('#srcUrls').classList.toggle('hidden',m!=='urls');
+ S.pages=[];$('#pagesBox').classList.add('hidden');if(m==='folder'&&$('#inName').classList.contains('set'))$('#inName').textContent='📁 Pick the folder again to rescan';onSetting()}
+$('#srcSeg').addEventListener('click',e=>{const m=e.target.dataset.m;if(m&&!(J&&J.running))setMode(m)});
 async function scanDir(dir,rel,out,depth){for await(const [name,h] of dir.entries()){if(h.kind==='file'&&/^index\.html?$/i.test(name))out.push({rel,file:name});else if(h.kind==='directory'&&depth<10&&!/^(\.|node_modules$|_sitelocalizer)/i.test(name))await scanDir(h,rel?rel+'/'+name:name,out,depth+1)}}
 $('#inUpload').addEventListener('change',e=>{const files=[...e.target.files];if(!files.length)return;S.inFiles=new Map();const out=[];let root='';
  files.forEach(f=>{const parts=f.webkitRelativePath.split('/');root=parts.shift();if(/^index\.html?$/i.test(parts[parts.length-1])){const file=parts.pop(),rel=parts.join('/');S.inFiles.set(rel,f);out.push({rel,file})}});
- $('#inName').classList.add('set');setPages(out,root)});
-function setPages(out,name){out.sort((a,b)=>a.rel.localeCompare(b.rel));S.pages=out.map(p=>({...p,sel:true}));$('#inName').textContent=`📁 ${name} — ${out.length} page(s) found`;$('#pagesBox').classList.remove('hidden');renderPages();onSetting();if(!out.length)toast('No index.html found in this folder or its subfolders.')}
-function renderPages(){const q=$('#pageSearch').value.toLowerCase();$('#pageList').innerHTML=S.pages.map((p,i)=>`<label class="${q&&!(p.rel||'(root)').toLowerCase().includes(q)?'hidden':''}"><input type="checkbox" data-pi="${i}" ${p.sel?'checked':''}> ${esc(p.rel||'(root page)')}/${esc(p.file)}</label>`).join('')||'<div class="empty">No pages detected.</div>';$('#selCount').textContent=S.pages.filter(p=>p.sel).length}
+ $('#inName').classList.add('set');setPages(out);$('#inName').textContent=`📁 ${root} — ${out.length} page(s) found`});
+const pkey=p=>p.key??(/^index\.html?$/i.test(p.file)?p.rel:(p.rel?p.rel+'/':'')+p.file);
+const pname=p=>p.url||((p.rel||'(root)')+'/'+p.file);
+function setPages(out){out.forEach(p=>p.key=pkey(p));out.sort((a,b)=>a.key.localeCompare(b.key));S.pages=out.map(p=>({...p,sel:true}));$('#pagesBox').classList.remove('hidden');renderPages();onSetting();if(!out.length)toast('No pages found.')}
+function renderPages(){const q=$('#pageSearch').value.toLowerCase();$('#pageList').innerHTML=S.pages.map((p,i)=>`<label class="${q&&!pname(p).toLowerCase().includes(q)?'hidden':''}" title="${esc(pname(p))}"><input type="checkbox" data-pi="${i}" ${p.sel?'checked':''}> ${esc(p.url?(p.key||'(home page)'):pname(p))}</label>`).join('')||'<div class="empty">No pages yet.</div>';$('#selCount').textContent=S.pages.filter(p=>p.sel).length}
 $('#pageList').addEventListener('change',e=>{const i=e.target.dataset.pi;if(i!=null){S.pages[i].sel=e.target.checked;$('#selCount').textContent=S.pages.filter(p=>p.sel).length;checkReady()}});
 $('#pageSearch').addEventListener('input',renderPages);
-function selAll(v){const q=$('#pageSearch').value.toLowerCase();S.pages.forEach(p=>{if(!q||(p.rel||'(root)').toLowerCase().includes(q))p.sel=v});renderPages();checkReady()}
+function selAll(v){const q=$('#pageSearch').value.toLowerCase();S.pages.forEach(p=>{if(!q||pname(p).toLowerCase().includes(q))p.sel=v});renderPages();checkReady()}
 async function pickOutput(){try{const d=await showDirectoryPicker({id:'slp-out',mode:'readwrite'});if(S.inDir&&await d.isSameEntry(S.inDir))return toast('Output cannot be the same as the input folder — pick a new/empty folder.');S.outDir=d;$('#outName').textContent='📁 '+d.name;$('#outName').classList.add('set');checkReady()}catch(e){if(e.name!=='AbortError')toast('Could not open folder: '+e.message)}}
 async function subDir(root,rel,create){let d=root;for(const s of rel.split('/').filter(Boolean))d=await d.getDirectoryHandle(s,{create});return d}
-async function readIn(p){if(S.inFiles)return S.inFiles.get(p.rel).text();return (await (await (await subDir(S.inDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
+async function readIn(p){if(p.url){const r=await fetchHtml(p.url);p.final=r.url;return r.html}if(S.inFiles)return S.inFiles.get(p.rel).text();return (await (await (await subDir(S.inDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
 async function outSize(p){if(!FS)return 0;try{return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).size}catch{return 0}}
 async function readOut(p){if(S.outMem.has(p.rel))return S.outMem.get(p.rel);return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
 async function writeFile(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(text);await w.close()}
@@ -401,7 +453,7 @@ function finalize(doc,c,ctx){const html=doc.documentElement,head=doc.head;html.s
  return n}
 async function processPage(p,c){stage(0);let raw=fixMoji(await readIn(p));
  stage(1);const doc=new DOMParser().parseFromString(raw,'text/html');raw=null;
- const ctx={L:c.L,selected:J.selected,enUrl:c.domain?urlFor(c.domain,c.enBase,p.rel):'',tUrl:c.domain?urlFor(c.domain,c.tBase,p.rel):''};
+ const ctx={L:c.L,selected:J.selected,enUrl:c.domain?(p.final||p.url||urlFor(c.domain,c.enBase,pkey(p))):'',tUrl:c.domain?urlFor(c.domain,c.tBase,pkey(p)):''};
  const units=collect(doc,c,ctx),uniq=[...new Set(units.map(u=>u.src))],todo=uniq.filter(s=>!J.tm.has(s));
  log(`  ${units.length} text items · ${uniq.length} unique · ${uniq.length-todo.length} from memory`,'inf');
  stage(2);const sys=sysPrompt(c,false),bs=chunks(todo,c.batch,24000),p2=c.pass2?1:0;J.sub={n:0,tot:bs.length+p2};
@@ -422,15 +474,16 @@ async function saveTM(){if(!FS)return;try{await writeFile(S.outDir,tmName(J.cfg)
 
 /* ---------- job ---------- */
 async function startJob(){if(J&&J.running)return;const c=cfg(),pages=S.pages.filter(p=>p.sel);
- if(!S.keys.some(o=>o.k))return toast('Add at least one Gemini API key (see the guide).');if(!pages.length)return toast('Pick the input folder and select at least one page.');if(FS&&!S.outDir)return toast('Pick an output folder.');
+ if(FS&&!S.outDir&&pages.length){toast('Pehle output folder chuno — translated site yahan save hogi.');await pickOutput();if(!S.outDir)return}
+ if(!S.keys.some(o=>o.k))return toast('Add at least one Gemini API key (see the guide).');if(!pages.length)return toast(S.mode==='folder'?'Pick the input folder and select at least one page.':'Load the pages first (Scan Website / Load Links) and select at least one.');if(FS&&!S.outDir)return toast('Pick an output folder.');
  if(!c.domain&&!confirm('Live site domain is empty — canonical, hreflang, <base href> and link rewriting will be skipped, so CSS/images may not load in preview. Continue anyway?'))return;
  if(FS&&(await S.outDir.queryPermission({mode:'readwrite'}))!=='granted'&&(await S.outDir.requestPermission({mode:'readwrite'}))!=='granted')return toast('Output folder permission denied.');
- J={running:true,paused:false,stop:false,cfg:c,pages,i:0,done:0,strings:0,t0:Date.now(),pageT:[],sub:{n:0,tot:1},subTxt:'',stage:-1,selected:new Set(S.pages.filter(p=>p.sel).map(p=>p.rel)),p2seen:new Set(),activeKey:null,model:null};
+ J={running:true,paused:false,stop:false,cfg:c,pages,i:0,done:0,strings:0,t0:Date.now(),pageT:[],sub:{n:0,tot:1},subTxt:'',stage:-1,selected:new Set(S.pages.filter(p=>p.sel).map(pkey)),p2seen:new Set(),activeKey:null,model:null};
  $('#monitor').classList.remove('hidden');$('#doneRows').innerHTML='';$('#log').innerHTML='';$('#doneNote').classList.add('hidden');$('#zipBtn').classList.toggle('hidden',FS);S.outMem.clear();
  $('#startBtn').disabled=true;$('#monitor').scrollIntoView({behavior:'smooth'});
  log(`Job started: ${pages.length} page(s) → ${c.L.name} · batch ${c.batch} · models: ${S.models.join(' → ')}`,'inf');await loadTM(c);
  J.tick=setInterval(tick,1000);let ok=0,sk=0,fail=0;
- for(;J.i<pages.length;J.i++){const p=pages[J.i],name=(p.rel||'(root)')+'/'+p.file;J.cur=name;J.sub={n:0,tot:1};J.pageStart=Date.now();
+ for(;J.i<pages.length;J.i++){const p=pages[J.i],name=pname(p);J.cur=name;J.sub={n:0,tot:1};J.pageStart=Date.now();
   if(J.stop)break;
   try{if(c.skip&&(await outSize(p))>10240){log(`⏭ Skipped (already translated): ${name}`,'t');addRow(p,'skip',0,0);sk++;J.done++;ui();continue}
    log(`▶ ${name}`);const n=await processPage(p,c);const sec=(Date.now()-J.pageStart)/1000;J.pageT.push(sec);ok++;J.done++;log(`✓ Done in ${sec.toFixed(1)}s: ${name}`,'ok');addRow(p,'ok',sec,n)}
@@ -438,7 +491,7 @@ async function startJob(){if(J&&J.running)return;const c=cfg(),pages=S.pages.fil
   ui();await sleep(30)}
  clearInterval(J.tick);J.running=false;J.inflight=false;stage(J.stop?-1:5);const tot=fmt((Date.now()-J.t0)/1000);
  const msg=J.stop?`Stopped. ${ok} translated, ${sk} skipped. Start again later with auto-skip ON to resume.`:`All done in ${tot}! ✓ ${ok} translated · ⏭ ${sk} skipped${fail?` · ✕ ${fail} failed (run again to retry)`:''}.`;
- log(msg,J.stop?'warn':'ok');$('#doneNote').textContent=msg+(FS?` Files are in your output folder "${S.outDir.name}".`:' Click "Download ZIP" to save the site.');$('#doneNote').classList.remove('hidden');
+ log(msg,J.stop?'warn':'ok');$('#doneNote').textContent=msg+(FS?` 📁 Output folder: "${S.outDir.name}" (the folder you picked) — same structure as the live site, every page saved as its own folder/index.html.`:' Click "Download ZIP" to save the site.');$('#doneNote').classList.remove('hidden');
  $('#startBtn').disabled=false;$('#startBtn').textContent='🔁 Run Again / Resume';notify('SiteLocalizer: '+msg);ui();renderKeyMeta()}
 function togglePause(){if(!J||!J.running)return;J.paused=!J.paused;log(J.paused?'Paused — will hold after the current batch.':'Resumed.','warn');ui()}
 function stopJob(){if(!J||!J.running)return;if(!confirm('Stop the job? Finished pages are saved; you can resume later.'))return;J.stop=true;J.paused=false;log('Stopping after the current batch…','warn');ui()}
@@ -455,7 +508,7 @@ function tick(){if(!J)return;$('#elapsed').textContent=fmt(((J.running?Date.now(
 function fmt(s,short){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return short&&!h?`${p(m)}m ${p(x)}s`:`${p(h)}h ${p(m)}m ${p(x)}s`}
 function log(m,cls){const box=$('#log'),d=document.createElement('div');d.innerHTML=`<span class="t">[${new Date().toLocaleTimeString([],{hour12:false})}]</span> <span class="${cls||''}">${esc(m)}</span>`;box.appendChild(d);while(box.childElementCount>500)box.firstChild.remove();box.scrollTop=box.scrollHeight}
 function addRow(p,s,sec,n){const tr=document.createElement('tr'),badge={ok:'<span class="badge ok">✓ Translated</span>',skip:'<span class="badge">⏭ Skipped</span>',fail:'<span class="badge er">✕ Failed</span>'}[s];
- tr.innerHTML=`<td class="mono">${esc((p.rel||'(root)')+'/'+p.file)}</td><td>${badge}</td><td>${sec?'Done in '+sec.toFixed(1)+'s':'—'}</td><td>${n||'—'}</td><td>${s!=='fail'?'<button class="btn sm">👁 Preview in Browser</button>':''}</td>`;
+ tr.innerHTML=`<td class="mono">${esc(pname(p))}</td><td>${badge}</td><td>${sec?'Done in '+sec.toFixed(1)+'s':'—'}</td><td>${n||'—'}</td><td>${s!=='fail'?'<button class="btn sm">👁 Preview in Browser</button>':''}</td>`;
  const b=tr.querySelector('button');if(b)b.onclick=()=>preview(p);$('#doneRows').prepend(tr)}
 async function preview(p){const w=window.open('','_blank');try{const h=await readOut(p);const u=URL.createObjectURL(new Blob([h],{type:'text/html'}));w.location=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){w&&w.close();toast('Preview failed: '+e.message)}}
 async function downloadZip(){if(!S.outMem.size)return toast('Nothing to download yet.');toast('Building ZIP…');if(!window.JSZip)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=res;s.onerror=()=>rej(new Error('could not load ZIP library'));document.head.appendChild(s)}).catch(e=>toast(e.message));
@@ -468,7 +521,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide()});
 window.addEventListener('beforeunload',e=>{if(J&&J.running){e.preventDefault();e.returnValue=''}});
 $('#startBtn').addEventListener('click',()=>{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()},{once:true});
 if(!FS){$('#compat').classList.remove('hidden');$('#outWrap').innerHTML='<label class="f">Output</label><div class="pick"><span class="nm set">⬇ Download as ZIP when finished</span></div>'}
-initSettings();renderKeys();setInterval(renderKeyMeta,60000);
+initSettings();renderKeys();setMode(LS.get('mode','folder'));setInterval(renderKeyMeta,60000);
 </script>
 </body>
 </html>
