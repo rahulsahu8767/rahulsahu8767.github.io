@@ -19,6 +19,9 @@ a{color:var(--p)}
 .wrap{max-width:1100px;margin:-50px auto 40px;padding:0 16px;display:grid;gap:18px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:20px 22px;box-shadow:0 1px 2px #0f172a0a,0 8px 24px #0f172a0d}
 details.card>summary{cursor:pointer;font-weight:700;list-style:revert}
+.pbox{background:#fff;border-radius:16px;width:96vw;height:92vh;display:flex;flex-direction:column;overflow:hidden}.ptool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--bd)}#pkFrame{flex:1;border:0;width:100%;background:#fff}
+.kbar{display:inline-block;width:80px;height:6px;background:#e2e8f0;border-radius:9px;overflow:hidden;vertical-align:middle;margin:0 4px}.kbar i{display:block;height:100%;background:var(--p)}.kbar.dead i{background:var(--er)}
+tr.sel td{background:var(--pl)}
 .card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px}
 .num{width:26px;height:26px;border-radius:8px;background:var(--pl);color:var(--p);display:grid;place-items:center;font-size:13px;font-weight:700}
 .sub{color:var(--mu);font-size:13.5px;margin:0 0 14px}
@@ -96,7 +99,7 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
 </style>
 </head>
 <body>
-<div id="quotaBanner" class="banner hidden"><div class="in"><div style="flex:1;min-width:260px"><b>⚠️ Sab API keys ka aaj ka free quota khatam — job PAUSED (kuch lost nahi hua)</b><div style="font-size:13.5px;opacity:.92;margin-top:4px">👉 <u>Dusre Gmail account</u> se nayi Gemini key (ya OpenRouter key) banao → <b>"+ Add Backup Key"</b> mein paste karo → job apne aap resume ho jayega. Ya quota reset ka wait karo: <b id="qbReset"></b>.</div></div><button class="btn sm" onclick="openGuide()">How to get a key</button><button class="btn sm pri" onclick="addKey(true)">+ Add Backup Key</button></div></div>
+<div id="quotaBanner" class="banner hidden"><div class="in"><div style="flex:1;min-width:260px"><b>⚠️ All API keys have used up today's free quota — the job is PAUSED (nothing is lost)</b><div style="font-size:13.5px;opacity:.92;margin-top:4px">👉 Create a new free key with <u>another Gmail account</u> (or an OpenRouter key) and paste it into <b>"+ Add Backup Key"</b> — the job resumes automatically. Or wait for the quota reset at <b id="qbReset"></b>.</div></div><button class="btn sm" onclick="openGuide()">How to get a key</button><button class="btn sm pri" onclick="addKey(true)">+ Add Backup Key</button></div></div>
 
 <header class="top"><div class="in">
   <div class="logo">Aあ</div>
@@ -110,26 +113,27 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
 <!-- 1 KEY -->
 <section class="card">
   <h2><span class="num">1</span>API Key <span class="tip" data-tip="Paste any free key: Google Gemini (starts with AIza or AQ — best, more free quota) or OpenRouter (starts with sk-or-). The tool detects which one it is. Add backup keys — when one runs out for the day, the next one is used automatically.">?</span></h2>
-  <p class="sub">Free key paste karo — <b>Google Gemini</b> (<code>AIza…</code>, best) ya <b>OpenRouter</b> (<code>sk-or-…</code>). Tool khud pehchaan lega.</p>
-  <div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="openGuide()">📘 Free key kaise banaye? (Step-by-step guide)</button></div>
+  <p class="sub">Paste a free key — <b>Google Gemini</b> (<code>AIza…</code>, recommended) or <b>OpenRouter</b> (<code>sk-or-…</code>). The key type is detected automatically. Add backup keys: when one runs out for the day, the next one is used automatically.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="openGuide()">📘 How to get a free API key (step-by-step guide)</button></div>
   <div id="keys"></div>
   <div class="row" style="justify-content:space-between;margin-top:4px">
-    <button class="btn sm" onclick="addKey()">+ Add Backup Key (dusra Gmail / OpenRouter)</button>
+    <button class="btn sm" onclick="addKey()">+ Add Backup Key (another Gmail / OpenRouter)</button>
     <label class="row" style="font-size:13px;color:var(--mu);gap:6px"><input type="checkbox" id="rememberKeys" data-save checked> Remember keys on this device</label>
   </div>
-  <div class="note info" style="margin-top:12px">ℹ️ Ek key ka aaj ka free quota khatam → tool khud agli key pe chala jayega. Saari khatam → job ruk jayega (kuch lost nahi), nayi key daalo → apne aap chalu. Gemini quota reset: <b id="resetTxt"></b>.</div>
+  <div class="stats" id="usageSum" style="margin:14px 0 0"></div>
+  <div class="note info" style="margin-top:12px">ℹ️ When a key uses up today's free quota, the tool switches to the next backup key automatically. If all keys are used up, the job pauses (nothing is lost) and continues as soon as you add a new key. Gemini quota resets at <b id="resetTxt"></b>.</div>
 </section>
 
 <!-- 2 PAGES -->
 <section class="card">
-  <h2><span class="num">2</span>Kaunse pages translate karne hain?</h2>
-  <p class="sub">English pages kahan se lene hain — teen mein se ek chuno.</p>
+  <h2><span class="num">2</span>Choose the pages to translate</h2>
+  <p class="sub">Where should the English pages come from? Pick one of the three options.</p>
   <div class="seg" id="srcSeg" style="margin-bottom:14px;flex-wrap:wrap"><button data-m="folder" class="on">📁 Local Folder</button><button data-m="crawl">🌐 Crawl Website (1 link)</button><button data-m="urls">🔗 Paste Links</button></div>
   <div id="srcCrawl" class="hidden" style="margin-bottom:14px">
     <label class="f">Website link — home page or any page <span class="tip" data-tip="The tool opens this page, follows its internal links up to the chosen depth and lists every page found. You then tick which ones to translate.">?</span></label>
     <div class="row"><input type="url" id="crawlUrl" data-save placeholder="https://guides.rtechailabs.com/geo-in/" style="flex:1;min-width:240px">
-      <select id="depth" data-save style="width:auto"><option value="1">1 level deep</option><option value="2">2 levels</option><option value="3">3 levels</option><option value="4">4 levels</option><option value="5" selected>5 levels</option></select>
-      <select id="maxPages" data-save style="width:auto"><option value="50">max 50 pages</option><option value="100">max 100</option><option value="300" selected>max 300</option><option value="1000">max 1000</option></select>
+      <select id="depth" data-save style="width:auto"><option value="1">1 level deep</option><option value="2">2 levels</option><option value="3">3 levels</option><option value="4">4 levels</option><option value="5" selected>5 levels</option><option value="50">All levels (whole site)</option></select>
+      <select id="maxPages" data-save style="width:auto"><option value="50">max 50 pages</option><option value="100">max 100</option><option value="300" selected>max 300</option><option value="1000">max 1000</option><option value="5000">No limit (up to 5,000)</option></select>
       <button class="btn pri" id="scanBtn" onclick="crawl()">🔍 Scan Website</button></div>
     <label class="row" style="gap:6px;font-size:13px;color:var(--mu);margin-top:8px"><input type="checkbox" id="sameFolder" data-save checked> Only pages inside this link's folder (recommended — skips unrelated parts of the site)</label>
     <div class="sub" id="crawlStatus" style="margin:6px 0 0"></div>
@@ -159,7 +163,7 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
 <!-- 3 LANGUAGE + SAVE -->
 <section class="card">
   <h2><span class="num">3</span>Language &amp; Save Folder</h2>
-  <p class="sub">Kis language mein chahiye aur translated site kahan save karni hai.</p>
+  <p class="sub">Choose the target language and where to save the translated site.</p>
   <div class="grid">
     <div><label class="f">Translate into</label><select id="lang" data-save></select></div>
     <div><label class="f">Tone <span class="tip" data-tip="Formal = vous / usted / Sie / вы / आप. Best for medical & business sites.">?</span></label><select id="tone" data-save><option value="formal">Formal (best for medical / business)</option><option value="neutral">Friendly / simple</option></select></div>
@@ -178,7 +182,9 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
 <details class="card adv"><summary style="font-size:15px;margin:0">⚙️ Advanced settings <span style="font-weight:400;color:var(--mu)">— optional, defaults are already best</span></summary>
   <div class="grid" style="margin-top:14px">
     <label class="sw"><input type="checkbox" id="skip" data-save checked><div><b>Resume: skip already translated pages</b><span>A stopped job continues from where it stopped.</span></div></label>
-    <label class="sw"><input type="checkbox" id="pass2" data-save checked><div><b>Double-check for leftover English</b><span>A 2nd pass finds missed English text and fixes it.</span></div></label>
+    <label class="sw"><input type="checkbox" id="pass2" data-save checked><div><b>Quality checks + auto-repair (recommended)</b><span>7 checks on every line: leftover English, wrong language, wrong alphabet, missing numbers, missing links/emails, protected terms, cut-off text. Problems are fixed automatically.</span></div></label>
+    <label class="sw"><input type="checkbox" id="fresh" data-save><div><b>Fresh translation (ignore memory)</b><span>Translate everything again instead of reusing earlier translations.</span></div></label>
+    <div><label class="f">Estimated daily requests per key <span class="tip" data-tip="Only used for the usage bar next to each key. Google's free limit depends on the model; when Google says the quota is used up, the tool switches keys automatically anyway.">?</span></label><input type="text" id="rpd" data-save value="500" inputmode="numeric"></div>
     <label class="sw"><input type="checkbox" id="wa" data-save checked><div><b>Translate WhatsApp pre-filled messages</b><span>The ready-made text in wa.me chat links.</span></div></label>
     <label class="sw"><input type="checkbox" id="navHeader" data-save><div><b>Also translate the top menu / header</b><span>Off = main site menu stays as it is.</span></div></label>
     <div><label class="f">Text pieces per API call: <span id="batchV">250</span> <span class="tip" data-tip="Bigger = fewer API calls = saves free quota. Failed calls are split automatically. OpenRouter keys always use max 60.">?</span></label><input type="range" id="batch" data-save min="50" max="350" step="10" value="250"></div>
@@ -191,7 +197,7 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
 
 <section class="card startbar">
   <div><b style="font-size:15px">Ready?</b><div class="sub" style="margin:0" id="readyTxt">Add a key, pick folders, select pages.</div></div>
-  <button class="btn pri big" id="startBtn" onclick="startJob()">🚀 Start Localization</button>
+  <div class="row"><button class="btn" onclick="openPicker()" title="Re-translate parts of a translated page, or turn parts back to English">✏️ Change parts of a translated page</button><button class="btn pri big" id="startBtn" onclick="startJob()">🚀 Start Localization</button></div>
 </section>
 
 <!-- MONITOR -->
@@ -210,13 +216,19 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
   <div class="pbar" id="bar1"><div class="fill"></div></div>
   <div class="plabel"><span id="curPage">—</span><span id="subTxt"></span></div>
   <div class="pbar sm" id="bar2"><div class="fill"></div></div>
-  <div class="steps" id="steps"><div class="step">1. Loading HTML</div><div class="step">2. Extracting Text &amp; Schemas</div><div class="step">3. Gemini AI Translation</div><div class="step">4. Pass-2 English Cleanup</div><div class="step">5. Saving &amp; Link Rewrite</div></div>
+  <div class="steps" id="steps"><div class="step">1. Loading HTML</div><div class="step">2. Extracting Text &amp; Schemas</div><div class="step">3. Gemini AI Translation</div><div class="step">4. Quality Checks &amp; Repair</div><div class="step">5. Saving &amp; Link Rewrite</div></div>
   <div class="note ok hidden" id="doneNote"></div>
   <div class="log" id="log"></div>
   <h3 style="font-size:14px;margin:18px 0 6px">Completed pages</h3>
   <div style="overflow:auto"><table><thead><tr><th>Page</th><th>Status</th><th>Time</th><th>Strings</th><th></th></tr></thead><tbody id="doneRows"></tbody></table></div>
 </section>
-<p style="text-align:center;color:var(--mu);font-size:12.5px">SiteLocalizer Pro · works best in Chrome / Edge · your files and keys stay on your computer — only page text is sent to the AI (Gemini / OpenRouter) for translation.</p>
+<section class="card" id="histCard">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0"><span class="num">🕘</span>Translation history <span style="font-weight:400;font-size:13px;color:var(--mu)">— this device only</span></h2><button class="btn sm" onclick="histLoad()">↻ Refresh</button></div>
+  <div class="stats" id="histSum"></div>
+  <div style="overflow:auto;max-height:420px"><table><thead><tr><th>Date</th><th>Page</th><th>Language</th><th>Action</th><th>Status</th><th>Time</th><th>Requests</th><th>Tokens</th><th>Est. cost*</th><th>QA fixed</th></tr></thead><tbody id="histBody"></tbody></table></div>
+  <p class="sub" style="margin:10px 0 0">Saved securely online for this device only — other devices cannot see it. *Estimated cost if the same work ran on a paid Gemini plan (free keys cost nothing). Clearing this browser's data hides the history on this device.</p>
+</section>
+<p style="text-align:center;color:var(--mu);font-size:12.5px">SiteLocalizer Pro · works best in Chrome / Edge · your files and keys stay on your computer — only page text is sent to the AI (Gemini / OpenRouter) for translation. · <a href="#" onclick="openAdmin();return false" style="color:var(--mu)">Admin</a></p>
 </main>
 
 <!-- GUIDE MODAL -->
@@ -231,8 +243,34 @@ td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:br
     <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">🔒 aistudio.google.com/apikey</span></div><div class="body"><b>Create API key</b><div class="mrow ring" style="border-color:#1a73e8;background:#e8f0fe"><span>➕ Create API key in new project</span><span>›</span></div><div class="mrow"><code style="font-size:12px">AIzaSyB•••••••••••••••••Xq4</code><span class="gbtn" style="padding:4px 10px">Copy</span></div></div></div></div>
   <div class="gstep" style="border:0"><div><h4><span class="num">4</span>Paste here &amp; Test</h4><p>Paste the key into <b>Key #1</b> and click <b>"Test API Key"</b>. You'll see a green <b>"Connected! Models Ready"</b> badge in ~2 seconds.</p></div>
     <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">SiteLocalizer Pro</span></div><div class="body"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;border:1px solid #c7d2fe;border-radius:8px;padding:8px;font-family:monospace;font-size:12px">AIzaSyB•••••Xq4</div><span class="gbtn ring" style="background:#4f46e5">Test API Key</span></div><div style="margin-top:12px"><span class="badge ok">✓ Connected! Models Ready</span></div></div></div></div>
-  <div class="note info" style="margin-top:8px">🔁 <b>OpenRouter key (backup, free models):</b> 1) <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> kholo aur Google se sign in karo → 2) <b>Create Key</b> dabao → 3) <code>sk-or-v1-…</code> copy karo → 4) yahan <b>+ Add Backup Key</b> mein paste karke <b>Test</b> dabao. Free limit ≈ 50 requests/din per account, Gemini se kam — isliye backup ke liye best.</div>
-  <div class="note warn" style="margin-top:8px">💡 <b>Free quota tip:</b> har Gmail account/project ka apna daily free limit hota hai. Bahut saare pages hain? 3–4 alag Gmail se ek-ek key banao aur <b>"+ Add Backup API Key"</b> se add karo — tool khud switch karega aur batayega kab nayi key chahiye.</div>
+  <div class="note info" style="margin-top:8px">🔁 <b>OpenRouter key (backup, free models):</b> 1) Open <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> and sign in with Google → 2) click <b>Create Key</b> → 3) copy the <code>sk-or-v1-…</code> key → 4) paste it into <b>+ Add Backup Key</b> and click <b>Test</b>. The free limit is about 50 requests per day per account (less than Gemini), so it works best as a backup.</div>
+  <div class="note warn" style="margin-top:8px">💡 <b>Free quota tip:</b> every Gmail account (project) has its own daily free limit. Translating many pages? Create one key with each of 3–4 Gmail accounts and add them with <b>"+ Add Backup Key"</b> — the tool switches automatically and tells you when a new key is needed.</div>
+</div></div>
+
+<div class="modal hidden" id="picker"><div class="pbox">
+  <div class="ptool"><div style="flex:1;min-width:230px"><b>Change parts of a translated page</b><div class="sub" style="margin:2px 0 0">Click the parts you want to change (they turn green), then choose what to do with them.</div></div>
+    <select id="pkPage" onchange="pkLoad()" style="width:auto;max-width:300px"></select><span class="badge run" id="pkCount">0 part(s) selected</span>
+    <button class="btn sm" onclick="pkParent()" title="Grow the last selection to its surrounding block">⬆ Select bigger part</button><button class="btn sm" onclick="pkClear()">Clear</button>
+    <button class="btn sm pri" onclick="pkGo('retranslate')">🔁 Re-translate selected</button><button class="btn sm" onclick="pkGo('restore')">↩ Restore selected to English</button><button class="btn sm" onclick="closePicker()">✕ Close</button></div>
+  <div class="sub" id="pkStatus" style="margin:0;padding:6px 16px 0"></div>
+  <iframe id="pkFrame" sandbox="allow-same-origin" title="Page preview"></iframe></div></div>
+
+<div class="modal hidden" id="admin" onclick="if(event.target===this)closeAdmin()"><div class="mbox" style="max-width:1100px">
+  <div class="mhead"><h3>🔐 Admin — all devices</h3><div class="row"><button class="btn sm hidden" id="admOut" onclick="adminLogout()">Log out</button><button class="btn sm" onclick="closeAdmin()">✕ Close</button></div></div>
+  <div id="admLogin" style="max-width:380px;margin:24px auto;text-align:center">
+    <p class="sub">Enter the admin password to see the translation history of every device.</p>
+    <input type="password" id="admPw" placeholder="Admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+    <button class="btn pri" id="admBtn" style="margin-top:10px;width:100%;justify-content:center" onclick="adminLogin()">Log in</button>
+    <div class="sub" id="admMsg" style="margin-top:10px"></div>
+    <p class="sub" style="font-size:12px">Protected: the password is never sent or stored as plain text, and repeated wrong attempts are blocked.</p>
+  </div>
+  <div id="admData" class="hidden">
+    <h4 style="margin:14px 0 6px">Devices</h4>
+    <div style="overflow:auto;max-height:240px"><table><thead><tr><th>Device</th><th>First seen</th><th>Last active</th><th>Pages</th><th>Time</th><th>Requests</th><th>Tokens</th><th>Est. cost*</th></tr></thead><tbody id="admDevices"></tbody></table></div>
+    <p class="sub" id="admFilter" style="margin:12px 0 4px"></p>
+    <div class="stats" id="admSum"></div>
+    <div style="overflow:auto;max-height:420px"><table><thead><tr><th>Date</th><th>Device</th><th>Page</th><th>Language</th><th>Action</th><th>Status</th><th>Time</th><th>Requests</th><th>Tokens</th><th>Est. cost*</th><th>QA fixed</th></tr></thead><tbody id="admBody"></tbody></table></div>
+  </div>
 </div></div>
 
 <div id="toast" class="toast hidden"></div>
@@ -262,6 +300,10 @@ const prov=k=>/^sk-or-/i.test(k||'')?'or':'g',chainOf=k=>prov(k)==='or'?S.orMode
 const kid=k=>{if(!k)return'';let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))|0;return k.slice(-6)+'_'+(h>>>0).toString(36)};
 function quota(){let q=LS.get('quota',null);if(!q||q.date!==ptDate()){q={date:ptDate(),used:{},dead:{}};LS.set('quota',q)}return q}
 function resetAt(){const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);const sec=(+p.hour%24)*3600+(+p.minute)*60+(+p.second);const d=new Date(Date.now()+(86400-sec)*1000);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(d.getDate()!==new Date().getDate()?' (tomorrow)':' (today)')}
+function price(m,pv){if(pv==='or')return[0,0];if(/lite/i.test(m))return[0.10,0.40];if(/pro/i.test(m))return[1.25,10];if(/gemini-2\.5-flash/i.test(m))return[0.30,2.50];if(/gemini-2\.0/i.test(m))return[0.10,0.40];return[0.50,3.00]}
+function usage(p,j){if(!j)return;const um=j.usageMetadata,uo=j.usage,ti=+(um?.promptTokenCount??uo?.prompt_tokens??0)||0,to=+(((um?.candidatesTokenCount||0)+(um?.thoughtsTokenCount||0))||uo?.completion_tokens||0)||0;if(!ti&&!to)return;
+ const [pi,po]=price(p.m,p.pv),cost=(ti*pi+to*po)/1e6,q=quota(),id=kid(p.k);q.tok=q.tok||{};q.cost=q.cost||{};q.tok[id]=(q.tok[id]||0)+ti+to;q.cost[id]=(q.cost[id]||0)+cost;LS.set('quota',q);
+ if(J&&J.ps){J.ps.tok_in+=ti;J.ps.tok_out+=to;J.ps.cost+=cost;J.ps.models.add(p.m)}renderKeyMeta()}
 function bump(k){const q=quota();q.used[kid(k)]=(q.used[kid(k)]||0)+1;LS.set('quota',q);renderKeyMeta()}
 function markDead(k,m){const q=quota(),id=kid(k);q.dead[id]=[...new Set([...(q.dead[id]||[]),m])];LS.set('quota',q);renderKeyMeta()}
 const keyDead=k=>{const d=quota().dead[kid(k)]||[],ch=chainOf(k);return ch.length>0&&ch.every(m=>d.includes(m))};
@@ -274,7 +316,10 @@ function renderKeys(){$('#keys').innerHTML=S.keys.map((o,i)=>`<div class="keyrow
 <div class="meta" id="km${i}"></div></div>`).join('');renderKeyMeta()}
 function renderKeyMeta(){const q=quota();S.keys.forEach((o,i)=>{const el=$('#km'+i);if(!el)return;const st=S.kst[i];let b='<span class="badge">Not tested</span>';
  if(!o.k)b='<span class="badge">Empty</span>';else if(st?.s==='testing')b='<span class="badge run">⏳ Testing…</span>';else if(st?.s==='bad')b=`<span class="badge er">✕ ${esc(st.msg)}</span>`;else if(keyDead(o.k))b=`<span class="badge wa">⛔ Today's free quota used up · resets ${resetAt()}</span>`;else if(st?.s==='ok')b=`<span class="badge ok">✓ ${esc(st.msg)}</span>`;
- const act=J&&J.activeKey===i&&J.running?'<span class="badge run">● In use now</span>':'';el.innerHTML=(o.k?`<span class="badge">${PNAME[prov(o.k)]}</span>`:'')+b+act+(o.k?`<span>Requests today: <b>${q.used[kid(o.k)]||0}</b></span>`:'')});
+ const act=J&&J.activeKey===i&&J.running?'<span class="badge run">● In use now</span>':'';const id=kid(o.k),used=q.used[id]||0,lim=Math.max(1,+($('#rpd')?.value)||500),dead=o.k&&keyDead(o.k),pct=dead?100:Math.min(100,Math.round(used/lim*100));
+ el.innerHTML=(o.k?`<span class="badge">${PNAME[prov(o.k)]}</span>`:'')+b+act+(o.k?`<span title="Estimated daily limit — change it in Advanced settings">Today: <b>${used}</b> / ~${lim} requests <span class="kbar ${dead?'dead':''}"><i style="width:${pct}%"></i></span> ${pct}%</span><span>Tokens: <b>${fmtTok((q.tok||{})[id]||0)}</b></span><span title="What this would cost on a paid plan">Est. cost if paid: <b>${fmtCost((q.cost||{})[id]||0)}</b></span>`:'')});
+ let tr=0,tt=0,tc=0;S.keys.forEach(o=>{if(!o.k)return;const id=kid(o.k);tr+=q.used[id]||0;tt+=(q.tok||{})[id]||0;tc+=(q.cost||{})[id]||0});const all=S.keys.filter(o=>o.k).length,av=S.keys.filter((o,i)=>o.k&&!keyDead(o.k)&&S.kst[i]?.s!=='bad').length,act0=J&&J.running&&J.activeKey!=null?'Key #'+(J.activeKey+1):(av?'Key #'+(S.keys.findIndex((o,i)=>o.k&&!keyDead(o.k)&&S.kst[i]?.s!=='bad')+1):'—');
+ if($('#usageSum'))$('#usageSum').innerHTML=`<div class="stat"><small>Requests today (all keys)</small><b>${tr}</b></div><div class="stat"><small>Tokens today</small><b>${fmtTok(tt)}</b></div><div class="stat"><small>Est. cost if on a paid plan</small><b>${fmtCost(tc)}</b></div><div class="stat"><small>Keys with quota left · next in use</small><b>${av} / ${all} · ${act0}</b></div>`;
  $('#resetTxt').textContent=resetAt();$('#qbReset').textContent=resetAt()}
 async function testKey(i){const k=S.keys[i].k;if(!k||k.length<20){S.kst[i]={s:'bad',msg:'Key looks empty or incomplete'};return renderKeyMeta()}
  S.kst[i]={s:'testing'};renderKeyMeta();
@@ -305,13 +350,13 @@ function initSettings(){$('#lang').innerHTML=LANGS.map(l=>`<option value="${l[0]
  S.keys=LS.get('keys',[]);if(!S.keys.length)S.keys=[{k:''}];onSetting()}
 function onSetting(id){$('#batchV').textContent=$('#batch').value;$('#customLang').classList.toggle('hidden',$('#lang').value!=='custom');
  S.models=$('#models').value.split(/[\s,]+/).filter(Boolean);S.orModels=$('#orModels').value.split(/[\s,]+/).filter(Boolean);if(id==='rememberKeys')saveKeys();
- const c=cfg(),ex=S.pages.find(p=>p.sel)?.key||'page-name';$('#urlPreview').innerHTML=c.enRoot&&c.tRoot?`Example: <code>${esc(join(c.enRoot,ex))}</code> → <code>${esc(join(c.tRoot,ex))}</code>`:'💡 Ye tool site ko upload/deploy NAHI karta — sirf translated files tumhare folder mein save karta hai. Ye 2 links bas HTML ke andar sahi address likhne ke liye hain: <b>English link</b> = CSS/images kahan se load hon, <b>Translated link</b> = upload ke baad page ka address (Google SEO tags ke liye). Pata nahi to translated link khaali chhod do.';checkReady()}
+ const c=cfg(),ex=S.pages.find(p=>p.sel)?.key||'page-name';$('#urlPreview').innerHTML=c.enRoot&&c.tRoot?`Example: <code>${esc(join(c.enRoot,ex))}</code> → <code>${esc(join(c.tRoot,ex))}</code>`:'💡 This tool does not upload or deploy anything — it only saves the translated files in your folder. The two links are written inside the HTML: <b>English site link</b> = where CSS and images load from; <b>Translated site link</b> = the address the pages will have after you upload them (used for Google SEO tags). Not sure? Leave the translated link empty.';checkReady()}
 const normBase=b=>('/'+(b||'').trim().replace(/^\/+|\/+$/g,'')+'/').replace(/^\/\/$/,'/');
 const site=v=>{v=(v||'').trim();if(!v)return'';if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);u.hash='';u.search='';u.pathname=u.pathname.replace(/[^/]*\.html?$/i,'');if(!u.pathname.endsWith('/'))u.pathname+='/';return u.href}catch{return''}};
 const join=(root,key)=>root+(key?key.split('/').map(encodeURIComponent).join('/')+(/\.html?$/i.test(key)?'':'/'):'');
 function lang(){const v=$('#lang').value;if(v==='custom')return{code:$('#cCode').value.trim()||'xx',name:$('#cName').value.trim()||'the target language',loc:$('#cLoc').value.trim()||$('#cCode').value.trim(),rtl:$('#cRtl').checked,nonLatin:$('#cNonLatin').checked};
  const l=LANGS.find(x=>x[0]===v);return{code:l[0],name:l[1].replace(/ \(.*/,''),loc:l[2],rtl:!!l[3],nonLatin:!!l[4]}}
-function cfg(){return{enRoot:site($('#enSite').value),tRoot:site($('#tSite').value),L:lang(),tone:$('#tone').value,glossary:$('#glossary').value.trim(),wa:$('#wa').checked,skip:$('#skip').checked,pass2:$('#pass2').checked,batch:+$('#batch').value,navHeader:$('#navHeader').checked}}
+function cfg(){return{protect:new Set(($('#glossary').value.match(/\b[A-Z]{2,6}\b/g)||[])),fresh:!!$('#fresh')?.checked,enRoot:site($('#enSite').value),tRoot:site($('#tSite').value),L:lang(),tone:$('#tone').value,glossary:$('#glossary').value.trim(),wa:$('#wa').checked,skip:$('#skip').checked,pass2:$('#pass2').checked,batch:+$('#batch').value,navHeader:$('#navHeader').checked}}
 function checkReady(){const k=S.keys.some(o=>o.k),n=S.pages.filter(p=>p.sel).length,miss=[];if(!k)miss.push('an API key');if(!S.pages.length)miss.push(S.mode==='crawl'?'scan the website':S.mode==='urls'?'load the links':'input folder');if(FS&&!S.outDir)miss.push('output folder');
  $('#readyTxt').textContent=miss.length?'Still needed: '+miss.join(', ')+'.':`${n} page(s) → ${lang().name}. All set!`}
 
@@ -372,15 +417,17 @@ async function writeFile(dir,name,text){const fh=await dir.getFileHandle(name,{c
 async function writeOut(p,html){if(FS)await writeFile(await subDir(S.outDir,p.rel,true),p.file,html);else S.outMem.set(p.rel,html)}
 
 /* ---------- Gemini ---------- */
-function sysPrompt(c,p2){const L=c.L;return `You are an expert website localizer. Translate English website text into ${L.name} (language code: ${L.code}).
+function sysPrompt(c,p2){const L=c.L;return `You are a senior professional translator and website localizer. Translate English website text into ${L.name} (language code: ${L.code}) at native, publication-ready quality.
 RULES:
 1. Input is a JSON array of strings from ONE web page, in page order. Output ONLY a JSON array of translated strings with EXACTLY the same number of items, in the same order.
 2. Some items are fragments of one sentence split by inline tags (bold text, links). Translate each fragment so the fragments read naturally when joined in order. Never merge, split, drop or reorder items.
-3. Keep numbers, prices, currencies, units, dates, phone numbers, emails, URLs, hashtags, HTML entities and placeholders like {name} or %s unchanged.
-4. Never translate brand, website, doctor, hospital or product names or medical acronyms. If an item should not change (a name, code, or already ${L.name}), return it unchanged.
-5. Tone: ${c.tone==='formal'?'formal and professional (use the formal "you": vous / usted / Sie / вы / आप or the equivalent)':'neutral, warm and easy to read'}.
-6. Write fluent, natural, SEO-friendly ${L.name} as a native professional would — not word-for-word. No explanations, notes or quotes around items.
-${p2?`7. IMPORTANT: these items were left in English by a previous pass. Translate every one fully into ${L.name}, unless it is purely a proper name or acronym.\n`:''}
+3. Write ONLY in ${L.name}. Never leave English words and never use words from any other language (no Spanish, Italian, Portuguese, etc.), except names and acronyms covered by rule 8.
+4. Grammar, spelling, accents and punctuation must be flawless. Keep correct gender, number and case agreement, and use ONE consistent register for the whole page.
+5. Tone: ${c.tone==='formal'?'formal and professional — always use the formal "you" (vous / usted / Sie / вы / आप or the equivalent)':'neutral, warm and easy to read'}.
+6. Use the terminology a native professional medical translator in the target country would use, and keep each term consistent across the page. Short interface texts (menu items, buttons, breadcrumbs, tabs, form labels, placeholders) must be short, natural UI wording; keep the capitalization style of the source (ALL CAPS stays ALL CAPS).
+7. Keep numbers, prices, currencies, units, dates, phone numbers, emails, URLs, hashtags, HTML entities and placeholders like {name} or %s unchanged.
+8. Never translate brand, website, doctor, hospital or product names or medical acronyms. If an item should not change (a name, code, or already ${L.name}), return it unchanged.
+9. Write fluent, natural, SEO-friendly ${L.name} — never word-for-word. No explanations, notes or quotes around items.
 DOMAIN CONTEXT & GLOSSARY:
 ${c.glossary}`}
 class StopErr extends Error{}
@@ -390,7 +437,7 @@ async function waitForKey(){J.waiting=true;$('#quotaBanner').classList.remove('h
  notify('SiteLocalizer: all keys used up — add a backup key');while(!pick()&&!J.stop)await sleep(3000);J.waiting=false;$('#quotaBanner').classList.add('hidden');if(!J.stop)log('New quota available — resuming.','ok');ui()}
 async function gemini(sys,arr){let trans=0,minute=0;
  for(;;){await gate();const p=pick();if(!p){await waitForKey();continue}
-  if(J.activeKey!==p.i){if(J.activeKey!=null&&p.i>J.activeKey){log(`Key #${J.activeKey+1} ka aaj ka quota pura use ho gaya → ab Key #${p.i+1} (${PNAME[p.pv]}) use ho rahi hai.`,'warn');toast(`Key #${J.activeKey+1} used up for today → switched to Key #${p.i+1} (${PNAME[p.pv]})`)}J.activeKey=p.i;renderKeyMeta()}
+  if(J.activeKey!==p.i){if(J.activeKey!=null&&p.i>J.activeKey){log(`Key #${J.activeKey+1} has used up today's free quota → switching to Key #${p.i+1} (${PNAME[p.pv]}).`,'warn');toast(`Key #${J.activeKey+1} used up for today → switched to Key #${p.i+1} (${PNAME[p.pv]})`)}J.activeKey=p.i;renderKeyMeta()}
   if(J.model!==p.m){if(J.model)log('Model switch → '+p.m,'inf');J.model=p.m}
   const OR=p.pv==='or',url=OR?'https://openrouter.ai/api/v1/chat/completions':`${API}models/${p.m}:generateContent`,
    headers=OR?{'content-type':'application/json',authorization:'Bearer '+p.k,'HTTP-Referer':location.origin,'X-Title':'SiteLocalizer Pro'}:{'content-type':'application/json','x-goog-api-key':p.k},
@@ -399,8 +446,8 @@ async function gemini(sys,arr){let trans=0,minute=0;
   let r,txt;J.inflight=true;J.reqStart=Date.now();ui();
   try{r=await fetch(url,{method:'POST',headers,body,signal:AbortSignal.timeout(120000)});txt=await r.text()}
   catch(e){J.inflight=false;ui();if(++trans>7)throw new Error('Network keeps failing: '+e.message);const slow=e.name==='TimeoutError';if(slow){S.cool[p.m]=Date.now()+90000;if(arr.length>40){const er=new Error(`${p.m} did not answer in 2 min — splitting the batch into smaller pieces`);er.parse=true;er.split=true;throw er}}const d=Math.min(2**trans,30);log(slow?`${p.m} did not answer in 2 min — trying the next model in ${d}s`:`Network issue (${e.name}) — retry in ${d}s`,'warn');await sleep(d*1000);continue}
-  J.inflight=false;ui();bump(p.k);
-  let st=r.status,msg='',j=null;try{j=JSON.parse(txt);if(j.error){msg=String(j.error.message||'');if(r.ok)st=+j.error.code||502}}catch{}
+  J.inflight=false;ui();bump(p.k);if(J.ps)J.ps.requests++;
+  let st=r.status,msg='',j=null;try{j=JSON.parse(txt);if(j.error){msg=String(j.error.message||'');if(r.ok)st=+j.error.code||502}}catch{}usage(p,j);
   if(st===200){try{if(!j)throw new Error('not JSON');let out=OR?(j.choices?.[0]?.message?.content||''):(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
     const a1=out.indexOf('['),a2=out.lastIndexOf(']');const a=JSON.parse(OR?out.slice(a1,a2+1):out);
     if(Array.isArray(a)&&a.length===arr.length)return a.map((x,i)=>typeof x==='string'&&x.trim()?x.trim():arr[i]);throw new Error(`got ${Array.isArray(a)?a.length:'no'} items, expected ${arr.length}`)}
@@ -418,33 +465,64 @@ async function gemini(sys,arr){let trans=0,minute=0;
 async function translateBatch(arr,sys,depth=0){const pk=pick();if(pk&&pk.pv==='or'&&arr.length>60){const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
  for(let a=1;;a++){try{return await gemini(sys,arr)}catch(e){if(!e.parse)throw e;
   if(arr.length>1&&(a>=2||e.split)){log(e.split?e.message:`Splitting batch of ${arr.length} into 2 smaller batches`,e.split?'warn':'inf');const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
-  if(a>=3){log(`Kept 1 string in English (model could not translate): "${arr[0].slice(0,60)}"`,'warn');return arr.slice()}
+  if(a>=3){log(`Kept 1 item unchanged (the model could not translate it): "${String(arr[0]?.source??arr[0]).slice(0,60)}"`,'warn');return arr.slice()}
   log(e.message+` — retry in ${2**a}s`,'warn');await sleep(2**a*1000)}}}
 function chunks(list,n,maxChars){const out=[];let cur=[],ch=0;for(const s of list){if(cur.length&&(cur.length>=n||ch+s.length>maxChars)){out.push(cur);cur=[];ch=0}cur.push(s);ch+=s.length}if(cur.length)out.push(cur);return out}
 
 /* ---------- engine ---------- */
 const MOJI=[['â€º','›'],['â °','›'],['â€¹','‹'],['â€™','’'],['â€˜','‘'],['â€œ','“'],['â€\u009d','”'],['â€“','–'],['â€”','—'],['â€¦','…'],['â€¢','•'],['Â©','©'],['Â®','®'],['Â·','·'],['Â\u00a0','\u00a0']];
 const fixMoji=h=>/â€|Â/.test(h)?MOJI.reduce((s,[a,b])=>s.split(a).join(b),h):h;
-const SKIP='script,style,svg,code,pre,form,noscript,template,textarea,iframe,math,kbd,samp,[translate="no"],.notranslate';
+const SKIP='script,style,svg,code,pre,noscript,template,textarea,iframe,math,kbd,samp,[translate="no"],.notranslate';
 const META=new Set(['description','keywords','og:title','og:description','og:image:alt','twitter:title','twitter:description','twitter:image:alt']);
 const LD_SKIP=new Set(['Organization','Person','Hospital','Place','Physician','MedicalOrganization','MedicalClinic','LocalBusiness','PostalAddress','Brand','Corporation']);
 const LD_KEYS=new Set(['headline','name','description','text','keywords','alternativeHeadline','abstract']);
 const LD_LANG=/^(WebPage|MedicalWebPage|Article|MedicalScholarlyArticle|BlogPosting|NewsArticle|FAQPage|HowTo|QAPage|CollectionPage|AboutPage)$/;
 const EN_STOP=new Set('the and with your you is are what how why this that from our will which should about after before when does do can for of to it its they their there here these those has have was were be been an or not only more most best than into'.split(' '));
-function worth(s){return s.length>1&&/[A-Za-z]{2}/.test(s)&&!/^(https?:\/\/|www\.|mailto:|tel:)\S*$/i.test(s)&&!/^[\w.+-]+@[\w.-]+\.\w+$/.test(s)&&!/^[A-Z0-9&\/+.\-]{2,6}$/.test(s)&&!/^\{\{.*\}\}$/.test(s)}
+function worth(s){return s.length>1&&/[A-Za-z]{2}/.test(s)&&!/^(https?:\/\/|www\.|mailto:|tel:)\S*$/i.test(s)&&!/^[\w.+-]+@[\w.-]+\.\w+$/.test(s)&&!/^\{\{.*\}\}$/.test(s)}
 function looksEnglish(s,src,L){const w=s.match(/[A-Za-z']+/g)||[];if(w.length<2)return false;
  if(L.nonLatin){const letters=s.replace(/[\s\d\p{P}\p{S}]/gu,'').length;return letters>0&&w.join('').length/letters>0.75}
  let c=0;for(const x of w)if(EN_STOP.has(x.toLowerCase()))c++;return c>=2||(c>=1&&s===src&&w.length>=3)}
-function skipped(el,c){if(!el||el.closest(SKIP))return true;if(!c.navHeader){const h=el.closest('header');if(h&&!h.closest('main,article,aside,section,dialog'))return true}return false}
-function collect(doc,c,ctx){const units=[];
- const add=(text,set)=>{const m=(text||'').match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!worth(core))return;const u={src:core,cur:core,set:v=>{u.cur=v;set(m[1]+v+m[3])}};units.push(u)};
+function skipped(el,c,force){if(!el||el.closest(SKIP))return true;if(force)return false;if(!c.navHeader){const h=el.closest('header');if(h&&!h.closest('main,article,aside,section,dialog'))return true}return false}
+function mkAdd(units){return(text,set)=>{const m=(text||'').match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!worth(core))return;const u={src:core,cur:core,set:v=>{u.cur=v;set(m[1]+v+m[3])}};units.push(u)}}
+const ATTRQ='[alt],[title],[aria-label],[placeholder],input[type=submit][value],input[type=button][value],input[type=reset][value]';
+function collectIn(root,c,add,force){if(!root)return;const doc=root.ownerDocument||root,w=doc.createTreeWalker(root,4);let n;
+ while((n=w.nextNode())){if(skipped(n.parentElement,c,force))continue;const node=n;add(node.nodeValue,v=>node.nodeValue=v)}
+ const els=[...root.querySelectorAll(ATTRQ)];if(root.matches&&root.matches(ATTRQ))els.unshift(root);
+ els.forEach(el=>{if(skipped(el,c,force))return;for(const a of ['alt','title','aria-label','placeholder'])if(el.hasAttribute(a))add(el.getAttribute(a),v=>el.setAttribute(a,v));
+  if(el.tagName==='INPUT'&&/^(submit|button|reset)$/i.test(el.getAttribute('type')||'')&&el.hasAttribute('value'))add(el.getAttribute('value'),v=>el.setAttribute('value',v))})}
+function collect(doc,c,ctx){const units=[],add=mkAdd(units);
  const t=doc.querySelector('title');if(t)add(t.textContent,v=>t.textContent=v);
  doc.querySelectorAll('meta[content]').forEach(me=>{const k=(me.getAttribute('name')||me.getAttribute('property')||'').toLowerCase();if(META.has(k))add(me.getAttribute('content'),v=>me.setAttribute('content',v))});
- if(doc.body){const w=doc.createTreeWalker(doc.body,4);let n;while((n=w.nextNode())){if(skipped(n.parentElement,c))continue;const node=n;add(node.nodeValue,v=>node.nodeValue=v)}
-  doc.body.querySelectorAll('[alt],[title],[aria-label],[placeholder]').forEach(el=>{if(skipped(el,c))return;for(const a of ['alt','title','aria-label','placeholder'])if(el.hasAttribute(a))add(el.getAttribute(a),v=>el.setAttribute(a,v))})}
+ collectIn(doc.body,c,add,false);
  ctx.lds=[];doc.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{const obj=JSON.parse(s.textContent);ctx.lds.push({s,obj});walkLD(obj,add,ctx)}catch{log('Skipped 1 invalid JSON-LD block','warn')}});
  if(c.wa)doc.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(!/wa\.me\/|whatsapp\.com\/send|^whatsapp:/i.test(h))return;const m=h.match(/([?&]text=)([^&#]*)/);if(!m)return;let dec;try{dec=decodeURIComponent(m[2].replace(/\+/g,' '))}catch{return}add(dec,v=>a.setAttribute('href',h.replace(m[0],m[1]+encodeURIComponent(v.trim()))))});
  return units}
+/* ---------- quality checks ---------- */
+const SCRIPTS={cyr:/\p{Script=Cyrillic}/u,arab:/\p{Script=Arabic}/u,deva:/\p{Script=Devanagari}/u,beng:/\p{Script=Bengali}/u,cjk:/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u,greek:/\p{Script=Greek}/u,hebr:/\p{Script=Hebrew}/u,thai:/\p{Script=Thai}/u};
+const LSCRIPT={ru:['cyr'],ar:['arab'],ur:['arab'],hi:['deva'],bn:['beng']};
+const SNAME={cyr:'Cyrillic',arab:'Arabic',deva:'Devanagari',beng:'Bengali',cjk:'Chinese/Japanese/Korean',greek:'Greek',hebr:'Hebrew',thai:'Thai'};
+const LWORDS={fr:'le la les des est avec pour une dans vous sont aussi être cette leur nous votre notre très',es:'el los las del por para una como pero más está también usted ser este muy hay',de:'der die das und ist mit für nicht auch werden sie ein eine sich bei oder',it:'il gli della delle sono anche questo molto essere nel alla degli',pt:'não uma com também são você está mais pelo pela isso muito',tr:'ve bir bu için ile olan daha çok gibi kadar',en:'the and with your you is are what how why this that from'};
+const LNAME={fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',tr:'Turkish',en:'English'};
+const LSETS=(()=>{const cnt={},o={};for(const ws of Object.values(LWORDS))for(const w of ws.split(' '))cnt[w]=(cnt[w]||0)+1;for(const [l,ws] of Object.entries(LWORDS))o[l]=new Set(ws.split(' ').filter(w=>cnt[w]===1));return o})();
+const normNum=s=>s.replace(/(\d)[\s  .,'’](?=\d{3}(\D|$))/g,'$1');
+function qaIssue(src,out,c){const L=c.L;if(!out||!out.trim())return 'the translation is empty';
+ if(looksEnglish(out,src,L))return out===src?'it was left in English':'it still contains English words';
+ const allow=new Set(LSCRIPT[L.code]||[]);if(!(L.code==='xx'||(!LANGS.some(x=>x[0]===L.code)&&L.nonLatin)))for(const [k,re] of Object.entries(SCRIPTS))if(!allow.has(k)&&re.test(out)&&!re.test(src))return `it contains ${SNAME[k]} characters — it must be written only in ${L.name}`;
+ if(LSETS[L.code]){const w=(out.toLowerCase().match(/\p{L}+/gu)||[]),sc={};for(const [l,set] of Object.entries(LSETS))sc[l]=w.filter(x=>set.has(x)).length;let best='',bv=0;for(const [l,v] of Object.entries(sc))if(l!==L.code&&l!=='en'&&v>bv){bv=v;best=l}if(bv>=2&&bv>sc[L.code])return `it looks like ${LNAME[best]}, not ${L.name}`}
+ const ns=normNum(out).match(/\d+/g)||[];for(const n of (normNum(src).match(/\d+/g)||[]))if(n.length>=2&&!ns.includes(n))return `the number "${n}" from the source is missing`;
+ for(const t of (src.match(/https?:\/\/\S+|[\w.+-]+@[\w.-]+\.\w+|\{[^}]+\}|%[sd]/g)||[]))if(!out.includes(t))return `"${t}" from the source must be kept exactly`;
+ for(const a of (src.match(/\b[A-Z]{2,6}\b/g)||[]))if(c.protect.has(a)&&!new RegExp('\\b'+a+'\\b').test(out))return `the term "${a}" must stay unchanged`;
+ if(src.length>=25){const r=out.length/src.length;if(r<(L.nonLatin?0.25:0.35))return 'the translation looks cut off (much shorter than the source)';if(r>(L.nonLatin?3.5:3))return 'the translation is much longer than the source (it may contain extra text)'}
+ return ''}
+function repairPrompt(c){const L=c.L;return `You are a senior ${L.name} proofreader and professional translator.
+Each input item is an object: {"source": English original, "current": current ${L.name} translation, "problem": what an automatic quality check found}.
+Return ONLY a JSON array of corrected ${L.name} translations — exactly one string per item, in the same order.
+- Fix the problem described, plus any grammar, spelling, accent, agreement or terminology error.
+- The result must be written entirely in ${L.name}: no English words and no words from any other language, except brand, doctor and hospital names and medical acronyms, which stay exactly as in the source.
+- Keep every number, price, URL, email and placeholder from the source exactly.
+- Tone: ${c.tone==='formal'?'formal and professional (formal "you")':'neutral and friendly'}. Natural, fluent and concise.
+GLOSSARY & RULES:
+${c.glossary}`}
 function walkLD(o,add,ctx){if(Array.isArray(o)){o.forEach(x=>walkLD(x,add,ctx));return}if(!o||typeof o!=='object')return;const types=[].concat(o['@type']||[]);if(types.some(t=>LD_SKIP.has(t)))return;
  if('inLanguage' in o||types.some(t=>LD_LANG.test(t)))o.inLanguage=ctx.L.code;
  for(const [k,v] of Object.entries(o)){if(typeof v==='string'){if(ctx.enUrl&&ctx.tUrl&&(k==='url'||k==='@id'||k==='mainEntityOfPage')&&(v===ctx.enUrl||v.startsWith(ctx.enUrl+'#')||v===ctx.enUrl.replace(/\/$/,'')))o[k]=ctx.tUrl+v.slice(Math.min(v.length,ctx.enUrl.length));else if(LD_KEYS.has(k))add(v,x=>o[k]=x)}
@@ -464,48 +542,124 @@ function finalize(doc,c,ctx){const html=doc.documentElement,head=doc.head;html.s
   if(!ctx.selected.has(rel))return;a.setAttribute('href',join(c.tRoot,rel)+u.search+u.hash);n++});
  if(doc.body&&!doc.getElementById('slp-anchor-fix')){const s=doc.createElement('script');s.id='slp-anchor-fix';s.textContent="document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href^=\"#\"]');if(!a)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));e.preventDefault();var t=id&&document.getElementById(id);if(t){t.scrollIntoView({behavior:'smooth'});history.replaceState(null,'','#'+id)}else if(!id){scrollTo({top:0,behavior:'smooth'})}});";doc.body.appendChild(s)}
  return n}
-async function processPage(p,c){stage(0);let raw=fixMoji(await readIn(p));
- stage(1);const doc=new DOMParser().parseFromString(raw,'text/html');raw=null;
- const ctx={L:c.L,selected:J.selected,enUrl:c.enRoot?(p.final||p.url||join(c.enRoot,pkey(p))):'',tUrl:c.tRoot?join(c.tRoot,pkey(p)):''};
- const units=collect(doc,c,ctx),uniq=[...new Set(units.map(u=>u.src))],todo=uniq.filter(s=>!J.tm.has(s));
- log(`  ${units.length} text items · ${uniq.length} unique · ${uniq.length-todo.length} from memory`,'inf');
- stage(2);const sys=sysPrompt(c,false),bs=chunks(todo,c.batch,24000),p2=c.pass2?1:0;J.sub={n:0,tot:bs.length+p2};
+async function qaPass(units,c){stage(3);J.subTxt='Quality checks';ui();
+ const map=new Map();for(const u of units)if(!map.has(u.src))map.set(u.src,u.cur);
+ let bad=[];for(const [s,t] of map){const p=qaIssue(s,t,c);if(p&&!J.qaSeen.has(s+'\u0001'+t))bad.push({s,t,p})}
+ const found=bad.length;let fixed=0;
+ for(let round=1;round<=2&&bad.length;round++){const sys=repairPrompt(c),next=[];
+  for(const b of chunks(bad,Math.min(80,c.batch),20000)){await gate();J.subTxt=`Repairing ${b.length} item(s) — round ${round}`;ui();
+   const res=await translateBatch(b.map(x=>({source:x.s,current:x.t,problem:x.p})),sys);
+   b.forEach((x,i)=>{const t=typeof res[i]==='string'&&res[i].trim()?res[i].trim():x.t,p=qaIssue(x.s,t,c);if(!p){J.tm.set(x.s,t);fixed++}else next.push({s:x.s,t:x.t,p})})}
+  bad=next}
+ bad.forEach(x=>J.qaSeen.add(x.s+'\u0001'+x.t));
+ units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null&&t!==u.cur)u.set(t)});
+ J.ps.qa_issues+=found;J.ps.qa_fixed+=fixed;
+ log(`  Quality checks: ${found} issue(s) found, ${fixed} fixed automatically${bad.length?`, ${bad.length} kept as they were (names / acronyms)`:''}`,found?(bad.length>fixed?'warn':'ok'):'inf');J.sub.n++;ui()}
+async function translateUnits(units,c,useTM){const uniq=[...new Set(units.map(u=>u.src))],todo=useTM?uniq.filter(s=>!J.tm.has(s)):uniq;
+ log(`  ${units.length} text items · ${uniq.length} unique${useTM?` · ${uniq.length-todo.length} from memory`:''}`,'inf');
+ stage(2);const sys=sysPrompt(c,false),bs=chunks(todo,c.batch,24000);J.sub={n:0,tot:bs.length+(c.pass2?1:0)};
  for(let i=0;i<bs.length;i++){J.subTxt=`Translating batch ${i+1} of ${bs.length}`;ui();await gate();const res=await translateBatch(bs[i],sys);bs[i].forEach((s,j)=>J.tm.set(s,res[j]));J.strings+=bs[i].length;J.sub.n++;ui()}
  if(!bs.length){J.subTxt='All text found in translation memory';ui()}
- units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null)u.set(t)});
- let fixed=0;if(c.pass2){stage(3);J.subTxt='Pass 2: scanning for leftover English';ui();
-  const left=[...new Set(units.filter(u=>looksEnglish(u.cur,u.src,c.L)&&!J.p2seen.has(u.src)).map(u=>u.src))];left.forEach(s=>J.p2seen.add(s));
-  if(left.length){const s2=sysPrompt(c,true);for(const b of chunks(left,c.batch,24000)){await gate();const res=await translateBatch(b,s2);b.forEach((s,j)=>{if(res[j]!==s){J.tm.set(s,res[j]);fixed++}})}
-   units.forEach(u=>{if(left.includes(u.src))u.set(J.tm.get(u.src)??u.src)})}
-  log(`  Pass 2: ${left.length} suspicious item(s) checked, ${fixed} auto-fixed`,fixed?'ok':'inf');J.sub.n++;ui()}
+ units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null)u.set(t)});if(c.pass2)await qaPass(units,c)}
+const pageCtx=(p,c)=>({L:c.L,selected:J.selected,enUrl:c.enRoot?(p.final||p.url||join(c.enRoot,pkey(p))):'',tUrl:c.tRoot?join(c.tRoot,pkey(p)):'',lds:[]});
+async function processPage(p,c){stage(0);let raw=fixMoji(await readIn(p));
+ stage(1);const doc=new DOMParser().parseFromString(raw,'text/html');raw=null;const ctx=pageCtx(p,c);
+ const units=collect(doc,c,ctx);await translateUnits(units,c,true);
  stage(4);J.subTxt='Saving & rewriting links';ui();const links=finalize(doc,c,ctx);
- await writeOut(p,'<!DOCTYPE html>\n'+doc.documentElement.outerHTML);if(links)log(`  ${links} internal link(s) rewritten to ${c.L.name} pages`,'inf');
+ await writeOut(p,'<!DOCTYPE html>\n'+doc.documentElement.outerHTML);if(links)log(`  ${links} internal link(s) now point to the ${c.L.name} pages`,'inf');
  await saveTM();return units.length}
+async function updatePage(p,c,sels,action){stage(0);const src=new DOMParser().parseFromString(fixMoji(await readIn(p)),'text/html'),out=new DOMParser().parseFromString(await readOut(p),'text/html');
+ stage(1);const ctx=pageCtx(p,c),units=[],add=mkAdd(units);let found=0;
+ for(const s of sels){let a=null,b=null;try{a=src.querySelector(s);b=out.querySelector(s)}catch{}if(!a||!b){log('  Part not found in the page: '+s,'warn');continue}const fresh=out.importNode(a,true);b.replaceWith(fresh);if(action!=='restore')collectIn(fresh,c,add,true);found++}
+ if(!found)throw new Error('None of the selected parts were found in the English page.');
+ if(action==='restore')log(`  ${found} part(s) restored to the English original`,'ok');else{log(`  Re-translating ${found} part(s) from the English original`,'inf');await translateUnits(units,c,false)}
+ stage(4);J.subTxt='Saving';ui();finalize(out,c,ctx);await writeOut(p,'<!DOCTYPE html>\n'+out.documentElement.outerHTML);await saveTM();return units.length}
 const tmName=c=>`_sitelocalizer-memory-${c.L.code}.json`;
-async function loadTM(c){J.tm=new Map();if(!FS)return;try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();J.tm=new Map(Object.entries(JSON.parse(t)));log(`Loaded translation memory: ${J.tm.size} strings (saves API quota)`,'ok')}catch{}}
+async function loadTM(c){J.tm=new Map();if(!FS)return;if(c.fresh){log('Fresh translation: translation memory is ignored for this run','inf');return}try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();J.tm=new Map(Object.entries(JSON.parse(t)));log(`Loaded translation memory: ${J.tm.size} strings (saves API quota)`,'ok')}catch{}}
 async function saveTM(){if(!FS)return;try{await writeFile(S.outDir,tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)))}catch(e){log('Could not save translation memory: '+e.message,'warn')}}
 
 /* ---------- job ---------- */
 async function startJob(){if(J&&J.running)return;const c=cfg(),pages=S.pages.filter(p=>p.sel);
- if(FS&&!S.outDir&&pages.length){toast('Pehle output folder chuno — translated site yahan save hogi.');await pickOutput();if(!S.outDir)return}
- if(!S.keys.some(o=>o.k))return toast('Add at least one Gemini API key (see the guide).');if(!pages.length)return toast(S.mode==='folder'?'Pick the input folder and select at least one page.':'Load the pages first (Scan Website / Load Links) and select at least one.');if(FS&&!S.outDir)return toast('Pick an output folder.');
- if(!c.enRoot&&!confirm('English site link khaali hai — translated pages mein CSS / images load nahi honge aur SEO links skip honge. Phir bhi chalu karein?'))return;
- if(FS&&(await S.outDir.queryPermission({mode:'readwrite'}))!=='granted'&&(await S.outDir.requestPermission({mode:'readwrite'}))!=='granted')return toast('Output folder permission denied.');
- J={running:true,paused:false,stop:false,cfg:c,pages,i:0,done:0,strings:0,t0:Date.now(),pageT:[],sub:{n:0,tot:1},subTxt:'',stage:-1,selected:new Set(S.pages.filter(p=>p.sel).map(pkey)),p2seen:new Set(),activeKey:null,model:null};
- $('#monitor').classList.remove('hidden');$('#doneRows').innerHTML='';$('#log').innerHTML='';$('#doneNote').classList.add('hidden');$('#zipBtn').classList.toggle('hidden',FS);S.outMem.clear();
+ if(FS&&!S.outDir&&pages.length){toast('First choose the folder where the translated site will be saved.');await pickOutput();if(!S.outDir)return}
+ if(!S.keys.some(o=>o.k))return toast('Add at least one API key (see the guide).');
+ if(!pages.length)return toast(S.mode==='folder'?'Choose the English site folder and select at least one page.':'Load the pages first (Scan Website / Load Links) and select at least one.');
+ if(!c.enRoot&&!confirm('The English site link is empty — CSS and images will not load in the translated pages and SEO links will be skipped. Continue anyway?'))return;
+ await runJob(pages,c,processPage,`Job started: ${pages.length} page(s) → ${c.L.name}`,'translate')}
+async function runJob(pages,c,fn,title,action){
+ if(FS&&(await S.outDir.queryPermission({mode:'readwrite'}))!=='granted'&&(await S.outDir.requestPermission({mode:'readwrite'}))!=='granted')return toast('Permission to the output folder was denied.');
+ const upd=action!=='translate';
+ J={running:true,paused:false,stop:false,cfg:c,pages,i:0,done:0,strings:0,t0:Date.now(),pageT:[],sub:{n:0,tot:1},subTxt:'',stage:-1,selected:new Set(S.pages.filter(p=>p.sel).map(pkey)),qaSeen:new Set(),activeKey:null,model:null,id:Date.now().toString(36)};
+ $('#monitor').classList.remove('hidden');if(!upd){$('#doneRows').innerHTML='';$('#log').innerHTML='';S.outMem.clear()}$('#doneNote').classList.add('hidden');$('#zipBtn').classList.toggle('hidden',FS);
  $('#startBtn').disabled=true;$('#monitor').scrollIntoView({behavior:'smooth'});
- if(S.keys.some(o=>prov(o.k)==='or'))await loadOrModels(false);log(`Job started: ${pages.length} page(s) → ${c.L.name} · keys: ${S.keys.filter(o=>o.k).map((o,i)=>'#'+(i+1)+' '+PNAME[prov(o.k)]).join(', ')}`,'inf');await loadTM(c);
+ if(S.keys.some(o=>prov(o.k)==='or'))await loadOrModels(false);
+ log(`${title} · keys: ${S.keys.filter(o=>o.k).map((o,i)=>'#'+(i+1)+' '+PNAME[prov(o.k)]).join(', ')}`,'inf');await loadTM(c);
  J.tick=setInterval(tick,1000);let ok=0,sk=0,fail=0;
- for(;J.i<pages.length;J.i++){const p=pages[J.i],name=pname(p);J.cur=name;J.sub={n:0,tot:1};J.pageStart=Date.now();
-  if(J.stop)break;
-  try{if(c.skip&&(await outSize(p))>10240){log(`⏭ Skipped (already translated): ${name}`,'t');addRow(p,'skip',0,0);sk++;J.done++;ui();continue}
-   log(`▶ ${name}`);const n=await processPage(p,c);const sec=(Date.now()-J.pageStart)/1000;J.pageT.push(sec);ok++;J.done++;log(`✓ Done in ${sec.toFixed(1)}s: ${name}`,'ok');addRow(p,'ok',sec,n)}
-  catch(e){if(e instanceof StopErr)break;fail++;J.done++;log(`✕ Failed: ${name} — ${e.message}`,'err');addRow(p,'fail',(Date.now()-J.pageStart)/1000,0)}
+ for(;J.i<pages.length;J.i++){const p=pages[J.i],name=pname(p);J.cur=name;J.sub={n:0,tot:1};J.pageStart=Date.now();if(J.stop)break;
+  J.ps={requests:0,tok_in:0,tok_out:0,cost:0,models:new Set(),qa_issues:0,qa_fixed:0};
+  try{if(!upd&&c.skip&&(await outSize(p))>10240){log(`⏭ Skipped (already translated): ${name}`,'t');addRow(p,'skip',0,0);sk++;J.done++;ui();continue}
+   log(`▶ ${name}`);const n=await fn(p,c);const sec=(Date.now()-J.pageStart)/1000;J.pageT.push(sec);ok++;J.done++;log(`✓ Done in ${sec.toFixed(1)}s: ${name}`,'ok');addRow(p,upd?'upd':'ok',sec,n);histLog(histRec(p,c,action,'done',sec,n))}
+  catch(e){if(e instanceof StopErr)break;fail++;J.done++;const sec=(Date.now()-J.pageStart)/1000;log(`✕ Failed: ${name} — ${e.message}`,'err');addRow(p,'fail',sec,0);histLog(histRec(p,c,action,'failed',sec,0))}
   ui();await sleep(30)}
  clearInterval(J.tick);J.running=false;J.inflight=false;stage(J.stop?-1:5);const tot=fmt((Date.now()-J.t0)/1000);
- const msg=J.stop?`Stopped. ${ok} translated, ${sk} skipped. Start again later with auto-skip ON to resume.`:`All done in ${tot}! ✓ ${ok} translated · ⏭ ${sk} skipped${fail?` · ✕ ${fail} failed (run again to retry)`:''}.`;
- log(msg,J.stop?'warn':'ok');$('#doneNote').textContent=msg+(FS?` 📁 Output folder: "${S.outDir.name}" (the folder you picked) — same structure as the live site, every page saved as its own folder/index.html.`:' Click "Download ZIP" to save the site.');$('#doneNote').classList.remove('hidden');
- $('#startBtn').disabled=false;$('#startBtn').textContent='🔁 Run Again / Resume';notify('SiteLocalizer: '+msg);ui();renderKeyMeta()}
+ const msg=J.stop?`Stopped. ${ok} translated, ${sk} skipped. Start again later — finished pages are skipped automatically.`:upd?(fail?'Update failed — see the log above.':`Page updated in ${tot}. Click "Preview" to check it.`):`All done in ${tot}! ✓ ${ok} translated · ⏭ ${sk} skipped${fail?` · ✕ ${fail} failed (run again to retry)`:''}.`;
+ log(msg,J.stop||fail?'warn':'ok');$('#doneNote').textContent=msg+(FS?` 📁 Saved in your folder "${S.outDir.name}" — same structure as the live site (each page in its own folder as index.html).`:' Click "Download ZIP" to save the site.');$('#doneNote').classList.remove('hidden');
+ $('#startBtn').disabled=false;$('#startBtn').textContent='🔁 Run again / Resume';notify('SiteLocalizer: '+msg);ui();renderKeyMeta();setTimeout(histLoad,1500)}
+const PK={sel:[],list:[],page:null};
+function exactSel(el){const parts=[];while(el&&el.nodeType===1&&el.tagName!=='BODY'&&el.tagName!=='HTML'){if(el.id&&/^[A-Za-z][\w-]*$/.test(el.id)){parts.unshift('#'+CSS.escape(el.id));return parts.join(' > ')}let i=1,s=el;while((s=s.previousElementSibling))if(s.tagName===el.tagName)i++;parts.unshift(el.tagName.toLowerCase()+':nth-of-type('+i+')');el=el.parentElement}return 'body > '+parts.join(' > ')}
+async function openPicker(page){const list=S.pages.filter(p=>p.sel);if(!list.length)return toast('Load your pages first (step 2).');
+ if(FS&&!S.outDir)return toast('First choose the output folder that holds the translated site (step 3).');
+ PK.list=list;$('#pkPage').innerHTML=list.map((p,i)=>`<option value="${i}">${esc(p.key||'(home page)')}</option>`).join('');$('#pkPage').value=String(Math.max(0,list.indexOf(page||list[0])));
+ $('#picker').classList.remove('hidden');await pkLoad()}
+async function pkLoad(){const p=PK.list[+$('#pkPage').value],f=$('#pkFrame');PK.page=p;PK.sel=[];pkCount();$('#pkStatus').textContent='Loading page…';
+ let html;try{html=await readOut(p)}catch(e){$('#pkStatus').textContent='⚠ This page has not been translated yet — translate it first, then you can change parts of it.';f.srcdoc='';return}
+ const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('script').forEach(s=>s.remove());
+ const st=doc.createElement('style');st.textContent='.slp-h{outline:2px dashed #6366f1!important;outline-offset:2px;cursor:pointer!important}.slp-u{outline:3px solid #10b981!important;outline-offset:2px;background-color:rgba(16,185,129,.14)!important}';doc.head.appendChild(st);
+ f.onload=()=>{pkWire(f.contentDocument);$('#pkStatus').textContent=''};f.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML}
+function pkAdd(el){for(const x of [...PK.sel])if(el.contains(x)||x.contains(el)){x.classList.remove('slp-u');PK.sel.splice(PK.sel.indexOf(x),1)}PK.sel.push(el);el.classList.add('slp-u');pkCount()}
+function pkWire(d){if(!d||!d.body)return;
+ d.addEventListener('mouseover',e=>e.target.classList&&e.target.classList.add('slp-h'),true);d.addEventListener('mouseout',e=>e.target.classList&&e.target.classList.remove('slp-h'),true);
+ d.addEventListener('submit',e=>e.preventDefault(),true);
+ d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const el=e.target;if(!el||!el.closest||el===d.body||el===d.documentElement)return;const i=PK.sel.indexOf(el);if(i>=0){PK.sel.splice(i,1);el.classList.remove('slp-u');pkCount()}else pkAdd(el)},true)}
+function pkCount(){$('#pkCount').textContent=`${PK.sel.length} part(s) selected`}
+function pkParent(){const last=PK.sel[PK.sel.length-1];if(!last)return toast('Click a part of the page first.');const par=last.parentElement;if(!par||par.tagName==='BODY'||par.tagName==='HTML')return toast('This is already the biggest part.');last.classList.remove('slp-u');PK.sel.pop();pkAdd(par)}
+function pkClear(){PK.sel.forEach(x=>x.classList.remove('slp-u'));PK.sel=[];pkCount()}
+function closePicker(){$('#picker').classList.add('hidden');$('#pkFrame').srcdoc=''}
+async function pkGo(action){if(!PK.sel.length)return toast('Click at least one part of the page first.');if(J&&J.running)return toast('Please wait until the current job finishes.');
+ const sels=PK.sel.map(el=>{el.classList.remove('slp-h','slp-u');return exactSel(el)}),p=PK.page;closePicker();
+ await runJob([p],cfg(),(pg,cc)=>updatePage(pg,cc,sels,action),`${action==='restore'?'Restoring':'Re-translating'} ${sels.length} part(s) of "${p.key||'home page'}"`,action==='restore'?'restore':'retranslate')}
+const API2='https://slp-fetch.rahulsahu-ai.workers.dev';
+function dev(){let d=LS.get('dev',null);if(!d||!/^[0-9a-f-]{36}$/.test(d.id||'')||!/^[0-9a-f]{64}$/.test(d.key||'')){const b=crypto.getRandomValues(new Uint8Array(32));d={id:crypto.randomUUID(),key:[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};LS.set('dev',d)}return d}
+function devLabel(){const u=navigator.userAgent,os=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Other',br=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';return os+' · '+br}
+function histRec(p,c,action,status,sec,n){const s=J.ps||{};return{job:J.id,page:pname(p),lang:`${c.L.name} (${c.L.code})`,action,status,seconds:+sec.toFixed(1),items:n,requests:s.requests||0,tok_in:s.tok_in||0,tok_out:s.tok_out||0,cost:+(s.cost||0).toFixed(6),models:[...(s.models||[])].join(', '),qa_issues:s.qa_issues||0,qa_fixed:s.qa_fixed||0}}
+async function histLog(r){const q=LS.get('hq',[]);q.push(r);LS.set('hq',q.slice(-300));await histFlush()}
+let flushing=false;
+async function histFlush(){if(flushing)return;flushing=true;try{let q=LS.get('hq',[]);const d=dev();while(q.length){let res;try{res=await fetch(API2+'/h/log',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device_id:d.id,device_key:d.key,label:devLabel(),record:q[0]}),signal:AbortSignal.timeout(15000)})}catch{break}if(!res.ok&&res.status>=500)break;q.shift();LS.set('hq',q)}}finally{flushing=false}}
+const fmtTok=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n||0);
+const fmtCost=n=>'$'+(n||0).toFixed(n>=1?2:4);
+const fmtDur=s=>{s=Math.round(s||0);return s>=3600?`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`:s>=60?`${Math.floor(s/60)}m ${s%60}s`:s+'s'};
+const ACT={translate:'Translate',retranslate:'Re-translate',restore:'Restore English'};
+function renderHist(rs,body,sum,devs){const t=rs.reduce((a,r)=>{if(r.status==='done'){a.p++;a.s+=r.seconds||0;a.r+=r.requests||0;a.k+=(r.tok_in||0)+(r.tok_out||0);a.c+=r.cost||0;a.q+=r.qa_fixed||0}return a},{p:0,s:0,r:0,k:0,c:0,q:0});
+ $(sum).innerHTML=`<div class="stat"><small>Pages done</small><b>${t.p}</b></div><div class="stat"><small>Total time</small><b>${fmtDur(t.s)}</b></div><div class="stat"><small>API requests</small><b>${t.r}</b></div><div class="stat"><small>Tokens used</small><b>${fmtTok(t.k)}</b></div><div class="stat"><small>Est. cost if paid*</small><b>${fmtCost(t.c)}</b></div><div class="stat"><small>Quality fixes</small><b>${t.q}</b></div>`;
+ $(body).innerHTML=rs.length?rs.map(r=>`<tr><td>${new Date(r.ts).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td>${devs?`<td>${esc(devs[r.device_id]||r.device_id.slice(0,8))}</td>`:''}<td class="mono">${esc(r.page)}</td><td>${esc(r.lang)}</td><td>${ACT[r.action]||esc(r.action)}</td><td>${r.status==='done'?'<span class="badge ok">✓ Done</span>':'<span class="badge er">✕ Failed</span>'}</td><td>${fmtDur(r.seconds)}</td><td>${r.requests||0}</td><td>${fmtTok((r.tok_in||0)+(r.tok_out||0))}</td><td>${fmtCost(r.cost)}</td><td>${r.qa_fixed||0}/${r.qa_issues||0}</td></tr>`).join(''):`<tr><td colspan="${devs?11:10}" style="text-align:center;color:var(--mu);padding:18px">No history yet.</td></tr>`}
+async function histLoad(){const d=dev();try{const r=await fetch(API2+'/h/list',{headers:{'x-device-id':d.id,'x-device-key':d.key},signal:AbortSignal.timeout(15000)});const j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);renderHist(j.records||[],'#histBody','#histSum',null)}
+ catch(e){$('#histSum').innerHTML=`<div class="note warn" style="grid-column:1/-1">Could not load history (${esc(e.message)}). It will show up when you are online.</div>`}}
+/* ---------- admin ---------- */
+function openAdmin(){$('#admin').classList.remove('hidden');sessionStorage.getItem('slp_adm')?adminLoad():admView(false)}
+function closeAdmin(){$('#admin').classList.add('hidden')}
+function admView(on,msg){$('#admOut').classList.toggle('hidden',!on);$('#admLogin').classList.toggle('hidden',on);$('#admData').classList.toggle('hidden',!on);$('#admMsg').textContent=msg||'';if(!on)setTimeout(()=>$('#admPw').focus(),50)}
+async function adminLogin(){const pw=$('#admPw').value;if(!pw)return;$('#admMsg').textContent='Checking…';$('#admBtn').disabled=true;
+ try{const s=await (await fetch(API2+'/admin/salt')).json(),te=new TextEncoder(),km=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode(s.salt),iterations:s.iter,hash:'SHA-256'},km,256),proof=[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const r=await fetch(API2+'/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({proof})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Login failed');
+  sessionStorage.setItem('slp_adm',j.token);$('#admPw').value='';await adminLoad()}catch(e){$('#admMsg').textContent='✕ '+e.message}finally{$('#admBtn').disabled=false}}
+async function adminLoad(device){const t=sessionStorage.getItem('slp_adm');if(!t)return admView(false);
+ try{const r=await fetch(API2+'/admin/list'+(device?'?device='+encodeURIComponent(device):''),{headers:{authorization:'Bearer '+t}}),j=await r.json();
+  if(r.status===401){sessionStorage.removeItem('slp_adm');return admView(false,'Session expired — please log in again.')}if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
+  admView(true);const devs={};(j.devices||[]).forEach((d,i)=>devs[d.id]=`Device ${i+1} · ${d.label||'unknown'}`);
+  $('#admDevices').innerHTML=(j.devices||[]).map(d=>`<tr class="${device===d.id?'sel':''}" style="cursor:pointer" onclick="adminLoad('${d.id}')"><td>${esc(devs[d.id])}</td><td>${new Date(d.created).toLocaleDateString()}</td><td>${new Date(d.last_seen).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td><td>${d.pages}</td><td>${fmtDur(d.seconds)}</td><td>${d.requests}</td><td>${fmtTok(d.tokens)}</td><td>${fmtCost(d.cost)}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--mu)">No devices yet.</td></tr>';
+  $('#admFilter').innerHTML=device?`Showing: <b>${esc(devs[device]||device)}</b> · <a href="#" onclick="adminLoad();return false">Show all devices</a>`:'Showing: <b>all devices</b> (click a device to filter)';
+  renderHist(j.records||[],'#admBody','#admSum',devs)}catch(e){admView(true);$('#admFilter').textContent='✕ '+e.message}}
+function adminLogout(){sessionStorage.removeItem('slp_adm');admView(false,'Logged out.')}
 function togglePause(){if(!J||!J.running)return;J.paused=!J.paused;log(J.paused?'Paused — will hold after the current batch.':'Resumed.','warn');ui()}
 function stopJob(){if(!J||!J.running)return;if(!confirm('Stop the job? Finished pages are saved; you can resume later.'))return;J.stop=true;J.paused=false;log('Stopping after the current batch…','warn');ui()}
 function stage(i){J.stage=i;document.querySelectorAll('.step').forEach((s,k)=>{s.className='step'+(k<i?' done':k===i?' act':'')})}
@@ -520,9 +674,9 @@ function tick(){if(!J)return;if(J.running&&J.inflight&&J.reqStart)$('#subTxt').t
  $('#eta').textContent=!J.running?'Done ✓':J.waiting?'Waiting for key…':J.etaAt?'~'+fmt(Math.max(0,(J.etaAt-Date.now())/1000),1)+' remaining':'Calculating ETA…'}
 function fmt(s,short){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return short&&!h?`${p(m)}m ${p(x)}s`:`${p(h)}h ${p(m)}m ${p(x)}s`}
 function log(m,cls){const box=$('#log'),d=document.createElement('div');d.innerHTML=`<span class="t">[${new Date().toLocaleTimeString([],{hour12:false})}]</span> <span class="${cls||''}">${esc(m)}</span>`;box.appendChild(d);while(box.childElementCount>500)box.firstChild.remove();box.scrollTop=box.scrollHeight}
-function addRow(p,s,sec,n){const tr=document.createElement('tr'),badge={ok:'<span class="badge ok">✓ Translated</span>',skip:'<span class="badge">⏭ Skipped</span>',fail:'<span class="badge er">✕ Failed</span>'}[s];
- tr.innerHTML=`<td class="mono">${esc(pname(p))}</td><td>${badge}</td><td>${sec?'Done in '+sec.toFixed(1)+'s':'—'}</td><td>${n||'—'}</td><td>${s!=='fail'?'<button class="btn sm">👁 Preview in Browser</button>':''}</td>`;
- const b=tr.querySelector('button');if(b)b.onclick=()=>preview(p);$('#doneRows').prepend(tr)}
+function addRow(p,s,sec,n){const tr=document.createElement('tr'),badge={upd:'<span class="badge ok">✏️ Updated</span>',ok:'<span class="badge ok">✓ Translated</span>',skip:'<span class="badge">⏭ Skipped</span>',fail:'<span class="badge er">✕ Failed</span>'}[s];
+ tr.innerHTML=`<td class="mono">${esc(pname(p))}</td><td>${badge}</td><td>${sec?'Done in '+sec.toFixed(1)+'s':'—'}</td><td>${n||'—'}</td><td style="white-space:nowrap">${s!=='fail'?'<button class="btn sm">👁 Preview</button> <button class="btn sm">✏️ Change parts</button>':''}</td>`;
+ const bt=tr.querySelectorAll('button');if(bt[0]){bt[0].onclick=()=>preview(p);bt[1].onclick=()=>openPicker(p)}$('#doneRows').prepend(tr)}
 async function preview(p){const w=window.open('','_blank');try{const h=await readOut(p);const u=URL.createObjectURL(new Blob([h],{type:'text/html'}));w.location=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){w&&w.close();toast('Preview failed: '+e.message)}}
 async function downloadZip(){if(!S.outMem.size)return toast('Nothing to download yet.');toast('Building ZIP…');if(!window.JSZip)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=res;s.onerror=()=>rej(new Error('could not load ZIP library'));document.head.appendChild(s)}).catch(e=>toast(e.message));
  if(!window.JSZip)return;const z=new JSZip();S.outMem.forEach((h,rel)=>z.file((rel?rel+'/':'')+'index.html',h));z.file(tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)));
@@ -530,13 +684,13 @@ async function downloadZip(){if(!S.outMem.size)return toast('Nothing to download
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add('hidden'),300)},5000)}
 function notify(m){if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(m)}
 function openGuide(){$('#guide').classList.remove('hidden')}function closeGuide(){$('#guide').classList.add('hidden')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGuide();closePicker();closeAdmin()}});
 window.addEventListener('beforeunload',e=>{if(J&&J.running){e.preventDefault();e.returnValue=''}});
 $('#startBtn').addEventListener('click',()=>{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()},{once:true});
-if(!FS){const brave=!!navigator.brave,fix=brave?'Brave mein: address bar mein <b>brave://flags/#file-system-access-api</b> kholo → <b>Enabled</b> → <b>Relaunch</b>. Ya ye page <b>Chrome / Edge</b> mein kholo.':'Ye page <b>Google Chrome</b> ya <b>Microsoft Edge</b> (computer) mein kholo — wahan folder choose ho jayega.';
- $('#compat').innerHTML='<b>⚠ Is browser mein folder choose nahi ho sakta.</b> '+fix+' <br>Abhi bhi chala sakte ho — translated site ek <b>ZIP file</b> mein download hogi (Downloads folder mein).';$('#compat').classList.remove('hidden');
- $('#outWrap').innerHTML='<label class="f">Save translated site in</label><div class="pick" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="nm set">⬇ ZIP download (is browser mein folder choose nahi hota)</span><span style="font-size:12.5px;color:var(--mu)">'+fix+'</span></div>'}
-initSettings();renderKeys();setMode(LS.get('mode','folder'));setInterval(renderKeyMeta,60000);
+if(!FS){const fix=navigator.brave?'In Brave: open <b>brave://flags/#file-system-access-api</b>, set it to <b>Enabled</b> and click <b>Relaunch</b> — or open this page in <b>Chrome / Edge</b>.':'Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b> on a computer to choose a folder.';
+ $('#compat').innerHTML='<b>⚠ This browser cannot save into a folder.</b> '+fix+'<br>You can still continue — the translated site will be downloaded as a <b>ZIP file</b>.';$('#compat').classList.remove('hidden');
+ $('#outWrap').innerHTML='<label class="f">Save translated site in</label><div class="pick" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="nm set">⬇ ZIP download (folders are not supported in this browser)</span><span style="font-size:12.5px;color:var(--mu)">'+fix+'</span></div>'}
+initSettings();renderKeys();setMode(LS.get('mode','folder'));histFlush().then(histLoad);setInterval(renderKeyMeta,60000);
 </script>
 </body>
 </html>
