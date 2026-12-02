@@ -491,8 +491,11 @@ RULES:
 7. Keep numbers, prices, currencies, units, dates, phone numbers, emails, URLs, hashtags, HTML entities and placeholders like {name} or %s unchanged.
 8. Never translate brand, website, doctor, hospital or product names or medical acronyms. If an item should not change (a name, code, or already ${L.name}), return it unchanged.
 9. Write fluent, natural, SEO-friendly ${L.name} — never word-for-word. No explanations, notes or quotes around items.
+10. Never add anything that is not in the source: no English originals in brackets, no expanded acronyms, no extra descriptions. Never mix two alphabets inside one word.
+11. Translate every ordinary English word, including medical words ("cardiac ICU", "valve", "leaflet", "24-hour") — only names, brands and acronyms may stay in Latin letters. Avoid literal calques: use the exact term a native cardiologist / surgeon in the target country uses (e.g. "durable LVAD" = long-term LVAD, not "reliable"; "return to theatre" = repeat operation; "re-sternotomy" is not "re-laparotomy").
+12. The same English term must always get the same translation on the whole website.
 DOMAIN CONTEXT & GLOSSARY:
-${c.glossary}${c.topic?`\nTHIS PAGE IS ABOUT: ${c.topic}`:''}`}
+${c.glossary}${c.brands&&c.brands.size?`\nSITE / BRAND NAMES — never translate, keep exactly as written: ${[...c.brands].join('; ')}`:''}${c.topic?`\nTHIS PAGE IS ABOUT: ${c.topic}`:''}`}
 class StopErr extends Error{}
 async function gate(){while(J.paused&&!J.stop)await sleep(300);if(J.stop)throw new StopErr('stopped')}
 const strongFirst=ch=>[...ch].sort((a,b)=>/lite/i.test(a)-/lite/i.test(b));
@@ -568,14 +571,21 @@ const SNAME={cyr:'Cyrillic',arab:'Arabic',deva:'Devanagari',beng:'Bengali',cjk:'
 const LWORDS={fr:'le la les des est avec pour une dans vous sont aussi être cette leur nous votre notre très',es:'el los las del por para una como pero más está también usted ser este muy hay',de:'der die das und ist mit für nicht auch werden sie ein eine sich bei oder',it:'il gli della delle sono anche questo molto essere nel alla degli',pt:'não uma com também são você está mais pelo pela isso muito',tr:'ve bir bu için ile olan daha çok gibi kadar',en:'the and with your you is are what how why this that from'};
 const LNAME={fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',tr:'Turkish',en:'English'};
 const LSETS=(()=>{const cnt={},o={};for(const ws of Object.values(LWORDS))for(const w of ws.split(' '))cnt[w]=(cnt[w]||0)+1;for(const [l,ws] of Object.entries(LWORDS))o[l]=new Set(ws.split(' ').filter(w=>cnt[w]===1));return o})();
+const MIXRE=/[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Hebrew}\p{Script=Thai}\p{Script=Han}\p{Script=Hangul}]/u;
+const TIMEWORDS=/\b24\s*[-–]?\s*(hours?|hrs?|h)\b|\b24\s*[\/x×]\s*7\b|\b365\s*days?\b/gi;
+function tmBad(s,t,c){if(s===t)return false;const p=qaIssue(s,t,c);return /mixes Latin|still contains English words \(|characters — it must be written|looks like \w+, not/.test(p)}
+function tmPurge(m,c){let n=0;for(const [a,b] of [...m])if(tmBad(a,b,c)){m.delete(a);n++}return n}
 const normNum=s=>s.replace(/(\d)[\s  .,'’](?=\d{3}(\D|$))/g,'$1');
 function qaIssue(src,out,c){const L=c.L;if(!out||!out.trim())return 'the translation is empty';
- if(looksEnglish(out,src,L))return out===src?'it was left in English':'it still contains English words';
- if(L.nonLatin){const plain=out.replace(/https?:\/\/\S+|[\w.+-]+@[\w.-]+\.\w+|#\w+|\b[\w-]+\.(com|in|org|net|io|html?)\b/gi,' ');const lw=(plain.match(/\b[a-z]{3,}\b/g)||[]).filter(w=>!/^(www|http|https|html|com|org|net|pdf|mcg)$/.test(w));if(lw.length)return `it still contains English words ("${lw.slice(0,3).join('", "')}")`;
-  if((out.match(/[A-Za-z']+/g)||[]).filter(x=>EN_STOP.has(x.toLowerCase())).length>=2)return 'it still contains English words'}
+ const mx=(out.match(/[\p{L}\p{M}]+/gu)||[]).find(w=>/[A-Za-z]/.test(w)&&MIXRE.test(w));if(mx)return `the word "${mx}" mixes Latin letters with another alphabet — write it fully in ${L.name} letters (or fully in Latin if it is a name/acronym)`;
+ const ob=c.brands&&c.brands.size?[...c.brands].reduce((x,b)=>x.split(b).join(' '),out):out;
+ if(c.brands)for(const b of c.brands)if(src.includes(b)&&!out.includes(b))return `the site/brand name "${b}" must stay exactly as written`;
+ if(ob.trim()&&looksEnglish(ob,src,L))return out===src?'it was left in English':'it still contains English words';
+ if(L.nonLatin){const plain=ob.replace(/https?:\/\/\S+|[\w.+-]+@[\w.-]+\.\w+|#\w+|\b[\w-]+\.(com|in|org|net|io|html?)\b/gi,' ');const lw=(plain.match(/\b[a-z]{3,}\b/g)||[]).filter(w=>!/^(www|http|https|html|com|org|net|pdf|mcg)$/.test(w));if(lw.length)return `it still contains English words ("${lw.slice(0,3).join('", "')}")`;
+  if((ob.match(/[A-Za-z']+/g)||[]).filter(x=>EN_STOP.has(x.toLowerCase())).length>=2)return 'it still contains English words'}
  const allow=new Set(LSCRIPT[L.code]||[]);if(!(L.code==='xx'||(!LANGS.some(x=>x[0]===L.code)&&L.nonLatin)))for(const [k,re] of Object.entries(SCRIPTS))if(!allow.has(k)&&re.test(out)&&!re.test(src))return `it contains ${SNAME[k]} characters — it must be written only in ${L.name}`;
  if(LSETS[L.code]){const w=(out.toLowerCase().match(/\p{L}+/gu)||[]),sc={};for(const [l,set] of Object.entries(LSETS))sc[l]=w.filter(x=>set.has(x)).length;let best='',bv=0;for(const [l,v] of Object.entries(sc))if(l!==L.code&&l!=='en'&&v>bv){bv=v;best=l}if(bv>=2&&bv>sc[L.code])return `it looks like ${LNAME[best]}, not ${L.name}`}
- const ns=normNum(out).match(/\d+/g)||[];for(const n of (normNum(src).match(/\d+/g)||[]))if(n.length>=2&&!ns.includes(n))return `the number "${n}" from the source is missing`;
+ const ns=normNum(out).match(/\d+/g)||[];for(const n of (normNum(src.replace(TIMEWORDS,' ')).match(/\d+/g)||[]))if(n.length>=2&&!ns.includes(n))return `the number "${n}" from the source is missing`;
  for(const t of (src.match(/https?:\/\/\S+|[\w.+-]+@[\w.-]+\.\w+|\{[^}]+\}|%[sd]/g)||[]))if(!out.includes(t))return `"${t}" from the source must be kept exactly`;
  for(const a of (src.match(/\b[A-Z]{2,6}\b/g)||[]))if(c.protect.has(a)&&!new RegExp('\\b'+a+'\\b').test(out))return `the term "${a}" must stay unchanged`;
  if(src.length>=25){const r=out.length/src.length;if(r<(L.nonLatin?0.25:0.35))return 'the translation looks cut off (much shorter than the source)';if(r>(L.nonLatin?3.5:3))return 'the translation is much longer than the source (it may contain extra text)'}
@@ -634,8 +644,8 @@ function reviewPrompt(c){const L=c.L;return `You are a native ${L.name} chief ed
 Each input item is [English source, current ${L.name} translation]. Return ONLY a JSON array with exactly one string per item, in the same order:
 - return "" (an empty string) when the translation is already correct, natural and complete;
 - otherwise return the fully corrected ${L.name} translation.
-Correct: wrong or lost meaning, missing or added information, English or other-language words left in the text, grammar, spelling, accents, gender/number/case agreement, unnatural word-for-word phrasing, inconsistent terminology, wrong register (${c.tone==='formal'?'formal "you"':'neutral and friendly'}), and menu/button labels that are too long.
-Never change brand, website, doctor, hospital or product names, medical acronyms, numbers, prices, URLs, emails or placeholders. Items can be fragments of one sentence split by links or bold text — keep them as fragments that join naturally. Do not rewrite translations that are already good.${c.topic?`\nTHIS PAGE IS ABOUT: ${c.topic}`:''}
+Correct: wrong or lost meaning, missing or added information, English or other-language words left in the text, grammar, spelling, accents, gender/number/case agreement, unnatural word-for-word phrasing, inconsistent terminology, wrong register (${c.tone==='formal'?'formal "you"':'neutral and friendly'}), menu/button labels that are too long, two alphabets mixed inside one word, text added that is not in the source (English originals in brackets, expanded acronyms, explanations), and literal calques or wrong medical terms (e.g. "durable LVAD" means long-term, not reliable).
+Never change brand, website, doctor, hospital or product names, medical acronyms, numbers, prices, URLs, emails or placeholders. Items can be fragments of one sentence split by links or bold text — keep them as fragments that join naturally. Do not rewrite translations that are already good.${c.brands&&c.brands.size?`\nSITE / BRAND NAMES — keep exactly as written: ${[...c.brands].join('; ')}`:''}${c.topic?`\nTHIS PAGE IS ABOUT: ${c.topic}`:''}
 GLOSSARY & RULES:
 ${c.glossary}`}
 async function reviewPass(units,c,fresh){const map=new Map();for(const u of units)if(fresh.has(u.src)&&!map.has(u.src)&&u.cur!==u.src&&/[A-Za-z]{2}/.test(u.src))map.set(u.src,u.cur);if(!map.size){J.sub.n++;return}
@@ -651,7 +661,7 @@ async function qaPass(units,c){J.strong=true;try{return await qaPass0(units,c)}f
 const pageCtx=(p,c)=>({L:c.L,selected:J.selected,enUrl:c.enRoot?(p.final||p.url||join(c.enRoot,pkey(p))):'',tUrl:c.tRoot?join(c.tRoot,pkey(p)):'',lds:[]});
 async function processPage(p,c){stage(0);let raw=fixMoji(await readIn(p));
  stage(1);const doc=new DOMParser().parseFromString(raw,'text/html');raw=null;const ctx=pageCtx(p,c);
- c.topic=((doc.querySelector('title')?.textContent||'')+' | '+(doc.querySelector('h1')?.textContent||'')).replace(/\s+/g,' ').trim().slice(0,200);const units=collect(doc,c,ctx);await translateUnits(units,c,true);
+ {const bm=(doc.querySelector('title')?.textContent||'').match(/\s\|\s*([^|]{3,60}?)\s*$/);if(bm){c.brands=c.brands||new Set();c.brands.add(bm[1].trim())}}c.topic=((doc.querySelector('title')?.textContent||'')+' | '+(doc.querySelector('h1')?.textContent||'')).replace(/\s+/g,' ').trim().slice(0,200);const units=collect(doc,c,ctx);await translateUnits(units,c,true);
  stage(4);J.subTxt='Saving & rewriting links';ui();const links=finalize(doc,c,ctx);
  await writeOut(p,'<!DOCTYPE html>\n'+doc.documentElement.outerHTML);if(links)log(`  ${links} internal link(s) now point to the ${c.L.name} pages`,'inf');
  await saveTM();return units.length}
@@ -663,8 +673,9 @@ async function updatePage(p,c,sels,action){stage(0);const src=new DOMParser().pa
  stage(4);J.subTxt='Saving';ui();finalize(out,c,ctx);await writeOut(p,'<!DOCTYPE html>\n'+out.documentElement.outerHTML);await saveTM();return units.length}
 const tmName=c=>`_sitelocalizer-memory-${c.L.code}.json`;
 async function loadTM(c){const k=c.L.code;if(c.fresh){J.tm=S.tmc[k]=new Map();log('Fresh translation: translation memory is ignored for this run','inf');return}
- J.tm=S.tmc[k]||(S.tmc[k]=new Map());const had=J.tm.size;if(!FS)return;
+ J.tm=S.tmc[k]||(S.tmc[k]=new Map());const had=J.tm.size;if(FS&&S.outDir)
  try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();for(const [a,b] of Object.entries(JSON.parse(t)))if(!J.tm.has(a))J.tm.set(a,b)}catch{}
+ {const bad=tmPurge(J.tm,c);if(bad)log(`🧹 Removed ${bad} faulty line(s) from the translation memory (mixed alphabets / leftover English / wrong language) — they will be translated again`,'warn')}
  if(J.tm.size)log(`Loaded translation memory: ${J.tm.size} strings${had?` (${had} from this session)`:''} — saves API quota`,'ok')}
 async function saveTM(){if(!FS)return;try{await writeFile(S.outDir,tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)))}catch(e){log('Could not save translation memory: '+e.message,'warn')}}
 
@@ -810,7 +821,7 @@ async function cloudStart(pages,opt={}){const c=opt.cfg||cfg(),keys=S.keys.map(o
  if(!pages.length)return toast('All selected pages are already translated in your folder. Untick "Resume: skip already translated pages" to translate them again.');
  let tm={};if(!c.fresh){const m=opt.tm||S.tmc[c.L.code];if(m)for(const [a,b] of m)tm[a]=b;
   if(FS&&S.outDir&&!opt.tm){try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();for(const [a,b] of Object.entries(JSON.parse(t)))if(!(a in tm))tm[a]=b}catch{}}
-  if(JSON.stringify(tm).length>1.7e6)tm={}}
+  for(const a of Object.keys(tm))if(tmBad(a,tm[a],c))delete tm[a];if(JSON.stringify(tm).length>1.7e6)tm={}}
  let host='';try{host=new URL(c.enRoot||pages[0].url).hostname}catch{}
  const title=`${pages.length} page(s) · ${host} → ${c.L.name}`;$('#startBtn').disabled=true;let r;
  try{r=await capi('/c/start',{label:devLabel(),keys,settings:pageSettings(),models:S.models,orModels:S.orModels,pages:pages.map(p=>({rel:p.rel,file:p.file||'index.html',url:p.url,key:pkey(p)})),selected:opt.selected||S.pages.filter(p=>p.sel).map(pkey),title,lang:`${c.L.name} (${c.L.code})`,site:host,tm})}
