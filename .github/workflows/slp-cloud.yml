@@ -1,0 +1,35 @@
+# SiteLocalizer Cloud — translates one job (started from https://rahulsahu8767.github.io/sitelocalizer/cloud/).
+# The job id comes from the slp-fetch worker. API keys are never stored in this repo: the runner proves it is
+# this workflow with a GitHub OIDC token and receives the keys from the worker; they are masked in the logs.
+name: slp-cloud
+run-name: SiteLocalizer cloud job
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: 'job id', required: true, type: string }
+      shards: { description: 'machine list, e.g. [0,1,2]', required: true, type: string, default: '[0]' }
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            sitelocalizer/cloud
+            slp-runner
+      - name: Translate
+        working-directory: slp-runner
+        env:
+          JOB: ${{ inputs.job }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          npm install --no-audit --no-fund --loglevel=error puppeteer-core@23
+          node run.mjs

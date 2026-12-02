@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SiteLocalizer Pro — HTML Website Localization Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EAあ%3C/text%3E%3C/svg%3E">
+<style>
+:root{--p:#4f46e5;--p2:#6366f1;--pl:#eef2ff;--bg:#f5f6fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--ok:#059669;--okl:#ecfdf5;--wa:#b45309;--wal:#fffbeb;--er:#dc2626;--erl:#fef2f2;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--p)}
+.top{background:linear-gradient(120deg,#312e81,#4f46e5 60%,#7c3aed);color:#fff;padding:22px 20px 70px}
+.top .in{max-width:1100px;margin:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:14px;background:#fff2;display:grid;place-items:center;font-weight:800;font-size:18px;border:1px solid #fff4}
+.top h1{margin:0;font-size:24px;letter-spacing:-.3px}.top p{margin:2px 0 0;opacity:.85;font-size:14px}
+.pills{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.pill{background:#fff2;border:1px solid #fff3;padding:5px 11px;border-radius:99px;font-size:12.5px}
+.wrap{max-width:1100px;margin:-50px auto 40px;padding:0 16px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:20px 22px;box-shadow:0 1px 2px #0f172a0a,0 8px 24px #0f172a0d}
+details.card>summary{cursor:pointer;font-weight:700;list-style:revert}
+.pbox{background:#fff;border-radius:16px;width:96vw;height:92vh;display:flex;flex-direction:column;overflow:hidden}.ptool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--bd)}#pkFrame{flex:1;border:0;width:100%;background:#fff}
+.kbar{display:inline-block;width:80px;height:6px;background:#e2e8f0;border-radius:9px;overflow:hidden;vertical-align:middle;margin:0 4px}.kbar i{display:block;height:100%;background:var(--p)}.kbar.dead i{background:var(--er)}
+tr.sel td{background:var(--pl)}
+.card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px}
+.num{width:26px;height:26px;border-radius:8px;background:var(--pl);color:var(--p);display:grid;place-items:center;font-size:13px;font-weight:700}
+.sub{color:var(--mu);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+label.f{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#334155}
+input[type=text],input[type=password],input[type=url],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;background:#fff;color:var(--tx);transition:border .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p2);box-shadow:0 0 0 3px #6366f126}
+textarea{min-height:120px;resize:vertical;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bd);background:#fff;color:var(--tx);padding:9px 14px;border-radius:10px;font:600 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,transform .05s}
+.btn:hover{background:#f8fafc}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}.btn.pri:hover{background:#4338ca}
+.btn.ghost{border-color:transparent;background:var(--pl);color:var(--p)}
+.btn.sm{padding:6px 10px;font-size:13px}.btn.big{padding:14px 26px;font-size:16px;border-radius:12px}
+.btn.red{color:var(--er)}.btn.warn{color:var(--wa)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tip{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;font-weight:700;cursor:help;position:relative;vertical-align:middle;margin-left:4px}
+.tip:hover::after{content:attr(data-tip);position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-weight:400;font-size:12.5px;line-height:1.4;padding:8px 10px;border-radius:8px;width:250px;z-index:20;white-space:normal}
+.keyrow{display:grid;grid-template-columns:88px 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;background:#fcfcfe}
+.keyrow .kl{font-weight:700;font-size:13px}.keyrow .kl small{display:block;font-weight:400;color:var(--mu)}
+.keyrow .meta{grid-column:2/4;font-size:12.5px;color:var(--mu);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kin{position:relative}.kin input{padding-right:40px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:15px;opacity:.6}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#f1f5f9;color:#475569}
+.badge.ok{background:var(--okl);color:var(--ok)}.badge.er{background:var(--erl);color:var(--er)}.badge.wa{background:var(--wal);color:var(--wa)}.badge.run{background:var(--pl);color:var(--p)}
+.note{border-radius:12px;padding:12px 14px;font-size:13.5px;border:1px solid}
+.note.info{background:#f0f9ff;border-color:#bae6fd;color:#075985}.note.warn{background:var(--wal);border-color:#fde68a;color:#92400e}.note.err{background:var(--erl);border-color:#fecaca;color:#991b1b}.note.ok{background:var(--okl);border-color:#a7f3d0;color:#065f46}
+.hidden{display:none!important}
+.seg{display:inline-flex;background:#f1f5f9;border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:600 13px system-ui;cursor:pointer;color:#475569}.seg button.on{background:#fff;color:var(--p);box-shadow:0 1px 3px #0002}
+.pick{display:flex;gap:10px;align-items:center;padding:12px;border:1.5px dashed #c7d2fe;border-radius:12px;background:#fafaff}
+.pick .nm{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu)}.pick .nm.set{color:var(--tx);font-weight:600}
+.list{border:1px solid var(--bd);border-radius:12px;max-height:300px;overflow:auto;margin-top:8px}
+.list label{display:flex;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #f1f5f9;font-size:13.5px;cursor:pointer;font-family:ui-monospace,Consolas,monospace}
+.list label:hover{background:#f8fafc}.list .empty{padding:18px;text-align:center;color:var(--mu);font-family:system-ui}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;cursor:pointer}
+.sw input{width:18px;height:18px;margin-top:2px;accent-color:var(--p);flex:none}.sw b{display:block;font-size:14px}.sw span{font-size:12.5px;color:var(--mu)}
+input[type=range]{width:100%;accent-color:var(--p)}
+details.adv summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--p);margin-top:8px}
+.startbar{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+/* monitor */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:10px 14px}.stat small{color:var(--mu);font-size:12px;display:block}.stat b{font-size:20px;font-variant-numeric:tabular-nums}
+.pbar{height:16px;background:#eef2f7;border-radius:99px;overflow:hidden;position:relative}
+.pbar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--p),#8b5cf6);border-radius:99px;transition:width .6s ease;position:relative;overflow:hidden}
+.pbar.busy .fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,#ffffff38 0 10px,transparent 10px 20px);background-size:28px 28px;animation:none}
+.pbar.sm{height:9px}.pbar.sm .fill{background:linear-gradient(90deg,#0ea5e9,#22c55e)}
+@keyframes stripe{to{background-position:28px 0}}
+.plabel{display:flex;justify-content:space-between;font-size:13.5px;margin:12px 0 6px;font-weight:600}.plabel span:last-child{font-variant-numeric:tabular-nums;color:var(--mu)}
+.steps{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+.step{flex:1;min-width:130px;padding:9px 10px;border-radius:10px;background:#f1f5f9;color:#94a3b8;font-size:12.5px;font-weight:600;text-align:center;border:1px solid transparent;transition:all .3s}
+.step.act{background:var(--pl);color:var(--p);border-color:#c7d2fe;box-shadow:0 0 0 3px #6366f11a}.step.done{background:var(--okl);color:var(--ok)}
+.log{background:#0b1020;color:#cbd5e1;border-radius:12px;padding:12px 14px;height:260px;overflow:auto;font:12.5px/1.6 ui-monospace,Consolas,monospace}
+.log .t{color:#64748b}.log .ok{color:#4ade80}.log .warn{color:#fbbf24}.log .err{color:#f87171}.log .inf{color:#93c5fd}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #f1f5f9}th{font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+td.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+.banner{position:sticky;top:0;z-index:30;background:#7c2d12;color:#fff;padding:14px 18px;box-shadow:0 6px 20px #0003}
+.banner .in{max-width:1100px;margin:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.banner b{font-size:15px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:60;background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;max-width:380px;font-size:13.5px;box-shadow:0 10px 30px #0004;transition:opacity .3s}
+/* modal */
+.modal{position:fixed;inset:0;background:#0f172a99;z-index:50;display:grid;place-items:center;padding:16px}
+.mbox{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:24px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.mhead h3{margin:0;font-size:20px}
+.gstep{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid #f1f5f9}
+.gstep h4{margin:0 0 6px;display:flex;gap:10px;align-items:center;font-size:16px}.gstep p{margin:0;color:#475569;font-size:14px}
+@media(max-width:700px){.gstep{grid-template-columns:1fr}.keyrow{grid-template-columns:1fr}.keyrow .meta{grid-column:1}}
+.mock{border:1px solid #dadce0;border-radius:12px;overflow:hidden;background:#fff;font:13px Arial,sans-serif;box-shadow:0 4px 14px #0001}
+.mock .bar{background:#f1f3f4;padding:7px 10px;display:flex;gap:6px;align-items:center}.mock .bar i{width:9px;height:9px;border-radius:50%;background:#dadce0;display:block}
+.mock .url{flex:1;background:#fff;border-radius:99px;padding:3px 10px;font-size:11.5px;color:#5f6368;margin-left:6px}
+.mock .body{padding:14px;min-height:120px;position:relative}
+.gbtn{display:inline-block;background:#1a73e8;color:#fff;border-radius:6px;padding:7px 14px;font-weight:600;font-size:12.5px}
+.ring{position:relative}.ring::after{content:"";position:absolute;inset:-6px;border:2.5px solid #f97316;border-radius:10px;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
+.hand{position:absolute;font-size:22px}
+.mrow{display:flex;justify-content:space-between;align-items:center;border:1px solid #e8eaed;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:12px;color:#3c4043}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- mobile ---------- */
+.grid>*,.wrap>*,.row>*{min-width:0}
+.plabel span:first-child{min-width:0;overflow-wrap:anywhere}
+.log div{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .top{padding:16px 14px 58px}.top h1{font-size:20px}.top p{font-size:12.5px}.logo{width:40px;height:40px;font-size:15px}
+ .pills{margin-left:0;gap:6px}.pill{font-size:11.5px;padding:4px 9px}
+ .wrap{padding:0 10px;gap:14px;margin-top:-44px}
+ .card{padding:16px 14px;border-radius:14px}.card h2{font-size:16px}
+ input[type=text],input[type=password],input[type=url],select,textarea{font-size:16px}
+ .seg{display:flex;width:100%}.seg button{flex:1;padding:8px 4px;font-size:12px}
+ #srcCrawl .row>input{flex:1 1 100%!important;min-width:0!important}#srcCrawl .row>select{flex:1 1 40%}#srcCrawl label.row{display:block}#srcCrawl .row>.btn{flex-basis:100%;justify-content:center}
+ .pick{flex-wrap:wrap}.pick .btn{margin-left:auto}
+ .startbar{flex-direction:column;align-items:stretch}.startbar .row{width:100%}.startbar .row .btn{flex:1 1 100%;justify-content:center}
+ .stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:8px 10px}.stat b{font-size:16px}
+ .steps .step{min-width:calc(50% - 4px);font-size:11.5px;padding:7px 6px}
+ .plabel{flex-direction:column;gap:2px}
+ .log{height:220px;font-size:11.5px;padding:10px}
+ table{min-width:620px;font-size:12.5px}th,td{padding:7px 8px}
+ #monitor>.row,#histCard>.row{gap:8px}
+ .modal{padding:6px}.mbox{padding:16px;border-radius:14px;max-height:96vh}
+ .pbox{width:100vw;height:100vh;border-radius:0}.ptool{gap:6px;padding:10px}.ptool select{max-width:100%;flex:1}
+ .tip:hover::after{left:auto;right:-8px;transform:none;width:210px}
+ .toast{left:10px;right:10px;bottom:10px;max-width:none}
+ .banner{padding:12px}
+ .keyrow{padding:10px 8px}
+}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rcard{text-align:left;border:2px solid var(--bd);background:#fff;border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,box-shadow .2s,background .2s}
+.rcard:hover{border-color:var(--p2)}
+.rcard .rt{font-size:15.5px;font-weight:700}.rcard .tag{font-size:11.5px;font-weight:700;color:var(--p);background:var(--pl);border-radius:99px;padding:2px 9px;align-self:flex-start}
+.rcard ul{margin:2px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.6;color:#334155}.rcard small{color:var(--mu);font-size:12px}
+.rcard.on{border-color:var(--p);box-shadow:0 0 0 4px #6366f122;background:#f8f7ff}.rcard.on .rt::after{content:"  ✓ selected";font-size:12px;color:var(--p)}
+.dl{border:1.5px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-radius:14px;padding:14px 16px;margin:14px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.dl .sub{margin:4px 0 0;font-size:13px}.dl code{font-size:12px}
+@media(max-width:700px){.runs{grid-template-columns:1fr}.dl .row{width:100%}.dl .row .btn{flex:1 1 100%;justify-content:center}}
+</style>
+</head>
+<body>
+<div id="quotaBanner" class="banner hidden"><div class="in"><div style="flex:1;min-width:260px"><b>⚠️ All API keys have used up today's free quota — the job is PAUSED (nothing is lost)</b><div style="font-size:13.5px;opacity:.92;margin-top:4px">👉 Create a new free key with <u>another Gmail account</u> (or an OpenRouter key) and paste it into <b>"+ Add Backup Key"</b> — the job resumes automatically. Or wait for the quota reset at <b id="qbReset"></b>.</div></div><button class="btn sm" onclick="openGuide()">How to get a key</button><button class="btn sm pri" onclick="addKey(true)">+ Add Backup Key</button></div></div>
+
+<header class="top"><div class="in">
+  <div class="logo">Aあ</div>
+  <div><h1>SiteLocalizer Pro</h1><p>Automated HTML Website Localization Studio · Google Gemini + OpenRouter</p></div>
+  <div class="pills"><span class="pill" title="Choose in step 4: run on this computer, or in the cloud so you can close the laptop.">💻 This computer or ☁️ the cloud</span><span class="pill">🔒 Keys stay private</span><span class="pill">⚡ Parallel cloud machines</span></div>
+</div></header>
+
+<main class="wrap">
+<div id="compat" class="note warn hidden"><b>Limited browser:</b> folder write access needs <b>Chrome or Edge on a computer</b>. You can still continue — pick the input folder via upload and you'll get the translated site as a <b>ZIP download</b>.</div>
+
+<section class="card hidden" id="jobsCard">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0"><span class="num">☁️</span>Your cloud jobs <span style="font-weight:400;font-size:13px;color:var(--mu)">— this device · kept online for 7 days</span></h2><button class="btn sm" onclick="loadJobs()">↻ Refresh</button></div>
+  <p class="sub" style="margin:6px 0 10px">Closed the tab or turned off the laptop? Your cloud jobs keep running — open one here to watch it or download the translated pages.</p>
+  <div style="overflow:auto"><table><thead><tr><th>Started</th><th>Job</th><th>Progress</th><th>Status</th><th></th></tr></thead><tbody id="jobsBody"></tbody></table></div>
+</section>
+
+<!-- 1 KEY -->
+<section class="card">
+  <h2><span class="num">1</span>API Key <span class="tip" data-tip="Paste any free key: Google Gemini (starts with AIza or AQ — best, more free quota) or OpenRouter (starts with sk-or-). The tool detects which one it is. Add backup keys — when one runs out for the day, the next one is used automatically.">?</span></h2>
+  <p class="sub">Paste a free key — <b>Google Gemini</b> (<code>AIza…</code>, recommended) or <b>OpenRouter</b> (<code>sk-or-…</code>). The key type is detected automatically. Add backup keys: when one runs out for the day, the next one is used automatically.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn ghost" onclick="openGuide()">📘 How to get a free API key (step-by-step guide)</button></div>
+  <div id="keys"></div>
+  <div class="row" style="justify-content:space-between;margin-top:4px">
+    <button class="btn sm" onclick="addKey()">+ Add Backup Key (another Gmail / OpenRouter)</button>
+    <label class="row" style="font-size:13px;color:var(--mu);gap:6px"><input type="checkbox" id="rememberKeys" data-save checked> Remember keys on this device</label>
+  </div>
+  <div class="stats" id="usageSum" style="margin:14px 0 0"></div>
+  <div class="note info" style="margin-top:12px">ℹ️ When a key uses up today's free quota, the tool switches to the next backup key automatically. If all keys are used up, the job pauses (nothing is lost) and continues as soon as you add a new key. Gemini quota resets at <b id="resetTxt"></b>.</div>
+</section>
+
+<!-- 2 PAGES -->
+<section class="card">
+  <h2><span class="num">2</span>Choose the pages to translate</h2>
+  <p class="sub">Where should the English pages come from? Pick one of the two options.</p>
+  <div class="seg" id="srcSeg" style="margin-bottom:14px;flex-wrap:wrap"><button data-m="crawl" class="on">🌐 Crawl Website (1 link)</button><button data-m="urls">🔗 Paste Links</button></div>
+  <div id="srcCrawl" class="hidden" style="margin-bottom:14px">
+    <label class="f">Website link — home page or any page <span class="tip" data-tip="The tool opens this page, follows its internal links up to the chosen depth and lists every page found. You then tick which ones to translate.">?</span></label>
+    <div class="row"><input type="url" id="crawlUrl" data-save placeholder="https://guides.rtechailabs.com/geo-in/" style="flex:1;min-width:240px">
+      <select id="depth" data-save style="width:auto"><option value="1">1 level deep</option><option value="2">2 levels</option><option value="3">3 levels</option><option value="4">4 levels</option><option value="5" selected>5 levels</option><option value="50">All levels (whole site)</option></select>
+      <select id="maxPages" data-save style="width:auto"><option value="50">max 50 pages</option><option value="100">max 100</option><option value="300" selected>max 300</option><option value="1000">max 1000</option><option value="5000">No limit (up to 5,000)</option></select>
+      <button class="btn pri" id="scanBtn" onclick="crawl()">🔍 Scan Website</button></div>
+    <label class="row" style="gap:6px;font-size:13px;color:var(--mu);margin-top:8px"><input type="checkbox" id="sameFolder" data-save checked> Only pages inside this link's folder (recommended — skips unrelated parts of the site)</label>
+    <div class="sub" id="crawlStatus" style="margin:6px 0 0"></div>
+  </div>
+  <div id="srcUrls" class="hidden" style="margin-bottom:14px">
+    <label class="f">Paste page links — one per line <span class="tip" data-tip="All links must be from the same website. Tip: fill 'English base path' below first so the folder structure matches your live site.">?</span></label>
+    <textarea id="urlList" data-save style="min-height:110px;font-family:ui-monospace,Consolas,monospace" placeholder="https://guides.rtechailabs.com/geo-in/heart-bypass-cost/&#10;https://guides.rtechailabs.com/geo-in/knee-replacement/"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" onclick="loadUrls()">✅ Load Links</button><span class="sub" id="urlStatus" style="margin:0"></span></div>
+  </div>
+  <input type="file" id="inUpload" webkitdirectory multiple class="hidden">
+  <div style="margin-top:16px" id="pagesBox" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <b style="font-size:14px">Detected pages — <span id="selCount">0</span> selected</b>
+      <div class="row"><input type="text" id="pageSearch" placeholder="🔍 Filter pages…" style="width:200px;padding:7px 10px"><button class="btn sm" onclick="selAll(true)">Select All</button><button class="btn sm" onclick="selAll(false)">Deselect All</button></div>
+    </div>
+    <div class="list" id="pageList"></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div><label class="f">🌐 English site link (live) <span class="tip" data-tip="Live web address of these English pages, e.g. https://guides.rtechailabs.com/geo-in/ — translated pages load their CSS, fonts and images from here. Filled automatically in Crawl / Paste Links mode.">?</span></label><input type="url" id="enSite" data-save placeholder="https://guides.rtechailabs.com/geo-in/"></div>
+    <div><label class="f">🎯 Translated site link <span style="font-weight:400;color:var(--mu)">(optional)</span> <span class="tip" data-tip="Where the translated pages will live, e.g. https://guides.rtechailabs.com/cardiac/fr-int/ — used for Google SEO tags (canonical, hreflang) and to point internal links to the translated pages.">?</span></label><input type="url" id="tSite" data-save placeholder="https://guides.rtechailabs.com/cardiac/fr-int/"></div>
+  </div>
+  <p class="sub" style="margin:8px 0 0" id="urlPreview"></p>
+</section>
+
+<!-- 3 LANGUAGE + SAVE -->
+<section class="card">
+  <h2><span class="num">3</span>Language &amp; Save Folder</h2>
+  <p class="sub">Choose the target language and where to save the translated site.</p>
+  <div class="grid">
+    <div><label class="f">Translate into</label><select id="lang" data-save></select></div>
+    <div><label class="f">Tone <span class="tip" data-tip="Formal = vous / usted / Sie / вы / आप. Best for medical & business sites.">?</span></label><select id="tone" data-save><option value="formal">Formal (best for medical / business)</option><option value="neutral">Friendly / simple</option></select></div>
+    <div id="outWrap"><label class="f">Save translated site in <span class="tip" data-tip="Pick an EMPTY folder, e.g. D:\french-cardiac. Pick the same folder again later to resume a stopped job. Cloud mode: optional — pages are copied here while this tab is open, or download a ZIP.">?</span></label>
+      <div class="pick"><span class="nm" id="outName">No folder selected</span><button class="btn sm pri" onclick="pickOutput()">📂 Browse</button></div></div>
+  </div>
+  <div class="grid hidden" id="customLang" style="margin-top:12px">
+    <div><label class="f">Language name</label><input type="text" id="cName" data-save placeholder="Italian"></div>
+    <div><label class="f">Code (lang attr)</label><input type="text" id="cCode" data-save placeholder="it"></div>
+    <div><label class="f">OG locale</label><input type="text" id="cLoc" data-save placeholder="it_IT"></div>
+    <div style="display:flex;gap:14px;align-items:end"><label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="cRtl" data-save> Right-to-left</label><label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="cNonLatin" data-save> Non-Latin script</label></div>
+  </div>
+</section>
+
+<!-- ADVANCED -->
+<details class="card adv"><summary style="font-size:15px;margin:0">⚙️ Advanced settings <span style="font-weight:400;color:var(--mu)">— optional, defaults are already best</span></summary>
+  <div class="grid" style="margin-top:14px">
+    <label class="sw"><input type="checkbox" id="skip" data-save checked><div><b>Resume: skip already translated pages</b><span>A stopped job continues from where it stopped.</span></div></label>
+    <label class="sw"><input type="checkbox" id="pass2" data-save checked><div><b>Quality checks + auto-repair (recommended)</b><span>7 checks on every line: leftover English, wrong language, wrong alphabet, missing numbers, missing links/emails, protected terms, cut-off text. Problems are fixed automatically.</span></div></label>
+    <label class="sw"><input type="checkbox" id="review" data-save checked><div><b>AI proofreading by a stronger model (best accuracy)</b><span>A stronger Gemini model re-reads every new line like a native editor and fixes meaning, grammar and wording. Uses a few more API requests.</span></div></label>
+    <label class="sw"><input type="checkbox" id="fresh" data-save><div><b>Fresh translation (ignore memory)</b><span>Translate everything again instead of reusing earlier translations.</span></div></label>
+    <div><label class="f">Estimated daily requests per key <span class="tip" data-tip="Only used for the usage bar next to each key. Google's free limit depends on the model; when Google says the quota is used up, the tool switches keys automatically anyway.">?</span></label><input type="text" id="rpd" data-save value="500" inputmode="numeric"></div>
+    <label class="sw"><input type="checkbox" id="wa" data-save checked><div><b>Translate WhatsApp pre-filled messages</b><span>The ready-made text in wa.me chat links.</span></div></label>
+    <label class="sw"><input type="checkbox" id="navHeader" data-save><div><b>Also translate the top menu / header</b><span>Off = main site menu stays as it is.</span></div></label>
+    <div><label class="f">Text pieces per API call: <span id="batchV">250</span> <span class="tip" data-tip="Bigger = fewer API calls = saves free quota. Failed calls are split automatically. OpenRouter keys always use max 60.">?</span></label><input type="range" id="batch" data-save min="50" max="350" step="10" value="250"></div>
+    <div><label class="f">Gemini models (auto-filled by "Test")</label><input type="text" id="models" data-save></div>
+    <div><label class="f">OpenRouter free models (auto-filled by "Test")</label><input type="text" id="orModels" data-save placeholder="filled after testing an sk-or- key"></div>
+  </div>
+  <label class="f" style="margin-top:14px">Glossary — names to keep unchanged &amp; style rules <span class="tip" data-tip="Sent to the AI with every call. Add brand / doctor / hospital names that must not be translated.">?</span></label>
+  <textarea id="glossary" data-save></textarea>
+</details>
+
+<!-- 4 WHERE TO RUN -->
+<section class="card">
+  <h2><span class="num">4</span>Where should it run?</h2>
+  <p class="sub">Pick one. You can switch while the job is running — finished pages are always kept.</p>
+  <div class="runs" id="runSeg">
+    <button type="button" class="rcard" data-r="local"><span class="rt">💻 On this computer</span><span class="tag">Free · starts instantly</span>
+      <ul><li>✅ Starts immediately — no waiting</li><li>✅ Each page is saved straight into your folder</li><li>⚠️ Keep this tab open and the laptop ON until it finishes</li><li>⚠️ Uses this device (light — mostly waiting for the AI)</li><li>🐢 One page at a time</li></ul>
+      <small>Best for: a few pages, quick fixes, "Change parts"</small></button>
+    <button type="button" class="rcard" data-r="cloud"><span class="rt">☁️ In the cloud (GitHub servers)</span><span class="tag">Free · best for big jobs</span>
+      <ul><li>✅ Close the tab or turn off the laptop — it keeps running</li><li>✅ 2–5 cloud machines in parallel → much faster</li><li>✅ ~0 load on your device · works from a phone too</li><li>✅ Pages are copied into your folder while this tab is open, or download a ZIP any time (kept 7 days)</li><li>⚠️ May wait a minute in a queue when many people use it</li></ul>
+      <small>Best for: whole websites, 20+ pages</small></button>
+  </div>
+  <div class="note info" style="margin-top:12px">🔁 <b>Switch any time:</b> started on this computer but need to shut the laptop? Click <b>“☁️ Move to cloud”</b> in the monitor — the cloud continues with the remaining pages. A cloud job can come back with <b>“💻 Continue on this computer”</b>.<br>🔒 Cloud mode: your API keys are sent encrypted, used only for your job and deleted when it ends. Open a job from any device with its private job link.</div>
+</section>
+
+<section class="card startbar">
+  <div><b style="font-size:15px">Ready?</b><div class="sub" style="margin:0" id="readyTxt">Add a key, pick folders, select pages.</div></div>
+  <div class="row"><button class="btn" onclick="openPicker()" title="Re-translate parts of a translated page, or turn parts back to English">✏️ Change parts of a translated page</button><button class="btn pri big" id="startBtn" onclick="startJob()">🚀 Start Localization</button></div>
+</section>
+
+<!-- MONITOR -->
+<section class="card hidden" id="monitor">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0"><span class="num">▶</span>Live Execution Monitor <span class="badge run" id="jobState">Running</span> <span class="badge" id="modeBadge">💻 This computer</span></h2>
+    <div class="row"><button class="btn sm warn" id="pauseBtn" onclick="togglePause()">⏸ Pause</button><button class="btn sm red" id="stopBtn" onclick="stopJob()">⏹ Stop</button><button class="btn sm hidden" id="zipBtn" onclick="downloadZip()">⬇ Download ZIP</button><button class="btn sm hidden" id="toCloudBtn" onclick="moveToCloud()" title="This computer stops after the current batch; the cloud continues with the remaining pages">☁️ Move to cloud</button><button class="btn sm hidden" id="toLocalBtn" onclick="continueLocal()" title="Stop the cloud and continue the remaining pages here">💻 Continue on this computer</button><button class="btn sm pri hidden" id="resumeBtn" onclick="cloudResume()">▶ Resume</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Elapsed</small><b id="elapsed">00h 00m 00s</b></div>
+    <div class="stat"><small>Time remaining</small><b id="eta" style="font-size:16px">Calculating ETA…</b></div>
+    <div class="stat"><small>Pages</small><b id="frac">0 / 0</b></div>
+    <div class="stat"><small>Strings translated</small><b id="strCount">0</b></div>
+  </div>
+  <div class="plabel"><span>Overall job progress</span><span id="pct">0.0%</span></div>
+  <div class="pbar" id="bar1"><div class="fill"></div></div>
+  <div class="plabel"><span id="curPage">—</span><span id="subTxt"></span></div>
+  <div class="pbar sm" id="bar2"><div class="fill"></div></div>
+  <div class="steps" id="steps"><div class="step">1. Loading HTML</div><div class="step">2. Extracting Text &amp; Schemas</div><div class="step">3. Gemini AI Translation</div><div class="step">4. Quality Checks &amp; Repair</div><div class="step">5. Saving &amp; Link Rewrite</div></div>
+    <div class="dl hidden" id="dlBox">
+    <div style="flex:1;min-width:240px"><b style="font-size:15px">📦 Download your translated pages</b><div class="sub" id="dlInfo"></div></div>
+    <div class="row"><button class="btn pri" id="dlZip" onclick="cloudZip()">⬇ Download ZIP</button><button class="btn" id="dlFolder" onclick="cloudSaveFolder()">📂 Save to my folder</button><button class="btn sm" onclick="copyJobLink()" title="Open this job on any device — no login needed. Keep it private.">🔗 Copy job link</button></div>
+  </div>
+  <div class="note ok hidden" id="doneNote"></div>
+  <div class="log" id="log"></div>
+  <h3 style="font-size:14px;margin:18px 0 6px">Completed pages</h3>
+  <div style="overflow:auto"><table><thead><tr><th>Page</th><th>Status</th><th>Time</th><th>Strings</th><th></th></tr></thead><tbody id="doneRows"></tbody></table></div>
+</section>
+<section class="card" id="histCard">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0"><span class="num">🕘</span>Translation history <span style="font-weight:400;font-size:13px;color:var(--mu)">— this device only</span></h2><button class="btn sm" onclick="histLoad()">↻ Refresh</button></div>
+  <div class="stats" id="histSum"></div>
+  <div style="overflow:auto;max-height:420px"><table><thead><tr><th>Date</th><th>Page</th><th>Language</th><th>Action</th><th>Status</th><th>Time</th><th>Requests</th><th>Tokens</th><th>Est. cost*</th><th>QA fixed</th></tr></thead><tbody id="histBody"></tbody></table></div>
+  <p class="sub" style="margin:10px 0 0">Saved securely online for this device only — other devices cannot see it. *Estimated cost if the same work ran on a paid Gemini plan (free keys cost nothing). Clearing this browser's data hides the history on this device.</p>
+</section>
+<p style="text-align:center;color:var(--mu);font-size:12.5px">SiteLocalizer Pro · works best in Chrome / Edge · on this computer everything stays on your device; in the cloud the job runs on GitHub servers and your keys are encrypted and deleted when the job ends. Only page text is sent to the AI (Gemini / OpenRouter). · <a href="#" onclick="openAdmin();return false" style="color:var(--mu)">Admin</a></p>
+</main>
+
+<!-- GUIDE MODAL -->
+<div class="modal hidden" id="guide" onclick="if(event.target===this)closeGuide()"><div class="mbox">
+  <div class="mhead"><h3>🔑 How to Get a Free Gemini API Key</h3><button class="btn sm" onclick="closeGuide()">✕ Close</button></div>
+  <p class="sub" style="margin-top:6px">Takes ~2 minutes. No credit card needed. Repeat with another Gmail to get a backup key.</p>
+  <div class="gstep"><div><h4><span class="num">1</span>Open Google AI Studio</h4><p>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a> and sign in with any Google (Gmail) account. Accept the terms if asked.</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">🔒 aistudio.google.com/apikey</span></div><div class="body" style="text-align:center"><div style="font-size:16px;margin:4px 0 2px">Sign in</div><div style="color:#5f6368;font-size:12px">to continue to Google AI Studio</div><div style="border:1px solid #dadce0;border-radius:6px;padding:8px;margin:10px auto;max-width:220px;text-align:left;color:#80868b">Email or phone</div><span class="gbtn ring">Next</span></div></div></div>
+  <div class="gstep"><div><h4><span class="num">2</span>Click "Create API key"</h4><p>On the <b>API Keys</b> page, click the blue <b>"Create API key"</b> button (top-right).</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">🔒 aistudio.google.com/apikey</span></div><div class="body"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">API Keys</b><span class="gbtn ring">🔑 Create API key</span></div><div class="mrow"><span>No API keys yet</span><span style="color:#80868b">—</span></div><span class="hand" style="right:22px;top:52px">👆</span></div></div></div>
+  <div class="gstep"><div><h4><span class="num">3</span>Create key in new project &amp; copy</h4><p>Choose <b>"Create API key in new project"</b>. Your key appears (starts with <code>AIza…</code> or <code>AQ…</code>). Click <b>Copy</b>.</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">🔒 aistudio.google.com/apikey</span></div><div class="body"><b>Create API key</b><div class="mrow ring" style="border-color:#1a73e8;background:#e8f0fe"><span>➕ Create API key in new project</span><span>›</span></div><div class="mrow"><code style="font-size:12px">AIzaSyB•••••••••••••••••Xq4</code><span class="gbtn" style="padding:4px 10px">Copy</span></div></div></div></div>
+  <div class="gstep" style="border:0"><div><h4><span class="num">4</span>Paste here &amp; Test</h4><p>Paste the key into <b>Key #1</b> and click <b>"Test API Key"</b>. You'll see a green <b>"Connected! Models Ready"</b> badge in ~2 seconds.</p></div>
+    <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="url">SiteLocalizer Pro</span></div><div class="body"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;border:1px solid #c7d2fe;border-radius:8px;padding:8px;font-family:monospace;font-size:12px">AIzaSyB•••••Xq4</div><span class="gbtn ring" style="background:#4f46e5">Test API Key</span></div><div style="margin-top:12px"><span class="badge ok">✓ Connected! Models Ready</span></div></div></div></div>
+  <div class="note info" style="margin-top:8px">🔁 <b>OpenRouter key (backup, free models):</b> 1) Open <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> and sign in with Google → 2) click <b>Create Key</b> → 3) copy the <code>sk-or-v1-…</code> key → 4) paste it into <b>+ Add Backup Key</b> and click <b>Test</b>. The free limit is about 50 requests per day per account (less than Gemini), so it works best as a backup.</div>
+  <div class="note warn" style="margin-top:8px">💡 <b>Free quota tip:</b> every Gmail account (project) has its own daily free limit. Translating many pages? Create one key with each of 3–4 Gmail accounts and add them with <b>"+ Add Backup Key"</b> — the tool switches automatically and tells you when a new key is needed.</div>
+</div></div>
+
+<div class="modal hidden" id="picker"><div class="pbox">
+  <div class="ptool"><div style="flex:1;min-width:230px"><b>Change parts of a translated page</b><div class="sub" style="margin:2px 0 0">Click the parts you want to change (they turn green), then choose what to do with them.</div></div>
+    <select id="pkPage" onchange="pkLoad()" style="width:auto;max-width:300px"></select><span class="badge run" id="pkCount">0 part(s) selected</span>
+    <button class="btn sm" onclick="pkParent()" title="Grow the last selection to its surrounding block">⬆ Select bigger part</button><button class="btn sm" onclick="pkClear()">Clear</button>
+    <button class="btn sm pri" onclick="pkGo('retranslate')">🔁 Re-translate selected</button><button class="btn sm" onclick="pkGo('restore')">↩ Restore selected to English</button><button class="btn sm" onclick="closePicker()">✕ Close</button></div>
+  <div class="sub" id="pkStatus" style="margin:0;padding:6px 16px 0"></div>
+  <iframe id="pkFrame" sandbox="allow-same-origin" title="Page preview"></iframe></div></div>
+
+<div class="modal hidden" id="admin" onclick="if(event.target===this)closeAdmin()"><div class="mbox" style="max-width:1100px">
+  <div class="mhead"><h3>🔐 Admin — all devices</h3><div class="row"><button class="btn sm hidden" id="admOut" onclick="adminLogout()">Log out</button><button class="btn sm" onclick="closeAdmin()">✕ Close</button></div></div>
+  <div id="admLogin" style="max-width:380px;margin:24px auto;text-align:center">
+    <p class="sub">Enter the admin password to see the translation history of every device.</p>
+    <input type="password" id="admPw" placeholder="Admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+    <button class="btn pri" id="admBtn" style="margin-top:10px;width:100%;justify-content:center" onclick="adminLogin()">Log in</button>
+    <div class="sub" id="admMsg" style="margin-top:10px"></div>
+    <p class="sub" style="font-size:12px">Protected: the password is never sent or stored as plain text, and repeated wrong attempts are blocked.</p>
+  </div>
+  <div id="admData" class="hidden">
+    <h4 style="margin:14px 0 6px">Devices</h4>
+    <div style="overflow:auto;max-height:240px"><table><thead><tr><th>Device</th><th>First seen</th><th>Last active</th><th>Pages</th><th>Time</th><th>Requests</th><th>Tokens</th><th>Est. cost*</th></tr></thead><tbody id="admDevices"></tbody></table></div>
+    <p class="sub" id="admFilter" style="margin:12px 0 4px"></p>
+    <div class="stats" id="admSum"></div>
+    <div style="overflow:auto;max-height:420px"><table><thead><tr><th>Date</th><th>Device</th><th>Page</th><th>Language</th><th>Action</th><th>Status</th><th>Time</th><th>Requests</th><th>Tokens</th><th>Est. cost*</th><th>QA fixed</th></tr></thead><tbody id="admBody"></tbody></table></div>
+  </div>
+</div></div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),API='https://generativelanguage.googleapis.com/v1beta/';
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('slp_'+k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem('slp_'+k,JSON.stringify(v))}catch{}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FS='showDirectoryPicker' in window;
+const PREF_MODELS=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash'];
+const DEF_MODELS=[...PREF_MODELS,'gemini-2.5-flash-lite','gemini-2.5-flash'];
+const LANGS=[['fr','French','fr_FR'],['es','Spanish','es_ES'],['ar','Arabic','ar_AE',1,1],['ru','Russian','ru_RU',0,1],['de','German','de_DE'],['pt','Portuguese (Brazil)','pt_BR'],['hi','Hindi','hi_IN',0,1],['bn','Bengali','bn_BD',0,1],['it','Italian','it_IT'],['tr','Turkish','tr_TR'],['ur','Urdu','ur_PK',1,1],['custom','Custom language…','']];
+const GLOSSARY=`Preserve exactly (never translate): brand names, website names, doctor names, hospital and clinic names, city/area names as written, drug and device brand names.
+Keep medical acronyms unchanged: MVR, AVR, TAVI, TAVR, PTCA, CABG, LVAD, ICU, CCU, NICU, ECG, EKG, ECHO, MRI, CT, PET, IVF, NABH, JCI, WHO.
+Keep numbers, prices, currencies (USD, INR, $, ₹), phone numbers, emails and URLs exactly as in the source.
+French typography: non-breaking space before : ; ? ! and use « … » for quotation marks.
+Spanish typography: use opening ¿ and ¡ correctly.
+Use natural, patient-friendly medical terminology used in the target country.`;
+const S={tmc:{},orModels:[],keys:[],kst:{},models:[],inDir:null,inFiles:null,outDir:null,pages:[],outMem:new Map(),cool:{},kcool:{}};
+let J=null;
+
+/* ---------- quota / keys ---------- */
+const ptDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+const prov=k=>/^sk-or-/i.test(k||'')?'or':'g',chainOf=k=>prov(k)==='or'?S.orModels:S.models,PNAME={g:'Gemini',or:'OpenRouter'};
+const kid=k=>{if(!k)return'';let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))|0;return k.slice(-6)+'_'+(h>>>0).toString(36)};
+function quota(){let q=LS.get('quota',null);if(!q||q.date!==ptDate()){q={date:ptDate(),used:{},dead:{}};LS.set('quota',q)}return q}
+function resetAt(){const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);const sec=(+p.hour%24)*3600+(+p.minute)*60+(+p.second);const d=new Date(Date.now()+(86400-sec)*1000);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(d.getDate()!==new Date().getDate()?' (tomorrow)':' (today)')}
+function price(m,pv){if(pv==='or')return[0,0];if(/lite/i.test(m))return[0.10,0.40];if(/pro/i.test(m))return[1.25,10];if(/gemini-2\.5-flash/i.test(m))return[0.30,2.50];if(/gemini-2\.0/i.test(m))return[0.10,0.40];return[0.50,3.00]}
+function usage(p,j){if(!j)return;const um=j.usageMetadata,uo=j.usage,ti=+(um?.promptTokenCount??uo?.prompt_tokens??0)||0,to=+(((um?.candidatesTokenCount||0)+(um?.thoughtsTokenCount||0))||uo?.completion_tokens||0)||0;if(!ti&&!to)return;
+ const [pi,po]=price(p.m,p.pv),cost=(ti*pi+to*po)/1e6,q=quota(),id=kid(p.k);q.tok=q.tok||{};q.cost=q.cost||{};q.tok[id]=(q.tok[id]||0)+ti+to;q.cost[id]=(q.cost[id]||0)+cost;LS.set('quota',q);
+ if(J&&J.ps){J.ps.tok_in+=ti;J.ps.tok_out+=to;J.ps.cost+=cost;J.ps.models.add(p.m)}renderKeyMeta()}
+function bump(k){const q=quota();q.used[kid(k)]=(q.used[kid(k)]||0)+1;LS.set('quota',q);renderKeyMeta()}
+function markDead(k,m){const q=quota(),id=kid(k);q.dead[id]=[...new Set([...(q.dead[id]||[]),m])];LS.set('quota',q);renderKeyMeta()}
+const keyDead=k=>{const d=quota().dead[kid(k)]||[],ch=chainOf(k);return ch.length>0&&ch.every(m=>d.includes(m))};
+function saveKeys(){LS.set('keys',$('#rememberKeys').checked?S.keys:[])}
+function addKey(focus){S.keys.push({k:''});renderKeys();saveKeys();if(focus){const ins=document.querySelectorAll('#keys input');ins[ins.length-1].scrollIntoView({block:'center'});ins[ins.length-1].focus()}}
+function rmKey(i){S.keys.splice(i,1);S.kst={};renderKeys();saveKeys()}
+function renderKeys(){$('#keys').innerHTML=S.keys.map((o,i)=>`<div class="keyrow" data-i="${i}"><div class="kl">Key #${i+1}<small>${i?'Backup':'Main'}</small></div>
+<div class="kin"><input type="password" value="${esc(o.k)}" placeholder="Paste key: AIza… / AQ… / sk-or-…" autocomplete="off" spellcheck="false" oninput="S.keys[${i}].k=this.value.trim();delete S.kst[${i}];saveKeys();renderKeyMeta()"><button class="eye" title="Show/hide" onclick="const x=this.previousElementSibling;x.type=x.type==='password'?'text':'password'">👁</button></div>
+<div class="row"><button class="btn sm pri" onclick="testKey(${i})">Test</button>${i?`<button class="btn sm red" title="Remove" onclick="rmKey(${i})">✕</button>`:''}</div>
+<div class="meta" id="km${i}"></div></div>`).join('');renderKeyMeta()}
+function renderKeyMeta(){const q=quota();S.keys.forEach((o,i)=>{const el=$('#km'+i);if(!el)return;const st=S.kst[i];let b='<span class="badge">Not tested</span>';
+ if(!o.k)b='<span class="badge">Empty</span>';else if(st?.s==='testing')b='<span class="badge run">⏳ Testing…</span>';else if(st?.s==='bad')b=`<span class="badge er">✕ ${esc(st.msg)}</span>`;else if(keyDead(o.k))b=`<span class="badge wa">⛔ Today's free quota used up · resets ${resetAt()}</span>`;else if(st?.s==='ok')b=`<span class="badge ok">✓ ${esc(st.msg)}</span>`;
+ const act=J&&J.activeKey===i&&J.running?'<span class="badge run">● In use now</span>':'';const id=kid(o.k),used=q.used[id]||0,lim=Math.max(1,+($('#rpd')?.value)||500),dead=o.k&&keyDead(o.k),pct=dead?100:Math.min(100,Math.round(used/lim*100));
+ el.innerHTML=(o.k?`<span class="badge">${PNAME[prov(o.k)]}</span>`:'')+b+act+(o.k?`<span title="Estimated daily limit — change it in Advanced settings">Today: <b>${used}</b> / ~${lim} requests <span class="kbar ${dead?'dead':''}"><i style="width:${pct}%"></i></span> ${pct}%</span><span>Tokens: <b>${fmtTok((q.tok||{})[id]||0)}</b></span><span title="What this would cost on a paid plan">Est. cost if paid: <b>${fmtCost((q.cost||{})[id]||0)}</b></span>`:'')});
+ let tr=0,tt=0,tc=0;S.keys.forEach(o=>{if(!o.k)return;const id=kid(o.k);tr+=q.used[id]||0;tt+=(q.tok||{})[id]||0;tc+=(q.cost||{})[id]||0});const all=S.keys.filter(o=>o.k).length,av=S.keys.filter((o,i)=>o.k&&!keyDead(o.k)&&S.kst[i]?.s!=='bad').length,act0=J&&J.running&&J.activeKey!=null?'Key #'+(J.activeKey+1):(av?'Key #'+(S.keys.findIndex((o,i)=>o.k&&!keyDead(o.k)&&S.kst[i]?.s!=='bad')+1):'—');
+ if($('#usageSum'))$('#usageSum').innerHTML=`<div class="stat"><small>Requests today (all keys)</small><b>${tr}</b></div><div class="stat"><small>Tokens today</small><b>${fmtTok(tt)}</b></div><div class="stat"><small>Est. cost if on a paid plan</small><b>${fmtCost(tc)}</b></div><div class="stat"><small>Keys with quota left · next in use</small><b>${av} / ${all} · ${act0}</b></div>`;
+ $('#resetTxt').textContent=resetAt();$('#qbReset').textContent=resetAt()}
+async function testKey(i){const k=S.keys[i].k;if(!k||k.length<20){S.kst[i]={s:'bad',msg:'Key looks empty or incomplete'};return renderKeyMeta()}
+ S.kst[i]={s:'testing'};renderKeyMeta();
+ try{if(prov(k)==='or'){const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{authorization:'Bearer '+k},signal:AbortSignal.timeout(12000)});const j=await r.json().catch(()=>({}));
+   if(!r.ok)S.kst[i]={s:'bad',msg:(j.error?.message||'HTTP '+r.status).slice(0,140)};else{await loadOrModels(true);S.kst[i]={s:'ok',msg:S.orModels.length?`Connected! ${S.orModels.length} free models ready`:'Key OK but no free models found'}}}
+  else{const r=await fetch(API+'models?pageSize=1000',{headers:{'x-goog-api-key':k},signal:AbortSignal.timeout(12000)});const j=await r.json().catch(()=>({}));
+   if(!r.ok)S.kst[i]={s:'bad',msg:(j.error?.message||'HTTP '+r.status).slice(0,140)};
+   else{const names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));buildChain(names);S.kst[i]={s:'ok',msg:`Connected! Models Ready (${S.models.length})`}}}}
+ catch(e){S.kst[i]={s:'bad',msg:'Network error — check internet ('+e.name+')'}}
+ renderKeyMeta();checkReady()}
+const OR_PREF=[/gemini/i,/deepseek.*(chat|v3)/i,/qwen.*(235b|max|72b|80b)/i,/llama-(3\.3-70b|4-maverick)/i,/mistral-(small|medium|large)/i,/gemma-3-27b/i,/(glm|kimi|gpt-oss)/i];
+async function loadOrModels(force){if(S.orModels.length&&!force)return;try{const r=await fetch('https://openrouter.ai/api/v1/models',{signal:AbortSignal.timeout(15000)});const j=await r.json();
+ const free=(j.data||[]).filter(m=>/:free$/.test(m.id)&&(m.context_length||0)>=32000&&!/vision|-vl|coder|math|r1|think|reason|embed|guard/i.test(m.id));
+ const score=m=>{const i=OR_PREF.findIndex(re=>re.test(m.id));return i<0?99:i};free.sort((a,b)=>score(a)-score(b)||(b.context_length||0)-(a.context_length||0));
+ const ch=free.slice(0,4).map(m=>m.id);if(ch.length){S.orModels=ch;$('#orModels').value=ch.join(', ');LS.set('f_orModels',$('#orModels').value)}}catch{}}
+function buildChain(names){const av=new Set(names),ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]);
+ const pref=PREF_MODELS.filter(m=>av.has(m));let extra=names.filter(n=>/^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(n));
+ if(!extra.length&&!pref.length)extra=names.filter(n=>/^gemini-[\d.]+-flash/.test(n)&&!/image|tts|audio|live|exp|thinking/.test(n));
+ extra=extra.filter(n=>!pref.includes(n)).sort((a,b)=>ver(b)-ver(a)||(b.includes('lite')-a.includes('lite')));
+ const chain=[...pref,...extra].slice(0,5);if(chain.length){S.models=chain;$('#models').value=chain.join(', ');LS.set('f_models',$('#models').value)}}
+
+/* ---------- settings ---------- */
+function initSettings(){$('#lang').innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}${l[2]?' ('+l[0]+', '+l[2]+')':''}</option>`).join('');
+ $('#glossary').value=GLOSSARY;$('#models').value=DEF_MODELS.join(', ');
+ if(LS.get('f_enSite',null)===null&&LS.get('f_domain',null)){LS.set('f_enSite',LS.get('f_domain')+normBase(LS.get('f_enBase','')));LS.set('f_tSite',LS.get('f_domain')+normBase(LS.get('f_tBase','')))}
+ document.querySelectorAll('[data-save]').forEach(el=>{const v=LS.get('f_'+el.id,null);if(v!==null){if(el.type==='checkbox')el.checked=v;else el.value=v}
+  el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{LS.set('f_'+el.id,el.type==='checkbox'?el.checked:el.value);onSetting(el.id)})});
+ S.keys=LS.get('keys',[]);if(!S.keys.length)S.keys=[{k:''}];onSetting()}
+function onSetting(id){$('#batchV').textContent=$('#batch').value;$('#customLang').classList.toggle('hidden',$('#lang').value!=='custom');
+ S.models=$('#models').value.split(/[\s,]+/).filter(Boolean);S.orModels=$('#orModels').value.split(/[\s,]+/).filter(Boolean);if(id==='rememberKeys')saveKeys();
+ const c=cfg(),ex=S.pages.find(p=>p.sel)?.key||'page-name';$('#urlPreview').innerHTML=c.enRoot&&c.tRoot?`Example: <code>${esc(join(c.enRoot,ex))}</code> → <code>${esc(join(c.tRoot,ex))}</code>`:'💡 This tool does not upload or deploy anything — it only saves the translated files in your folder. The two links are written inside the HTML: <b>English site link</b> = where CSS and images load from; <b>Translated site link</b> = the address the pages will have after you upload them (used for Google SEO tags). Not sure? Leave the translated link empty.';checkReady()}
+const normBase=b=>('/'+(b||'').trim().replace(/^\/+|\/+$/g,'')+'/').replace(/^\/\/$/,'/');
+const site=v=>{v=(v||'').trim();if(!v)return'';if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);u.hash='';u.search='';u.pathname=u.pathname.replace(/[^/]*\.html?$/i,'');if(!u.pathname.endsWith('/'))u.pathname+='/';return u.href}catch{return''}};
+const join=(root,key)=>root+(key?key.split('/').map(encodeURIComponent).join('/')+(/\.html?$/i.test(key)?'':'/'):'');
+function lang(){const v=$('#lang').value;if(v==='custom')return{code:$('#cCode').value.trim()||'xx',name:$('#cName').value.trim()||'the target language',loc:$('#cLoc').value.trim()||$('#cCode').value.trim(),rtl:$('#cRtl').checked,nonLatin:$('#cNonLatin').checked};
+ const l=LANGS.find(x=>x[0]===v);return{code:l[0],name:l[1].replace(/ \(.*/,''),loc:l[2],rtl:!!l[3],nonLatin:!!l[4]}}
+function cfg(){return{protect:new Set(($('#glossary').value.match(/\b[A-Z]{2,6}\b/g)||[])),fresh:!!$('#fresh')?.checked,enRoot:site($('#enSite').value),tRoot:site($('#tSite').value),L:lang(),tone:$('#tone').value,glossary:$('#glossary').value.trim(),wa:$('#wa').checked,skip:$('#skip').checked,pass2:$('#pass2').checked,review:!!$('#review')?.checked,batch:+$('#batch').value,navHeader:$('#navHeader').checked}}
+function checkReady(){const k=S.keys.some(o=>o.k),n=S.pages.filter(p=>p.sel).length,miss=[],cl=S.run==='cloud';if(!k)miss.push('an API key');if(!S.pages.length)miss.push(S.mode==='crawl'?'scan the website':S.mode==='urls'?'load the links':'input folder');if(FS&&!S.outDir&&!cl)miss.push('output folder');
+ $('#readyTxt').textContent=miss.length?'Still needed: '+miss.join(', ')+'.':`${n} page(s) → ${lang().name} · ${cl?'☁️ in the cloud':'💻 on this computer'}. All set!`}
+
+/* ---------- folders ---------- */
+async function pickInput(){if(!FS)return $('#inUpload').click();try{const d=await showDirectoryPicker({id:'slp-in',mode:'read'});S.inDir=d;S.inFiles=null;$('#inName').textContent='📁 '+d.name+'  (scanning…)';$('#inName').classList.add('set');const out=[];await scanDir(d,'',out,0);setPages(out);$('#inName').textContent=`📁 ${d.name} — ${out.length} page(s) found`}catch(e){if(e.name!=='AbortError')toast('Could not open folder: '+e.message)}}
+/* ---------- website sources (crawl / pasted links) ---------- */
+const PROXY='https://slp-fetch.rahulsahu-ai.workers.dev/?url=',direct={};
+const NONHTML=/\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|css|js|mjs|json|xml|rss|txt|csv|zip|rar|7z|mp4|webm|mp3|wav|woff2?|ttf|eot|docx?|xlsx?|pptx?)$/i;
+async function fetchHtml(url){const o=new URL(url).origin;
+ if(direct[o]!==false){try{const r=await fetch(url,{signal:AbortSignal.timeout(20000)});if(r.ok){direct[o]=true;return{html:await r.text(),url:r.url||url}}}catch{direct[o]=false}}
+ let r;try{r=await fetch(PROXY+encodeURIComponent(url),{signal:AbortSignal.timeout(40000)})}catch(e){throw new Error(`Could not load ${url} (${e.name})`)}
+ if(!r.ok){let m='';try{m=(await r.json()).error}catch{}throw new Error(`Could not load ${url} (HTTP ${r.status}${m?': '+m:''})`)}return{html:await r.text(),url:r.headers.get('X-Final-Url')||url}}
+function normUrl(h,base){try{const u=new URL(h,base);if(!/^https?:$/.test(u.protocol))return null;u.hash='';u.search='';return NONHTML.test(u.pathname)?null:u}catch{return null}}
+function pageFromUrl(u,scope){let p;try{p=decodeURIComponent(u.pathname)}catch{return null}if(u.origin!==scope.origin||!(p.startsWith(scope.pathname)||p+'/'===scope.pathname))return null;
+ const key=p.slice(scope.pathname.length).replace(/(^|\/)index\.html?$/i,'').replace(/^\/+|\/+$/g,''),parts=key?key.split('/'):[],file=/\.html?$/i.test(key)?parts.pop():'index.html';return{rel:parts.join('/'),file,url:u.href,key}}
+function useSite(scope){$('#enSite').value=scope.href;LS.set('f_enSite',scope.href);onSetting()}
+async function crawl(){if(S.crawling){S.crawling=false;return}
+ const raw=$('#crawlUrl').value.trim(),start=normUrl(/^https?:/i.test(raw)?raw:'https://'+raw);if(!raw||!start)return toast('Enter a valid website link first.');
+ const scope=new URL(start.href);scope.pathname=$('#sameFolder').checked?start.pathname.replace(/[^/]*$/,''):'/';
+ const maxD=+$('#depth').value,maxP=+$('#maxPages').value,st=$('#crawlStatus'),queue=[{u:start,d:0}],seen=new Set([pageFromUrl(start,scope).key]),found=[];let active=0,fails=0,lastErr='';
+ S.crawling=true;$('#scanBtn').textContent='⏹ Stop Scan';S.pages=[];renderPages();
+ const w=async()=>{for(;;){if(!S.crawling||found.length>=maxP)return;if(!queue.length){if(!active)return;await sleep(120);continue}
+  const {u,d}=queue.shift();active++;st.textContent=`⏳ Scanning (level ${d} of ${maxD})… ${found.length} page(s) found · ${queue.length} in queue`;
+  try{const {html,url}=await fetchHtml(u.href),pg=pageFromUrl(u,scope);pg.url=url;if(found.length<maxP)found.push(pg);
+   if(d<maxD){const doc=new DOMParser().parseFromString(html,'text/html'),b=doc.querySelector('base[href]'),bu=b?new URL(b.getAttribute('href'),url).href:url;
+    doc.querySelectorAll('a[href]').forEach(a=>{const n=normUrl(a.getAttribute('href'),bu),q=n&&pageFromUrl(n,scope);if(!q||seen.has(q.key))return;seen.add(q.key);queue.push({u:n,d:d+1})})}}
+  catch(e){fails++;lastErr=e.message}finally{active--}}};
+ await Promise.all([w(),w(),w()]);const stopped=!S.crawling;S.crawling=false;$('#scanBtn').textContent='🔍 Scan Website';
+ st.innerHTML=found.length?`✓ <b>${found.length}</b> page(s) found under <code>${esc(scope.origin+scope.pathname)}</code>${fails?` · ${fails} link(s) could not load`:''}${found.length>=maxP?' · page limit reached':''}${stopped&&found.length<maxP?' · scan stopped':''}`:`✕ Could not load any page from this link — ${esc(lastErr||'unknown error')}. Check that the link opens in your browser.`;
+ if(found.length){useSite(scope);setPages(found)}}
+function loadUrls(){const us=[];for(const l of $('#urlList').value.split(/[\s,]+/).filter(Boolean)){const u=normUrl(/^https?:/i.test(l)?l:'https://'+l);if(u)us.push(u)}
+ if(!us.length)return toast('Paste at least one valid page link.');const o=us[0].origin,same=us.filter(u=>u.origin===o),other=us.length-same.length;
+ const er=site($('#enSite').value),eb=er&&new URL(er).origin===o?new URL(er).pathname:'/',parent=p=>p.endsWith('/')?p.replace(/[^/]+\/$/,''):p.replace(/[^/]*$/,'');let pre;
+ if(eb!=='/'&&same.every(u=>decodeURIComponent(u.pathname).startsWith(eb)))pre=eb;else{pre=parent(same[0].pathname);for(const u of same)while(!parent(u.pathname).startsWith(pre))pre=pre.replace(/[^/]+\/$/,'')}
+ const scope=new URL(o+pre),seen=new Set(),pages=[];for(const u of same){const p=pageFromUrl(u,scope);if(p&&!seen.has(p.key)){seen.add(p.key);pages.push(p)}}
+ useSite(scope);setPages(pages);$('#urlStatus').innerHTML=`✓ ${pages.length} link(s) loaded · base <code>${esc(scope.href)}</code>${other?` · ⚠ ${other} link(s) from another website ignored (translate them in a separate run)`:''}`}
+function setMode(m){S.mode=m;LS.set('mode',m);document.querySelectorAll('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('#srcCrawl').classList.toggle('hidden',m!=='crawl');$('#srcUrls').classList.toggle('hidden',m!=='urls');
+ S.pages=[];$('#pagesBox').classList.add('hidden');onSetting()}
+$('#srcSeg').addEventListener('click',e=>{const m=e.target.dataset.m;if(m&&!(J&&J.running))setMode(m)});
+async function scanDir(dir,rel,out,depth){for await(const [name,h] of dir.entries()){if(h.kind==='file'&&/^index\.html?$/i.test(name))out.push({rel,file:name});else if(h.kind==='directory'&&depth<10&&!/^(\.|node_modules$|_sitelocalizer)/i.test(name))await scanDir(h,rel?rel+'/'+name:name,out,depth+1)}}
+$('#inUpload').addEventListener('change',e=>{const files=[...e.target.files];if(!files.length)return;S.inFiles=new Map();const out=[];let root='';
+ files.forEach(f=>{const parts=f.webkitRelativePath.split('/');root=parts.shift();if(/^index\.html?$/i.test(parts[parts.length-1])){const file=parts.pop(),rel=parts.join('/');S.inFiles.set(rel,f);out.push({rel,file})}});
+ $('#inName').classList.add('set');setPages(out);$('#inName').textContent=`📁 ${root} — ${out.length} page(s) found`});
+const pkey=p=>p.key??(/^index\.html?$/i.test(p.file)?p.rel:(p.rel?p.rel+'/':'')+p.file);
+const pname=p=>p.url||((p.rel||'(root)')+'/'+p.file);
+function setPages(out){out.forEach(p=>p.key=pkey(p));out.sort((a,b)=>a.key.localeCompare(b.key));S.pages=out.map(p=>({...p,sel:true}));$('#pagesBox').classList.remove('hidden');renderPages();onSetting();if(!out.length)toast('No pages found.')}
+function renderPages(){const q=$('#pageSearch').value.toLowerCase();$('#pageList').innerHTML=S.pages.map((p,i)=>`<label class="${q&&!pname(p).toLowerCase().includes(q)?'hidden':''}" title="${esc(pname(p))}"><input type="checkbox" data-pi="${i}" ${p.sel?'checked':''}> ${esc(p.url?(p.key||'(home page)'):pname(p))}</label>`).join('')||'<div class="empty">No pages yet.</div>';$('#selCount').textContent=S.pages.filter(p=>p.sel).length}
+$('#pageList').addEventListener('change',e=>{const i=e.target.dataset.pi;if(i!=null){S.pages[i].sel=e.target.checked;$('#selCount').textContent=S.pages.filter(p=>p.sel).length;checkReady()}});
+$('#pageSearch').addEventListener('input',renderPages);
+function selAll(v){const q=$('#pageSearch').value.toLowerCase();S.pages.forEach(p=>{if(!q||pname(p).toLowerCase().includes(q))p.sel=v});renderPages();checkReady()}
+async function pickOutput(){try{const d=await showDirectoryPicker({id:'slp-out',mode:'readwrite'});if(S.inDir&&await d.isSameEntry(S.inDir))return toast('Output cannot be the same as the input folder — pick a new/empty folder.');S.outDir=d;$('#outName').textContent='📁 '+d.name;$('#outName').classList.add('set');checkReady()}catch(e){if(e.name!=='AbortError')toast('Could not open folder: '+e.message)}}
+async function subDir(root,rel,create){let d=root;for(const s of rel.split('/').filter(Boolean))d=await d.getDirectoryHandle(s,{create});return d}
+async function readIn(p){if(p.url){const r=await fetchHtml(p.url);p.final=r.url;return r.html}if(S.inFiles)return S.inFiles.get(p.rel).text();return (await (await (await subDir(S.inDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}
+async function outSize(p){if(!FS)return 0;try{return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).size}catch{return 0}}
+async function readOut(p){if(S.outMem.has(p.rel))return S.outMem.get(p.rel);if(S.outDir){try{return (await (await (await subDir(S.outDir,p.rel,false)).getFileHandle(p.file)).getFile()).text()}catch(e){if(p.idx==null||!CL.id)throw e}}if(p.idx!=null&&CL.id)return cPage(p.idx);throw new Error('The translated page was not found — choose the output folder first.')}
+async function writeFile(dir,name,text){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();try{await w.write(text);await w.close()}catch(e){try{await w.abort()}catch{}throw e}}
+async function writeOut(p,html){if(!FS){S.outMem.set(p.rel,html);return}let last;
+ for(let a=0;a<3;a++){try{await writeFile(await subDir(S.outDir,p.rel,true),p.file,html);S.outMem.delete(p.rel);return}catch(e){last=e;log(`  Saving failed (${e.name}) — retrying with a fresh file handle…`,'warn');await sleep(700*(a+1))}}
+ S.outMem.set(p.rel,html);$('#zipBtn').classList.remove('hidden');log(`⚠ Could not save this page into the folder (${last&&last.message}). The translation is NOT lost — click "Download ZIP" above to save it. Tip: pick an output folder that is not synced by OneDrive / Google Drive.`,'warn')}
+
+/* ---------- Gemini ---------- */
+function sysPrompt(c,p2){const L=c.L;return `You are a senior professional translator and website localizer. Translate English website text into ${L.name} (language code: ${L.code}) at native, publication-ready quality.
+RULES:
+1. Input is a JSON array of strings from ONE web page, in page order. Output ONLY a JSON array of translated strings with EXACTLY the same number of items, in the same order.
+2. Some items are fragments of one sentence split by inline tags (bold text, links). Translate each fragment so the fragments read naturally when joined in order. Never merge, split, drop or reorder items.
+3. Write ONLY in ${L.name}. Never leave English words and never use words from any other language (no Spanish, Italian, Portuguese, etc.), except names and acronyms covered by rule 8.
+4. Grammar, spelling, accents and punctuation must be flawless. Keep correct gender, number and case agreement, and use ONE consistent register for the whole page.
+5. Tone: ${c.tone==='formal'?'formal and professional — always use the formal "you" (vous / usted / Sie / вы / आप or the equivalent)':'neutral, warm and easy to read'}.
+6. Use the terminology a native professional medical translator in the target country would use, and keep each term consistent across the page. Short interface texts (menu items, buttons, breadcrumbs, tabs, form labels, placeholders) must be short, natural UI wording; keep the capitalization style of the source (ALL CAPS stays ALL CAPS).
+7. Keep numbers, prices, currencies, units, dates, phone numbers, emails, URLs, hashtags, HTML entities and placeholders like {name} or %s unchanged.
+8. Never translate brand, website, doctor, hospital or product names or medical acronyms. If an item should not change (a name, code, or already ${L.name}), return it unchanged.
+9. Write fluent, natural, SEO-friendly ${L.name} — never word-for-word. No explanations, notes or quotes around items.
+DOMAIN CONTEXT & GLOSSARY:
+${c.glossary}${c.topic?`\nTHIS PAGE IS ABOUT: ${c.topic}`:''}`}
+class StopErr extends Error{}
+async function gate(){while(J.paused&&!J.stop)await sleep(300);if(J.stop)throw new StopErr('stopped')}
+const strongFirst=ch=>[...ch].sort((a,b)=>/lite/i.test(a)-/lite/i.test(b));
+function pick(fresh){const q=quota(),now=Date.now(),n=S.keys.length,off=S.keyOff||0;for(let pass=0;pass<(fresh?1:2);pass++)for(let j=0;j<n;j++){const i=(j+off)%n,k=S.keys[i].k;if(!k||S.kst[i]?.s==='bad')continue;const dead=q.dead[kid(k)]||[],ch=J&&J.strong&&prov(k)==='g'?strongFirst(chainOf(k)):chainOf(k);for(const m of ch){if(dead.includes(m))continue;if(!pass&&((S.cool[m]||0)>now||(S.kcool[kid(k)+'|'+m]||0)>now))continue;return{i,k,m,pv:prov(k)}}}return null}
+async function waitForKey(){J.waiting=true;$('#quotaBanner').classList.remove('hidden');ui();log('All API keys used up for today. Job paused — add a key from another Gmail account (job resumes automatically).','err');
+ notify('SiteLocalizer: all keys used up — add a backup key');while(!pick()&&!J.stop)await sleep(3000);J.waiting=false;$('#quotaBanner').classList.add('hidden');if(!J.stop)log('New quota available — resuming.','ok');ui()}
+async function gemini(sys,arr){let trans=0,minute=0;
+ for(;;){await gate();const p=pick();if(!p){await waitForKey();continue}
+  if(J.activeKey!==p.i){if(J.activeKey!=null&&S.keys[J.activeKey]&&keyDead(S.keys[J.activeKey].k)){log(`Key #${J.activeKey+1} has used up today's free quota → switching to Key #${p.i+1} (${PNAME[p.pv]}).`,'warn');toast(`Key #${J.activeKey+1} used up for today → switched to Key #${p.i+1} (${PNAME[p.pv]})`)}J.activeKey=p.i;renderKeyMeta()}
+  if(J.model!==p.m){if(J.model)log('Model switch → '+p.m,'inf');J.model=p.m}
+  const OR=p.pv==='or',url=OR?'https://openrouter.ai/api/v1/chat/completions':`${API}models/${p.m}:generateContent`,
+   headers=OR?{'content-type':'application/json',authorization:'Bearer '+p.k,'HTTP-Referer':location.origin,'X-Title':'SiteLocalizer Pro'}:{'content-type':'application/json','x-goog-api-key':p.k},
+   body=JSON.stringify(OR?{model:p.m,temperature:0.2,messages:[{role:'system',content:sys+'\nReply with ONLY the JSON array of strings — no markdown, no comments.'},{role:'user',content:JSON.stringify(arr)}]}
+    :{systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:JSON.stringify(arr)}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'STRING'}}}});
+  let r,txt;J.inflight=true;J.reqStart=Date.now();ui();
+  try{r=await fetch(url,{method:'POST',headers,body,signal:AbortSignal.timeout(120000)});txt=await r.text()}
+  catch(e){J.inflight=false;ui();if(++trans>7)throw new Error('Network keeps failing: '+e.message);const slow=e.name==='TimeoutError';if(slow){S.cool[p.m]=Date.now()+90000;if(arr.length>40){const er=new Error(`${p.m} did not answer in 2 min — splitting the batch into smaller pieces`);er.parse=true;er.split=true;throw er}}const d=Math.min(2**trans,30);log(slow?`${p.m} did not answer in 2 min — trying the next model in ${d}s`:`Network issue (${e.name}) — retry in ${d}s`,'warn');await sleep(d*1000);continue}
+  J.inflight=false;ui();bump(p.k);if(J.ps)J.ps.requests++;
+  let st=r.status,msg='',j=null;try{j=JSON.parse(txt);if(j.error){msg=String(j.error.message||'');if(r.ok)st=+j.error.code||502}}catch{}usage(p,j);
+  if(st===200){try{if(!j)throw new Error('not JSON');let out=OR?(j.choices?.[0]?.message?.content||''):(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+    const a1=out.indexOf('['),a2=out.lastIndexOf(']');const a=JSON.parse(OR?out.slice(a1,a2+1):out);
+    if(Array.isArray(a)&&a.length===arr.length)return a.map((x,i)=>typeof x==='string'&&x.trim()?x.trim():arr[i]);throw new Error(`got ${Array.isArray(a)?a.length:'no'} items, expected ${arr.length}`)}
+   catch(e){const er=new Error('Unusable reply ('+e.message.slice(0,80)+')');er.parse=true;throw er}}
+  const who=`Key #${p.i+1} · ${p.m}`;
+  if(st===429){if(OR&&/upstream|temporarily|provider/i.test(msg+txt)){S.cool[p.m]=Date.now()+120000;log(`${p.m} is busy right now — trying another free model`,'warn');await sleep(1500);continue}
+   if(/PerDay|per.?day|daily/i.test(msg+txt)||minute>=3){if(OR)chainOf(p.k).forEach(m=>markDead(p.k,m));else markDead(p.k,p.m);log(`${who}: daily free limit reached → trying next ${OR?'key':'model/key'}`,'warn');minute=0;continue}
+   minute++;const d=+((txt.match(/"retryDelay":\s*"(\d+)/)||[])[1])||(OR?15:20);S.kcool[kid(p.k)+'|'+p.m]=Date.now()+(d+1)*1000;const alt=pick(true);if(alt){minute--;log(`${who}: per-minute limit — using ${alt.i!==p.i?'Key #'+(alt.i+1)+' · ':''}${alt.m} meanwhile`,'inf');continue}log(`${who}: per-minute limit — waiting ${d}s (normal on free tier)`,'warn');await sleep((d+1)*1000);continue}
+  if(st===404||(st===400&&/not found|is not supported|unknown model|not a valid model/i.test(msg))){if(OR)S.orModels=S.orModels.filter(m=>m!==p.m);else S.models=S.models.filter(m=>m!==p.m);log(`Model ${p.m} not available — removed from chain`,'warn');if(!chainOf(p.k).length&&OR)await loadOrModels(true);if(!S.models.length&&!S.orModels.length)throw new Error('No usable model. Click "Test" next to your key to auto-detect models.');continue}
+  if(st===401||st===403||(st===400&&/api.?key/i.test(msg))||(OR&&st===402)){S.kst[p.i]={s:'bad',msg:'Rejected: '+(msg||'HTTP '+st).slice(0,90)};renderKeyMeta();log(`Key #${p.i+1} rejected: ${msg||st}`,'err');continue}
+  if(st>=500||st===408){if(++trans>9)throw new Error(`${PNAME[p.pv]} ${st}: ${msg}`);S.cool[p.m]=Date.now()+60000;const why=msg?': '+msg.slice(0,90):'';
+   if(trans>=3&&arr.length>40){const er=new Error(`Models are overloaded (${st}${why}) — splitting the batch into smaller pieces`);er.parse=true;er.split=true;throw er}
+   const d=Math.min(2**trans,30);log(`${p.m} busy (${st}${why}) — retry in ${d}s on the next model`,'warn');await sleep(d*1000);continue}
+  throw new Error(`${PNAME[p.pv]} error ${st}: ${(msg||txt).slice(0,200)}`)}}
+async function translateBatch(arr,sys,depth=0){const pk=pick();if(pk&&pk.pv==='or'&&arr.length>60){const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
+ for(let a=1;;a++){try{return await gemini(sys,arr)}catch(e){if(!e.parse)throw e;
+  if(arr.length>1&&(a>=2||e.split)){log(e.split?e.message:`Splitting batch of ${arr.length} into 2 smaller batches`,e.split?'warn':'inf');const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
+  if(a>=3){log(`Kept 1 item unchanged (the model could not translate it): "${String(arr[0]?.source??arr[0]).slice(0,60)}"`,'warn');return arr.slice()}
+  log(e.message+` — retry in ${2**a}s`,'warn');await sleep(2**a*1000)}}}
+function chunks(list,n,maxChars){const out=[];let cur=[],ch=0;for(const s of list){if(cur.length&&(cur.length>=n||ch+s.length>maxChars)){out.push(cur);cur=[];ch=0}cur.push(s);ch+=s.length}if(cur.length)out.push(cur);return out}
+
+/* ---------- engine ---------- */
+const MOJI=[['â€º','›'],['â °','›'],['â€¹','‹'],['â€™','’'],['â€˜','‘'],['â€œ','“'],['â€\u009d','”'],['â€“','–'],['â€”','—'],['â€¦','…'],['â€¢','•'],['Â©','©'],['Â®','®'],['Â·','·'],['Â\u00a0','\u00a0']];
+const fixMoji=h=>/â€|Â/.test(h)?MOJI.reduce((s,[a,b])=>s.split(a).join(b),h):h;
+const SKIP='script,style,svg,code,pre,noscript,template,textarea,iframe,math,kbd,samp,[translate="no"],.notranslate';
+const META=new Set(['description','keywords','og:title','og:description','og:image:alt','twitter:title','twitter:description','twitter:image:alt']);
+const LD_SKIP=new Set(['Organization','Person','Hospital','Place','Physician','MedicalOrganization','MedicalClinic','LocalBusiness','PostalAddress','Brand','Corporation']);
+const LD_KEYS=new Set(['headline','name','description','text','keywords','alternativeHeadline','abstract']);
+const LD_LANG=/^(WebPage|MedicalWebPage|Article|MedicalScholarlyArticle|BlogPosting|NewsArticle|FAQPage|HowTo|QAPage|CollectionPage|AboutPage)$/;
+const EN_STOP=new Set('the and with your you is are what how why this that from our will which should about after before when does do can for of to it its they their there here these those has have was were be been an or not only more most best than into'.split(' '));
+function worth(s){return s.length>1&&/[A-Za-z]{2}/.test(s)&&!/^(https?:\/\/|www\.|mailto:|tel:)\S*$/i.test(s)&&!/^[\w.+-]+@[\w.-]+\.\w+$/.test(s)&&!/^\{\{.*\}\}$/.test(s)}
+function looksEnglish(s,src,L){const w=s.match(/[A-Za-z']+/g)||[];if(w.length<2)return false;
+ if(L.nonLatin){const letters=s.replace(/[\s\d\p{P}\p{S}]/gu,'').length;return letters>0&&w.join('').length/letters>0.75}
+ let c=0;for(const x of w)if(EN_STOP.has(x.toLowerCase()))c++;return c>=2||(c>=1&&s===src&&w.length>=3)}
+function skipped(el,c,force){if(!el||el.closest(SKIP))return true;if(force)return false;if(!c.navHeader){const h=el.closest('header');if(h&&!h.closest('main,article,aside,section,dialog'))return true}return false}
+function mkAdd(units){return(text,set)=>{const m=(text||'').match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!worth(core))return;const u={src:core,cur:core,set:v=>{u.cur=v;set(m[1]+v+m[3])}};units.push(u)}}
+const ATTRQ='[alt],[title],[aria-label],[placeholder],input[type=submit][value],input[type=button][value],input[type=reset][value]';
+function collectIn(root,c,add,force){if(!root)return;const doc=root.ownerDocument||root,w=doc.createTreeWalker(root,4);let n;
+ while((n=w.nextNode())){if(skipped(n.parentElement,c,force))continue;const node=n;add(node.nodeValue,v=>node.nodeValue=v)}
+ const els=[...root.querySelectorAll(ATTRQ)];if(root.matches&&root.matches(ATTRQ))els.unshift(root);
+ els.forEach(el=>{if(skipped(el,c,force))return;for(const a of ['alt','title','aria-label','placeholder'])if(el.hasAttribute(a))add(el.getAttribute(a),v=>el.setAttribute(a,v));
+  if(el.tagName==='INPUT'&&/^(submit|button|reset)$/i.test(el.getAttribute('type')||'')&&el.hasAttribute('value'))add(el.getAttribute('value'),v=>el.setAttribute('value',v))})}
+function collect(doc,c,ctx){const units=[],add=mkAdd(units);
+ const t=doc.querySelector('title');if(t)add(t.textContent,v=>t.textContent=v);
+ doc.querySelectorAll('meta[content]').forEach(me=>{const k=(me.getAttribute('name')||me.getAttribute('property')||'').toLowerCase();if(META.has(k))add(me.getAttribute('content'),v=>me.setAttribute('content',v))});
+ collectIn(doc.body,c,add,false);
+ ctx.lds=[];doc.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{const obj=JSON.parse(s.textContent);ctx.lds.push({s,obj});walkLD(obj,add,ctx)}catch{log('Skipped 1 invalid JSON-LD block','warn')}});
+ if(c.wa)doc.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(!/wa\.me\/|whatsapp\.com\/send|^whatsapp:/i.test(h))return;const m=h.match(/([?&]text=)([^&#]*)/);if(!m)return;let dec;try{dec=decodeURIComponent(m[2].replace(/\+/g,' '))}catch{return}add(dec,v=>a.setAttribute('href',h.replace(m[0],m[1]+encodeURIComponent(v.trim()))))});
+ return units}
+/* ---------- quality checks ---------- */
+const SCRIPTS={cyr:/\p{Script=Cyrillic}/u,arab:/\p{Script=Arabic}/u,deva:/\p{Script=Devanagari}/u,beng:/\p{Script=Bengali}/u,cjk:/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u,greek:/\p{Script=Greek}/u,hebr:/\p{Script=Hebrew}/u,thai:/\p{Script=Thai}/u};
+const LSCRIPT={ru:['cyr'],ar:['arab'],ur:['arab'],hi:['deva'],bn:['beng']};
+const SNAME={cyr:'Cyrillic',arab:'Arabic',deva:'Devanagari',beng:'Bengali',cjk:'Chinese/Japanese/Korean',greek:'Greek',hebr:'Hebrew',thai:'Thai'};
+const LWORDS={fr:'le la les des est avec pour une dans vous sont aussi être cette leur nous votre notre très',es:'el los las del por para una como pero más está también usted ser este muy hay',de:'der die das und ist mit für nicht auch werden sie ein eine sich bei oder',it:'il gli della delle sono anche questo molto essere nel alla degli',pt:'não uma com também são você está mais pelo pela isso muito',tr:'ve bir bu için ile olan daha çok gibi kadar',en:'the and with your you is are what how why this that from'};
+const LNAME={fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',tr:'Turkish',en:'English'};
+const LSETS=(()=>{const cnt={},o={};for(const ws of Object.values(LWORDS))for(const w of ws.split(' '))cnt[w]=(cnt[w]||0)+1;for(const [l,ws] of Object.entries(LWORDS))o[l]=new Set(ws.split(' ').filter(w=>cnt[w]===1));return o})();
+const normNum=s=>s.replace(/(\d)[\s  .,'’](?=\d{3}(\D|$))/g,'$1');
+function qaIssue(src,out,c){const L=c.L;if(!out||!out.trim())return 'the translation is empty';
+ if(looksEnglish(out,src,L))return out===src?'it was left in English':'it still contains English words';
+ if(L.nonLatin){const plain=out.replace(/https?:\/\/\S+|[\w.+-]+@[\w.-]+\.\w+|#\w+|\b[\w-]+\.(com|in|org|net|io|html?)\b/gi,' ');const lw=(plain.match(/\b[a-z]{3,}\b/g)||[]).filter(w=>!/^(www|http|https|html|com|org|net|pdf|mcg)$/.test(w));if(lw.length)return `it still contains English words ("${lw.slice(0,3).join('", "')}")`;
+  if((out.match(/[A-Za-z']+/g)||[]).filter(x=>EN_STOP.has(x.toLowerCase())).length>=2)return 'it still contains English words'}
+ const allow=new Set(LSCRIPT[L.code]||[]);if(!(L.code==='xx'||(!LANGS.some(x=>x[0]===L.code)&&L.nonLatin)))for(const [k,re] of Object.entries(SCRIPTS))if(!allow.has(k)&&re.test(out)&&!re.test(src))return `it contains ${SNAME[k]} characters — it must be written only in ${L.name}`;
+ if(LSETS[L.code]){const w=(out.toLowerCase().match(/\p{L}+/gu)||[]),sc={};for(const [l,set] of Object.entries(LSETS))sc[l]=w.filter(x=>set.has(x)).length;let best='',bv=0;for(const [l,v] of Object.entries(sc))if(l!==L.code&&l!=='en'&&v>bv){bv=v;best=l}if(bv>=2&&bv>sc[L.code])return `it looks like ${LNAME[best]}, not ${L.name}`}
+ const ns=normNum(out).match(/\d+/g)||[];for(const n of (normNum(src).match(/\d+/g)||[]))if(n.length>=2&&!ns.includes(n))return `the number "${n}" from the source is missing`;
+ for(const t of (src.match(/https?:\/\/\S+|[\w.+-]+@[\w.-]+\.\w+|\{[^}]+\}|%[sd]/g)||[]))if(!out.includes(t))return `"${t}" from the source must be kept exactly`;
+ for(const a of (src.match(/\b[A-Z]{2,6}\b/g)||[]))if(c.protect.has(a)&&!new RegExp('\\b'+a+'\\b').test(out))return `the term "${a}" must stay unchanged`;
+ if(src.length>=25){const r=out.length/src.length;if(r<(L.nonLatin?0.25:0.35))return 'the translation looks cut off (much shorter than the source)';if(r>(L.nonLatin?3.5:3))return 'the translation is much longer than the source (it may contain extra text)'}
+ return ''}
+function repairPrompt(c){const L=c.L;return `You are a senior ${L.name} proofreader and professional translator.
+Each input item is an object: {"source": English original, "current": current ${L.name} translation, "problem": what an automatic quality check found}.
+Return ONLY a JSON array of corrected ${L.name} translations — exactly one string per item, in the same order.
+- Fix the problem described, plus any grammar, spelling, accent, agreement or terminology error.
+- The result must be written entirely in ${L.name}: no English words and no words from any other language, except brand, doctor and hospital names and medical acronyms, which stay exactly as in the source.
+- Keep every number, price, URL, email and placeholder from the source exactly.
+- Tone: ${c.tone==='formal'?'formal and professional (formal "you")':'neutral and friendly'}. Natural, fluent and concise.
+GLOSSARY & RULES:
+${c.glossary}`}
+function walkLD(o,add,ctx){if(Array.isArray(o)){o.forEach(x=>walkLD(x,add,ctx));return}if(!o||typeof o!=='object')return;const types=[].concat(o['@type']||[]);if(types.some(t=>LD_SKIP.has(t)))return;
+ if('inLanguage' in o||types.some(t=>LD_LANG.test(t)))o.inLanguage=ctx.L.code;
+ for(const [k,v] of Object.entries(o)){if(typeof v==='string'){if(ctx.enUrl&&ctx.tUrl&&(k==='url'||k==='@id'||k==='mainEntityOfPage')&&(v===ctx.enUrl||v.startsWith(ctx.enUrl+'#')||v===ctx.enUrl.replace(/\/$/,'')))o[k]=ctx.tUrl+v.slice(Math.min(v.length,ctx.enUrl.length));else if(LD_KEYS.has(k))add(v,x=>o[k]=x)}
+  else if(Array.isArray(v)&&LD_KEYS.has(k)&&v.every(x=>typeof x==='string'))v.forEach((x,i)=>add(x,y=>v[i]=y));else if(v&&typeof v==='object')walkLD(v,add,ctx)}}
+function finalize(doc,c,ctx){const html=doc.documentElement,head=doc.head;html.setAttribute('lang',c.L.code);if(c.L.rtl)html.setAttribute('dir','rtl');else if(html.getAttribute('dir')==='rtl')html.removeAttribute('dir');
+ ctx.lds.forEach(({s,obj})=>s.textContent='\n'+JSON.stringify(obj,null,2).replace(/</g,'\\u003c')+'\n');
+ if(!ctx.enUrl)return 0;
+ head.querySelectorAll('base').forEach(b=>b.remove());const base=doc.createElement('base');base.setAttribute('href',ctx.enUrl);const cs=head.querySelector('meta[charset]');cs?cs.after(base):head.prepend(base);
+ if(!ctx.tUrl)return 0;
+ const link=(rel,href,hl)=>{const l=doc.createElement('link');l.setAttribute('rel',rel);if(hl)l.setAttribute('hreflang',hl);l.setAttribute('href',href);head.appendChild(l);return l};
+ head.querySelectorAll('link[rel="canonical"],link[rel="alternate"][hreflang]').forEach(l=>l.remove());link('canonical',ctx.tUrl);link('alternate',ctx.enUrl,'en');link('alternate',ctx.tUrl,c.L.code);link('alternate',ctx.enUrl,'x-default');
+ const meta=(prop,val)=>{let m=head.querySelector(`meta[property="${prop}"],meta[name="${prop}"]`);if(!m){m=doc.createElement('meta');m.setAttribute('property',prop);head.appendChild(m)}m.setAttribute('content',val)};
+ meta('og:url',ctx.tUrl);meta('og:locale',c.L.loc||c.L.code);if(head.querySelector('meta[name="twitter:url"],meta[property="twitter:url"]'))meta('twitter:url',ctx.tUrl);
+ const root=new URL(c.enRoot);let n=0;
+ doc.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href').trim();if(!h||h[0]==='#'||/^(mailto|tel|javascript|whatsapp|data|sms):/i.test(h))return;let u;try{u=new URL(h,ctx.enUrl)}catch{return}if(u.origin!==root.origin)return;
+  let p;try{p=decodeURIComponent(u.pathname)}catch{return}if(!p.startsWith(root.pathname)&&p+'/'!==root.pathname)return;const rel=p.slice(root.pathname.length).replace(/(^|\/)index\.html?$/i,'').replace(/^\/+|\/+$/g,'');
+  if(!ctx.selected.has(rel))return;a.setAttribute('href',join(c.tRoot,rel)+u.search+u.hash);n++});
+ if(doc.body&&!doc.getElementById('slp-anchor-fix')){const s=doc.createElement('script');s.id='slp-anchor-fix';s.textContent="document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target.closest&&e.target.closest('a[href^=\"#\"]');if(!a)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));e.preventDefault();var t=id&&document.getElementById(id);if(t){t.scrollIntoView({behavior:'smooth'});history.replaceState(null,'','#'+id)}else if(!id){scrollTo({top:0,behavior:'smooth'})}});";doc.body.appendChild(s)}
+ return n}
+async function qaPass0(units,c){stage(3);J.subTxt='Quality checks';ui();
+ const map=new Map();for(const u of units)if(!map.has(u.src))map.set(u.src,u.cur);
+ let bad=[];for(const [s,t] of map){const p=qaIssue(s,t,c);if(p&&!J.qaSeen.has(s+'\u0001'+t))bad.push({s,t,p})}
+ const found=bad.length;let fixed=0;
+ for(let round=1;round<=2&&bad.length;round++){const sys=repairPrompt(c),next=[];
+  for(const b of chunks(bad,Math.min(80,c.batch),20000)){await gate();J.subTxt=`Repairing ${b.length} item(s) — round ${round}`;ui();
+   const res=await translateBatch(b.map(x=>({source:x.s,current:x.t,problem:x.p})),sys);
+   b.forEach((x,i)=>{const t=typeof res[i]==='string'&&res[i].trim()?res[i].trim():x.t,p=qaIssue(x.s,t,c);if(!p){J.tm.set(x.s,t);fixed++}else next.push({s:x.s,t:x.t,p})})}
+  bad=next}
+ bad.forEach(x=>J.qaSeen.add(x.s+'\u0001'+x.t));
+ units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null&&t!==u.cur)u.set(t)});
+ J.ps.qa_issues+=found;J.ps.qa_fixed+=fixed;
+ log(`  Quality checks: ${found} issue(s) found, ${fixed} fixed automatically${bad.length?`, ${bad.length} kept as they were (names / acronyms)`:''}`,found?(bad.length>fixed?'warn':'ok'):'inf');J.sub.n++;ui()}
+function termHints(batch){const tm=J.tm;if(!tm||tm.size<5)return'';const text=batch.join('\n').toLowerCase(),inb=new Set(batch),out=[];
+ for(const [s,t] of tm){if(out.length>=40)break;if(s.length<4||s.length>50||s===t||inb.has(s)||!/[a-z]/i.test(s))continue;const w=s.split(/\s+/).length;if(w>5||(w===1&&(s.length<6||!/^[A-Z]/.test(s))))continue;if(text.includes(s.toLowerCase()))out.push(`"${s}" → "${t}"`)}
+ return out.length?`\nESTABLISHED TRANSLATIONS on this website — reuse exactly the same wording for these terms:\n${out.join('\n')}`:''}
+async function translateUnits(units,c,useTM){const uniq=[...new Set(units.map(u=>u.src))],todo=useTM?uniq.filter(s=>!J.tm.has(s)):uniq;
+ log(`  ${units.length} text items · ${uniq.length} unique${useTM?` · ${uniq.length-todo.length} from memory`:''}`,'inf');
+ stage(2);const sys=sysPrompt(c,false),bsz=Math.max(100,Math.min(c.batch,Math.ceil(todo.length/3))),bs=chunks(todo,bsz,16000);J.sub={n:0,tot:bs.length+(c.pass2?1:0)+(c.review?1:0)};
+ let next=0,err=null;const run=async()=>{while(!err&&next<bs.length){const i=next++;try{await gate();const res=await translateBatch(bs[i],sys+termHints(bs[i]));bs[i].forEach((s,j)=>J.tm.set(s,res[j]));J.strings+=bs[i].length;J.sub.n++;J.subTxt=`Translated ${J.sub.n} of ${bs.length} batch(es)`;ui()}catch(e){err=err||e}}};
+ if(bs.length){J.subTxt=`Translating ${bs.length} batch(es)${bs.length>1?' in parallel':''}`;ui();await Promise.all(Array.from({length:Math.min(3,bs.length)},run));if(err)throw err}else{J.subTxt='All text found in translation memory';ui()}
+ units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null)u.set(t)});if(c.review)await reviewPass(units,c,new Set(todo));if(c.pass2)await qaPass(units,c)}
+function reviewPrompt(c){const L=c.L;return `You are a native ${L.name} chief editor and senior medical translator. You review an English → ${L.name} website translation before it is published.
+Each input item is [English source, current ${L.name} translation]. Return ONLY a JSON array with exactly one string per item, in the same order:
+- return "" (an empty string) when the translation is already correct, natural and complete;
+- otherwise return the fully corrected ${L.name} translation.
+Correct: wrong or lost meaning, missing or added information, English or other-language words left in the text, grammar, spelling, accents, gender/number/case agreement, unnatural word-for-word phrasing, inconsistent terminology, wrong register (${c.tone==='formal'?'formal "you"':'neutral and friendly'}), and menu/button labels that are too long.
+Never change brand, website, doctor, hospital or product names, medical acronyms, numbers, prices, URLs, emails or placeholders. Items can be fragments of one sentence split by links or bold text — keep them as fragments that join naturally. Do not rewrite translations that are already good.${c.topic?`\nTHIS PAGE IS ABOUT: ${c.topic}`:''}
+GLOSSARY & RULES:
+${c.glossary}`}
+async function reviewPass(units,c,fresh){const map=new Map();for(const u of units)if(fresh.has(u.src)&&!map.has(u.src)&&u.cur!==u.src&&/[A-Za-z]{2}/.test(u.src))map.set(u.src,u.cur);if(!map.size){J.sub.n++;return}
+ stage(3);J.subTxt='AI proofreading';ui();const sys=reviewPrompt(c),bs=[];let cur=[],ch=0;
+ for(const [s,t] of map){const l=s.length+t.length;if(cur.length&&(cur.length>=120||ch+l>14000)){bs.push(cur);cur=[];ch=0}cur.push([s,t]);ch+=l}if(cur.length)bs.push(cur);
+ let fixed=0,next=0,err=null;J.strong=true;
+ const run=async()=>{while(!err&&next<bs.length){const b=bs[next++];try{await gate();const res=await translateBatch(b,sys);b.forEach(([s,t],i)=>{const v=res[i];if(typeof v==='string'&&v.trim()&&v.trim()!==t){const nv=v.trim();if(!qaIssue(s,nv,c)||qaIssue(s,t,c)){J.tm.set(s,nv);fixed++}}})}catch(e){err=err||e}}};
+ try{await Promise.all(Array.from({length:Math.min(2,bs.length)},run))}finally{J.strong=false}
+ if(err){if(err instanceof StopErr||err.allKeys)throw err;log('  AI proofreading skipped for part of this page: '+err.message,'warn')}
+ units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null&&t!==u.cur)u.set(t)});J.sub.n++;
+ log(`  AI proofreading: ${map.size} line(s) reviewed, ${fixed} improved`,fixed?'ok':'inf');ui()}
+async function qaPass(units,c){J.strong=true;try{return await qaPass0(units,c)}finally{J.strong=false}}
+const pageCtx=(p,c)=>({L:c.L,selected:J.selected,enUrl:c.enRoot?(p.final||p.url||join(c.enRoot,pkey(p))):'',tUrl:c.tRoot?join(c.tRoot,pkey(p)):'',lds:[]});
+async function processPage(p,c){stage(0);let raw=fixMoji(await readIn(p));
+ stage(1);const doc=new DOMParser().parseFromString(raw,'text/html');raw=null;const ctx=pageCtx(p,c);
+ c.topic=((doc.querySelector('title')?.textContent||'')+' | '+(doc.querySelector('h1')?.textContent||'')).replace(/\s+/g,' ').trim().slice(0,200);const units=collect(doc,c,ctx);await translateUnits(units,c,true);
+ stage(4);J.subTxt='Saving & rewriting links';ui();const links=finalize(doc,c,ctx);
+ await writeOut(p,'<!DOCTYPE html>\n'+doc.documentElement.outerHTML);if(links)log(`  ${links} internal link(s) now point to the ${c.L.name} pages`,'inf');
+ await saveTM();return units.length}
+async function updatePage(p,c,sels,action){stage(0);const src=new DOMParser().parseFromString(fixMoji(await readIn(p)),'text/html'),out=new DOMParser().parseFromString(await readOut(p),'text/html');
+ stage(1);c.topic=((src.querySelector('title')?.textContent||'')+' | '+(src.querySelector('h1')?.textContent||'')).replace(/\s+/g,' ').trim().slice(0,200);const ctx=pageCtx(p,c),units=[],add=mkAdd(units);let found=0;
+ for(const s of sels){let a=null,b=null;try{a=src.querySelector(s);b=out.querySelector(s)}catch{}if(!a||!b){log('  Part not found in the page: '+s,'warn');continue}const fresh=out.importNode(a,true);b.replaceWith(fresh);if(action!=='restore')collectIn(fresh,c,add,true);found++}
+ if(!found)throw new Error('None of the selected parts were found in the English page.');
+ if(action==='restore')log(`  ${found} part(s) restored to the English original`,'ok');else{log(`  Re-translating ${found} part(s) from the English original`,'inf');await translateUnits(units,c,false)}
+ stage(4);J.subTxt='Saving';ui();finalize(out,c,ctx);await writeOut(p,'<!DOCTYPE html>\n'+out.documentElement.outerHTML);await saveTM();return units.length}
+const tmName=c=>`_sitelocalizer-memory-${c.L.code}.json`;
+async function loadTM(c){const k=c.L.code;if(c.fresh){J.tm=S.tmc[k]=new Map();log('Fresh translation: translation memory is ignored for this run','inf');return}
+ J.tm=S.tmc[k]||(S.tmc[k]=new Map());const had=J.tm.size;if(!FS)return;
+ try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();for(const [a,b] of Object.entries(JSON.parse(t)))if(!J.tm.has(a))J.tm.set(a,b)}catch{}
+ if(J.tm.size)log(`Loaded translation memory: ${J.tm.size} strings${had?` (${had} from this session)`:''} — saves API quota`,'ok')}
+async function saveTM(){if(!FS)return;try{await writeFile(S.outDir,tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)))}catch(e){log('Could not save translation memory: '+e.message,'warn')}}
+
+/* ---------- job ---------- */
+async function startJob(){if(J&&J.running&&!J.cloud)return;const c=cfg(),pages=S.pages.filter(p=>p.sel);if(S.run==='cloud')return cloudStart(pages);
+ if(FS&&!S.outDir&&pages.length){toast('First choose the folder where the translated site will be saved.');await pickOutput();if(!S.outDir)return}
+ if(!S.keys.some(o=>o.k))return toast('Add at least one API key (see the guide).');
+ if(!pages.length)return toast(S.mode==='folder'?'Choose the English site folder and select at least one page.':'Load the pages first (Scan Website / Load Links) and select at least one.');
+ if(!c.enRoot&&!confirm('The English site link is empty — CSS and images will not load in the translated pages and SEO links will be skipped. Continue anyway?'))return;
+ await runJob(pages,c,processPage,`Job started: ${pages.length} page(s) → ${c.L.name}`,'translate')}
+async function runJob(pages,c,fn,title,action){
+ if(FS&&(await S.outDir.queryPermission({mode:'readwrite'}))!=='granted'&&(await S.outDir.requestPermission({mode:'readwrite'}))!=='granted')return toast('Permission to the output folder was denied.');
+ const upd=action!=='translate';detachCloud();
+ J={running:true,paused:false,stop:false,cfg:c,pages,i:0,done:0,strings:0,t0:Date.now(),pageT:[],sub:{n:0,tot:1},subTxt:'',stage:-1,selected:new Set(S.pages.filter(p=>p.sel).map(pkey)),qaSeen:new Set(),activeKey:null,model:null,id:Date.now().toString(36),action};if(S.selOverride){J.selected=S.selOverride;S.selOverride=null}
+ $('#monitor').classList.remove('hidden');if(!upd){$('#doneRows').innerHTML='';$('#log').innerHTML='';S.outMem.clear()}$('#doneNote').classList.add('hidden');$('#zipBtn').classList.toggle('hidden',FS);
+ $('#startBtn').disabled=true;$('#monitor').scrollIntoView({behavior:'smooth'});
+ if(S.keys.some(o=>prov(o.k)==='or'))await loadOrModels(false);
+ log(`${title} · keys: ${S.keys.filter(o=>o.k).map((o,i)=>'#'+(i+1)+' '+PNAME[prov(o.k)]).join(', ')}`,'inf');await loadTM(c);
+ J.tick=setInterval(tick,1000);let ok=0,sk=0,fail=0;
+ for(;J.i<pages.length;J.i++){const p=pages[J.i],name=pname(p);J.cur=name;J.sub={n:0,tot:1};J.pageStart=Date.now();if(J.stop)break;
+  J.ps={requests:0,tok_in:0,tok_out:0,cost:0,models:new Set(),qa_issues:0,qa_fixed:0};
+  try{if(!upd&&c.skip&&(await outSize(p))>10240){log(`⏭ Skipped (already translated): ${name}`,'t');addRow(p,'skip',0,0);sk++;J.done++;ui();continue}
+   log(`▶ ${name}`);const n=await fn(p,c);const sec=(Date.now()-J.pageStart)/1000;J.pageT.push(sec);ok++;J.done++;log(`✓ Done in ${sec.toFixed(1)}s: ${name}`,'ok');addRow(p,upd?'upd':'ok',sec,n);histLog(histRec(p,c,action,'done',sec,n))}
+  catch(e){if(e instanceof StopErr)break;fail++;(J.failedP=J.failedP||[]).push(p);J.done++;const sec=(Date.now()-J.pageStart)/1000;log(`✕ Failed: ${name} — ${e.message}`,'err');addRow(p,'fail',sec,0);histLog(histRec(p,c,action,'failed',sec,0))}
+  ui();await sleep(30)}
+ if(J.moveCloud){clearInterval(J.tick);J.running=false;J.inflight=false;stage(-1);$('#startBtn').disabled=false;const rest=pages.slice(J.i).concat(J.failedP||[]);log(`💻 This computer finished ${ok} page(s). Sending the remaining ${rest.length} page(s) to the cloud…`,'inf');ui();if(!rest.length)return log('Nothing left — all pages are done.','ok');return cloudStart(rest,{tm:J.tm,cfg:c,moved:true,doneLocal:ok,selected:[...J.selected]})}
+ clearInterval(J.tick);J.running=false;J.inflight=false;stage(J.stop?-1:5);const tot=fmt((Date.now()-J.t0)/1000);
+ const msg=J.stop?`Stopped. ${ok} translated, ${sk} skipped. Start again later — finished pages are skipped automatically.`:upd?(fail?'Update failed — see the log above.':`Page updated in ${tot}. Click "Preview" to check it.`):`All done in ${tot}! ✓ ${ok} translated · ⏭ ${sk} skipped${fail?` · ✕ ${fail} failed (run again to retry)`:''}.`;
+ log(msg,J.stop||fail?'warn':'ok');$('#doneNote').textContent=msg+(FS?` 📁 Saved in your folder "${S.outDir.name}" — same structure as the live site (each page in its own folder as index.html).`:' Click "Download ZIP" to save the site.');$('#doneNote').classList.remove('hidden');
+ $('#startBtn').disabled=false;$('#startBtn').textContent='🔁 Run again / Resume';notify('SiteLocalizer: '+msg);ui();renderKeyMeta();setTimeout(histLoad,1500)}
+const PK={sel:[],list:[],page:null};
+function exactSel(el){const parts=[];while(el&&el.nodeType===1&&el.tagName!=='BODY'&&el.tagName!=='HTML'){if(el.id&&/^[A-Za-z][\w-]*$/.test(el.id)){parts.unshift('#'+CSS.escape(el.id));return parts.join(' > ')}let i=1,s=el;while((s=s.previousElementSibling))if(s.tagName===el.tagName)i++;parts.unshift(el.tagName.toLowerCase()+':nth-of-type('+i+')');el=el.parentElement}return 'body > '+parts.join(' > ')}
+async function openPicker(page){let list=S.pages.filter(p=>p.sel);if(page&&!list.includes(page))list=[page,...list];if(!list.length)return toast('Load your pages first (step 2).');
+ if(FS&&!S.outDir)return toast('First choose the output folder that holds the translated site (step 3).');
+ PK.list=list;$('#pkPage').innerHTML=list.map((p,i)=>`<option value="${i}">${esc(p.key||'(home page)')}</option>`).join('');$('#pkPage').value=String(Math.max(0,list.indexOf(page||list[0])));
+ $('#picker').classList.remove('hidden');await pkLoad()}
+async function pkLoad(){const p=PK.list[+$('#pkPage').value],f=$('#pkFrame');PK.page=p;PK.sel=[];pkCount();$('#pkStatus').textContent='Loading page…';
+ let html;try{html=await readOut(p)}catch(e){$('#pkStatus').textContent='⚠ This page has not been translated yet — translate it first, then you can change parts of it.';f.srcdoc='';return}
+ const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('script').forEach(s=>s.remove());
+ const st=doc.createElement('style');st.textContent='.slp-h{outline:2px dashed #6366f1!important;outline-offset:2px;cursor:pointer!important}.slp-u{outline:3px solid #10b981!important;outline-offset:2px;background-color:rgba(16,185,129,.14)!important}';doc.head.appendChild(st);
+ f.onload=()=>{pkWire(f.contentDocument);$('#pkStatus').textContent=''};f.srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML}
+function pkAdd(el){for(const x of [...PK.sel])if(el.contains(x)||x.contains(el)){x.classList.remove('slp-u');PK.sel.splice(PK.sel.indexOf(x),1)}PK.sel.push(el);el.classList.add('slp-u');pkCount()}
+function pkWire(d){if(!d||!d.body)return;
+ d.addEventListener('mouseover',e=>e.target.classList&&e.target.classList.add('slp-h'),true);d.addEventListener('mouseout',e=>e.target.classList&&e.target.classList.remove('slp-h'),true);
+ d.addEventListener('submit',e=>e.preventDefault(),true);
+ d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const el=e.target;if(!el||!el.closest||el===d.body||el===d.documentElement)return;const i=PK.sel.indexOf(el);if(i>=0){PK.sel.splice(i,1);el.classList.remove('slp-u');pkCount()}else pkAdd(el)},true)}
+function pkCount(){$('#pkCount').textContent=`${PK.sel.length} part(s) selected`}
+function pkParent(){const last=PK.sel[PK.sel.length-1];if(!last)return toast('Click a part of the page first.');const par=last.parentElement;if(!par||par.tagName==='BODY'||par.tagName==='HTML')return toast('This is already the biggest part.');last.classList.remove('slp-u');PK.sel.pop();pkAdd(par)}
+function pkClear(){PK.sel.forEach(x=>x.classList.remove('slp-u'));PK.sel=[];pkCount()}
+function closePicker(){$('#picker').classList.add('hidden');$('#pkFrame').srcdoc=''}
+async function pkGo(action){if(!PK.sel.length)return toast('Click at least one part of the page first.');if(J&&J.running)return toast('Please wait until the current job finishes.');
+ const sels=PK.sel.map(el=>{el.classList.remove('slp-h','slp-u');return exactSel(el)}),p=PK.page;closePicker();
+ await runJob([p],cfg(),(pg,cc)=>updatePage(pg,cc,sels,action),`${action==='restore'?'Restoring':'Re-translating'} ${sels.length} part(s) of "${p.key||'home page'}"`,action==='restore'?'restore':'retranslate')}
+const API2='https://slp-fetch.rahulsahu-ai.workers.dev';
+function dev(){let d=LS.get('dev',null);if(!d||!/^[0-9a-f-]{36}$/.test(d.id||'')||!/^[0-9a-f]{64}$/.test(d.key||'')){const b=crypto.getRandomValues(new Uint8Array(32));d={id:crypto.randomUUID(),key:[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};LS.set('dev',d)}return d}
+function devLabel(){const u=navigator.userAgent,os=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Other',br=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';return os+' · '+br}
+function histRec(p,c,action,status,sec,n){const s=J.ps||{};return{job:J.id,page:pname(p),lang:`${c.L.name} (${c.L.code})`,action,status,seconds:+sec.toFixed(1),items:n,requests:s.requests||0,tok_in:s.tok_in||0,tok_out:s.tok_out||0,cost:+(s.cost||0).toFixed(6),models:[...(s.models||[])].join(', '),qa_issues:s.qa_issues||0,qa_fixed:s.qa_fixed||0}}
+async function histLog(r){const q=LS.get('hq',[]);q.push(r);LS.set('hq',q.slice(-300));await histFlush()}
+let flushing=false;
+async function histFlush(){if(flushing)return;flushing=true;try{let q=LS.get('hq',[]);const d=dev();while(q.length){let res;try{res=await fetch(API2+'/h/log',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device_id:d.id,device_key:d.key,label:devLabel(),record:q[0]}),signal:AbortSignal.timeout(15000)})}catch{break}if(!res.ok&&res.status>=500)break;q.shift();LS.set('hq',q)}}finally{flushing=false}}
+const fmtTok=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n||0);
+const fmtCost=n=>'$'+(n||0).toFixed(n>=1?2:4);
+const fmtDur=s=>{s=Math.round(s||0);return s>=3600?`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`:s>=60?`${Math.floor(s/60)}m ${s%60}s`:s+'s'};
+const ACT={translate:'Translate',retranslate:'Re-translate',restore:'Restore English'};
+function renderHist(rs,body,sum,devs){const t=rs.reduce((a,r)=>{if(r.status==='done'){a.p++;a.s+=r.seconds||0;a.r+=r.requests||0;a.k+=(r.tok_in||0)+(r.tok_out||0);a.c+=r.cost||0;a.q+=r.qa_fixed||0}return a},{p:0,s:0,r:0,k:0,c:0,q:0});
+ $(sum).innerHTML=`<div class="stat"><small>Pages done</small><b>${t.p}</b></div><div class="stat"><small>Total time</small><b>${fmtDur(t.s)}</b></div><div class="stat"><small>API requests</small><b>${t.r}</b></div><div class="stat"><small>Tokens used</small><b>${fmtTok(t.k)}</b></div><div class="stat"><small>Est. cost if paid*</small><b>${fmtCost(t.c)}</b></div><div class="stat"><small>Quality fixes</small><b>${t.q}</b></div>`;
+ $(body).innerHTML=rs.length?rs.map(r=>`<tr><td>${new Date(r.ts).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td>${devs?`<td>${esc(devs[r.device_id]||r.device_id.slice(0,8))}</td>`:''}<td class="mono">${esc(r.page)}</td><td>${esc(r.lang)}</td><td>${ACT[r.action]||esc(r.action)}</td><td>${r.status==='done'?'<span class="badge ok">✓ Done</span>':'<span class="badge er">✕ Failed</span>'}</td><td>${fmtDur(r.seconds)}</td><td>${r.requests||0}</td><td>${fmtTok((r.tok_in||0)+(r.tok_out||0))}</td><td>${fmtCost(r.cost)}</td><td>${r.qa_fixed||0}/${r.qa_issues||0}</td></tr>`).join(''):`<tr><td colspan="${devs?11:10}" style="text-align:center;color:var(--mu);padding:18px">No history yet.</td></tr>`}
+async function histLoad(){const d=dev();try{const r=await fetch(API2+'/h/list',{headers:{'x-device-id':d.id,'x-device-key':d.key},signal:AbortSignal.timeout(15000)});const j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);renderHist(j.records||[],'#histBody','#histSum',null)}
+ catch(e){$('#histSum').innerHTML=`<div class="note warn" style="grid-column:1/-1">Could not load history (${esc(e.message)}). It will show up when you are online.</div>`}}
+/* ---------- admin ---------- */
+function openAdmin(){$('#admin').classList.remove('hidden');sessionStorage.getItem('slp_adm')?adminLoad():admView(false)}
+function closeAdmin(){$('#admin').classList.add('hidden')}
+function admView(on,msg){$('#admOut').classList.toggle('hidden',!on);$('#admLogin').classList.toggle('hidden',on);$('#admData').classList.toggle('hidden',!on);$('#admMsg').textContent=msg||'';if(!on)setTimeout(()=>$('#admPw').focus(),50)}
+async function adminLogin(){const pw=$('#admPw').value;if(!pw)return;$('#admMsg').textContent='Checking…';$('#admBtn').disabled=true;
+ try{const s=await (await fetch(API2+'/admin/salt')).json(),te=new TextEncoder(),km=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode(s.salt),iterations:s.iter,hash:'SHA-256'},km,256),proof=[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const r=await fetch(API2+'/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({proof})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Login failed');
+  sessionStorage.setItem('slp_adm',j.token);$('#admPw').value='';await adminLoad()}catch(e){$('#admMsg').textContent='✕ '+e.message}finally{$('#admBtn').disabled=false}}
+async function adminLoad(device){const t=sessionStorage.getItem('slp_adm');if(!t)return admView(false);
+ try{const r=await fetch(API2+'/admin/list'+(device?'?device='+encodeURIComponent(device):''),{headers:{authorization:'Bearer '+t}}),j=await r.json();
+  if(r.status===401){sessionStorage.removeItem('slp_adm');return admView(false,'Session expired — please log in again.')}if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
+  admView(true);const devs={};(j.devices||[]).forEach((d,i)=>devs[d.id]=`Device ${i+1} · ${d.label||'unknown'}`);
+  $('#admDevices').innerHTML=(j.devices||[]).map(d=>`<tr class="${device===d.id?'sel':''}" style="cursor:pointer" onclick="adminLoad('${d.id}')"><td>${esc(devs[d.id])}</td><td>${new Date(d.created).toLocaleDateString()}</td><td>${new Date(d.last_seen).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td><td>${d.pages}</td><td>${fmtDur(d.seconds)}</td><td>${d.requests}</td><td>${fmtTok(d.tokens)}</td><td>${fmtCost(d.cost)}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--mu)">No devices yet.</td></tr>';
+  $('#admFilter').innerHTML=device?`Showing: <b>${esc(devs[device]||device)}</b> · <a href="#" onclick="adminLoad();return false">Show all devices</a>`:'Showing: <b>all devices</b> (click a device to filter)';
+  renderHist(j.records||[],'#admBody','#admSum',devs)}catch(e){admView(true);$('#admFilter').textContent='✕ '+e.message}}
+function adminLogout(){sessionStorage.removeItem('slp_adm');admView(false,'Logged out.')}
+function togglePause(){if(!J||!J.running||J.cloud)return;J.paused=!J.paused;log(J.paused?'Paused — will hold after the current batch.':'Resumed.','warn');ui()}
+function stopJob(){if(J&&J.cloud)return cloudStop();if(!J||!J.running)return;if(!confirm('Stop the job? Finished pages are saved; you can resume later.'))return;J.stop=true;J.paused=false;log('Stopping after the current batch…','warn');ui()}
+function stage(i){J.stage=i;document.querySelectorAll('.step').forEach((s,k)=>{s.className='step'+(k<i?' done':k===i?' act':'')})}
+function frac(){if(!J)return 0;const t=J.pages.length;const sub=J.running&&J.done<t?Math.min(.98,(J.sub.n+(J.inflight?.5:0))/Math.max(1,J.sub.tot)):0;return t?Math.min(1,(J.done+sub)/t):0}
+function ui(){if(!J)return;const f=frac(),t=J.pages.length;$('#pct').textContent=(f*100).toFixed(1)+'%';$('#bar1 .fill').style.width=(f*100)+'%';
+ $('#bar1').classList.toggle('busy',!!J.inflight);$('#bar2').classList.toggle('busy',!!J.inflight);$('#frac').textContent=`${J.done} / ${t}`;$('#strCount').textContent=J.strings.toLocaleString();
+ const sp=J.sub.tot?J.sub.n/J.sub.tot:0;$('#bar2 .fill').style.width=(J.running?sp*100:100)+'%';$('#curPage').textContent=J.running?'Current: '+(J.cur||'—'):'Finished';$('#subTxt').textContent=J.running?`${J.subTxt} — ${Math.round(sp*100)}%`:'';
+ const st=$('#jobState');st.className='badge '+(J.waiting?'er':J.paused?'wa':J.running?'run':'ok');st.textContent=J.waiting?'Waiting for API key':J.paused?'Paused':J.stop&&J.running?'Stopping…':J.running?'Running':'Finished';
+ $('#pauseBtn').textContent=J.paused?'▶ Resume':'⏸ Pause';$('#pauseBtn').disabled=$('#stopBtn').disabled=!J.running;
+ {const cl=!!J.cloud;$('#modeBadge').textContent=cl?'☁️ Cloud':'💻 This computer';$('#pauseBtn').classList.toggle('hidden',cl);if(!cl)$('#stopBtn').classList.remove('hidden');$('#toCloudBtn').classList.toggle('hidden',cl||!J.running||J.action!=='translate'||!!J.stop)}
+ if(J.pageT.length){const avg=J.pageT.reduce((a,b)=>a+b,0)/J.pageT.length;J.etaAt=Date.now()+avg*(t-J.done-(J.running?Math.min(.9,sp):0))*1000}tick()}
+function tick(){if(!J)return;if(J.running&&J.inflight&&J.reqStart)$('#subTxt').textContent=`${J.subTxt} — waiting for AI reply… ${Math.round((Date.now()-J.reqStart)/1000)}s`;$('#elapsed').textContent=fmt(((J.running?Date.now():J.end||(J.end=Date.now()))-J.t0)/1000);
+ $('#eta').textContent=!J.running?'Done ✓':J.waiting?'Waiting for key…':J.etaAt?'~'+fmt(Math.max(0,(J.etaAt-Date.now())/1000),1)+' remaining':'Calculating ETA…'}
+function fmt(s,short){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return short&&!h?`${p(m)}m ${p(x)}s`:`${p(h)}h ${p(m)}m ${p(x)}s`}
+function log(m,cls,ts){const box=$('#log'),d=document.createElement('div');d.innerHTML=`<span class="t">[${new Date(ts||Date.now()).toLocaleTimeString([],{hour12:false})}]</span> <span class="${cls||''}">${esc(m)}</span>`;box.appendChild(d);while(box.childElementCount>500)box.firstChild.remove();box.scrollTop=box.scrollHeight}
+function addRow(p,s,sec,n){const tr=document.createElement('tr'),badge={upd:'<span class="badge ok">✏️ Updated</span>',ok:'<span class="badge ok">✓ Translated</span>',skip:'<span class="badge">⏭ Skipped</span>',fail:'<span class="badge er">✕ Failed</span>'}[s];
+ tr.innerHTML=`<td class="mono">${esc(pname(p))}</td><td>${badge}</td><td>${sec?'Done in '+sec.toFixed(1)+'s':'—'}</td><td>${n||'—'}</td><td style="white-space:nowrap">${s!=='fail'?'<button class="btn sm">👁 Preview</button> <button class="btn sm">✏️ Change parts</button>':''}</td>`;
+ const bt=tr.querySelectorAll('button');if(bt[0]){bt[0].onclick=()=>preview(p);bt[1].onclick=()=>openPicker(p)}$('#doneRows').prepend(tr)}
+async function preview(p){const w=window.open('','_blank');try{const h=await readOut(p);const u=URL.createObjectURL(new Blob([h],{type:'text/html'}));w.location=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){w&&w.close();toast('Preview failed: '+e.message)}}
+async function downloadZip(){if(!S.outMem.size)return toast('Nothing to download yet.');toast('Building ZIP…');if(!await loadZipLib())return;const z=new JSZip();S.outMem.forEach((h,rel)=>z.file((rel?rel+'/':'')+'index.html',h));z.file(tmName(J.cfg),JSON.stringify(Object.fromEntries(J.tm)));
+ const b=await z.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=zipName(J.cfg.enRoot,J.cfg.L.name,Date.now());a.click()}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add('hidden'),300)},5000)}
+function notify(m){if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(m)}
+function openGuide(){$('#guide').classList.remove('hidden')}function closeGuide(){$('#guide').classList.add('hidden')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGuide();closePicker();closeAdmin()}});
+window.addEventListener('beforeunload',e=>{if(J&&J.running&&!J.cloud){e.preventDefault();e.returnValue=''}});
+$('#startBtn').addEventListener('click',()=>{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()},{once:true});
+if(!FS){const fix=navigator.brave?'In Brave: open <b>brave://flags/#file-system-access-api</b>, set it to <b>Enabled</b> and click <b>Relaunch</b> — or open this page in <b>Chrome / Edge</b>.':'Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b> on a computer to choose a folder.';
+ $('#compat').innerHTML='<b>⚠ This browser cannot save into a folder.</b> '+fix+'<br>You can still continue — choose <b>☁️ In the cloud</b> in step 4 and download the translated pages as a <b>ZIP file</b>.';$('#compat').classList.remove('hidden');
+ $('#outWrap').innerHTML='<label class="f">Save translated site in</label><div class="pick" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="nm set">⬇ ZIP download (folders are not supported in this browser)</span><span style="font-size:12.5px;color:var(--mu)">'+fix+'</span></div>'}
+/* ---------- run mode: this computer / cloud ---------- */
+const RUNNER=/[?&]runner=1/.test(location.search);
+const CL={id:null,v:'',timer:null,tick:null,log:0,pts:0,rows:new Map(),job:null,dir:null,syncing:false,synced:{},applied:{},needPerm:false,finalShown:false};
+const ACTIVE=s=>s==='queued'||s==='running';
+function setRun(m){S.run=m;LS.set('run',m);document.querySelectorAll('#runSeg .rcard').forEach(b=>b.classList.toggle('on',b.dataset.r===m));$('#startBtn').innerHTML=m==='cloud'?'☁️ Start in the Cloud':'🚀 Start on this Computer';checkReady()}
+$('#runSeg').addEventListener('click',e=>{const b=e.target.closest('.rcard');if(b)setRun(b.dataset.r)});
+const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('slp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('kv',mode),r=fn(t.objectStore('kv'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+ return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
+async function capi(path,body){const d=dev(),r=await fetch(API2+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-device-id':d.id,'x-device-key':d.key},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(60000)});let j={};try{j=await r.json()}catch{}if(!r.ok){const e=new Error(j.error||'HTTP '+r.status);e.status=r.status;throw e}return j}
+const jq=()=>`id=${CL.id}&v=${CL.v||''}`;
+async function cPage(idx){const d=dev(),r=await fetch(`${API2}/c/page?${jq()}&idx=${idx}`,{headers:{'x-device-id':d.id,'x-device-key':d.key}});if(!r.ok)throw new Error('download failed (HTTP '+r.status+')');const b=atob(await r.text()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function cTM(){const d=dev(),r=await fetch(`${API2}/c/tm?${jq()}`,{headers:{'x-device-id':d.id,'x-device-key':d.key}});if(!r.ok)return {};const o={};for(const part of await r.json())Object.assign(o,part);return o}
+function zipName(site,lang,ts){let h='site';try{h=new URL(/^https?:/i.test(site||'')?site:'https://'+site).hostname.replace(/^www\./,'').split('.').slice(0,-1).join('-')||h}catch{}const d=new Date(ts||Date.now()),p=n=>String(n).padStart(2,'0'),l=String(lang||'').toLowerCase().replace(/\s*\(.*$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'translated';return `${h}-${l}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.zip`}
+async function loadZipLib(){if(window.JSZip)return true;try{await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=res;s.onerror=()=>rej(new Error('could not load the ZIP library'));document.head.appendChild(s)});return true}catch(e){toast(e.message);return false}}
+async function pool(list,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(i<list.length)await fn(list[i++])}))}
+function langOf(jb){const m=String(jb&&jb.lang||'').match(/\(([\w-]+)\)$/);return m?m[1]:'xx'}
+function pageSettings(){const s={};document.querySelectorAll('[data-save]').forEach(el=>{if(['urlList','crawlUrl','rememberKeys'].includes(el.id))return;s[el.id]=el.type==='checkbox'?el.checked:el.value});return s}
+function applySettings(s){for(const [id,v] of Object.entries(s||{})){const el=document.getElementById(id);if(!el||!el.hasAttribute('data-save'))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v;LS.set('f_'+id,el.type==='checkbox'?el.checked:el.value)}onSetting()}
+
+async function cloudStart(pages,opt={}){const c=opt.cfg||cfg(),keys=S.keys.map(o=>o.k).filter(Boolean);
+ if(!keys.length)return toast('Add at least one API key (see the guide).');
+ pages=pages.filter(p=>p.url);if(!pages.length)return toast('Load the pages first (Scan Website / Paste Links) and select at least one.');
+ if(!opt.moved){if(!c.enRoot&&!confirm('The English site link is empty — CSS and images will not load in the translated pages and SEO links will be skipped. Continue anyway?'))return;
+  if(FS&&!S.outDir){toast('Choose the folder where the translated pages should be saved — or cancel to download a ZIP at the end.');await pickOutput()}}
+ let skipped=0;if(FS&&S.outDir&&c.skip&&!opt.moved){try{if((await S.outDir.queryPermission({mode:'readwrite'}))==='granted'||(await S.outDir.requestPermission({mode:'readwrite'}))==='granted'){const keep=[];for(const p of pages){if((await outSize(p))>10240)skipped++;else keep.push(p)}pages=keep}}catch{}}
+ if(!pages.length)return toast('All selected pages are already translated in your folder. Untick "Resume: skip already translated pages" to translate them again.');
+ let tm={};if(!c.fresh){const m=opt.tm||S.tmc[c.L.code];if(m)for(const [a,b] of m)tm[a]=b;
+  if(FS&&S.outDir&&!opt.tm){try{const t=await (await (await S.outDir.getFileHandle(tmName(c))).getFile()).text();for(const [a,b] of Object.entries(JSON.parse(t)))if(!(a in tm))tm[a]=b}catch{}}
+  if(JSON.stringify(tm).length>1.7e6)tm={}}
+ let host='';try{host=new URL(c.enRoot||pages[0].url).hostname}catch{}
+ const title=`${pages.length} page(s) · ${host} → ${c.L.name}`;$('#startBtn').disabled=true;let r;
+ try{r=await capi('/c/start',{label:devLabel(),keys,settings:pageSettings(),models:S.models,orModels:S.orModels,pages:pages.map(p=>({rel:p.rel,file:p.file||'index.html',url:p.url,key:pkey(p)})),selected:opt.selected||S.pages.filter(p=>p.sel).map(pkey),title,lang:`${c.L.name} (${c.L.code})`,site:host,tm})}
+ catch(e){toast('Could not start the cloud job: '+e.message);if(opt.moved)log('✕ Could not move the job to the cloud: '+e.message+' — click Start again to continue on this computer.','err');return}
+ finally{$('#startBtn').disabled=false}
+ const js=LS.get('cjobs',{});js[r.id]={v:r.view,title,created:Date.now()};LS.set('cjobs',js);
+ if(FS&&S.outDir)try{await idb.set('dir_'+r.id,S.outDir)}catch{}
+ toast(`☁️ Cloud job started on ${r.shards} machine(s) — you can now close this tab or turn off the laptop.`);
+ await attachCloud(r.id,r.view,true);
+ log(`☁️ Cloud job started: ${pages.length} page(s) → ${c.L.name} on ${r.shards} cloud machine(s). You can close this tab — come back any time to download.`,'ok');
+ if(skipped)log(`⏭ ${skipped} page(s) skipped — already translated in your folder`,'t');
+ if(opt.moved)log(`🔁 Moved from this computer: ${opt.doneLocal||0} page(s) were finished here and stay in your folder.`,'inf');
+ loadJobs()}
+
+function detachCloud(){clearTimeout(CL.timer);clearInterval(CL.tick);CL.id=null;CL.job=null;$('#dlBox').classList.add('hidden');['toLocalBtn','resumeBtn'].forEach(i=>$('#'+i).classList.add('hidden'))}
+async function attachCloud(id,v,fresh){if(J&&J.running&&!J.cloud)return toast('A job is running on this computer — wait for it to finish (or move it to the cloud) first.');
+ detachCloud();Object.assign(CL,{id,v:v||(LS.get('cjobs',{})[id]||{}).v||'',log:0,pts:0,rows:new Map(),job:null,dir:null,synced:LS.get('sync_'+id,{}),applied:LS.get('cqa_'+id,{}),needPerm:false,finalShown:false,syncing:false});
+ try{CL.dir=(await idb.get('dir_'+id))||null}catch{}
+ J={cloud:true,running:true,paused:false,stop:false,pages:{length:0},i:0,done:0,strings:0,t0:Date.now(),pageT:[],sub:{n:0,tot:1},subTxt:'',stage:-1,cfg:null};
+ $('#monitor').classList.remove('hidden');$('#doneRows').innerHTML='';$('#log').innerHTML='';$('#doneNote').classList.add('hidden');$('#zipBtn').classList.add('hidden');$('#dlBox').classList.remove('hidden');
+ document.querySelectorAll('.step').forEach(s=>s.className='step');if(!fresh)$('#monitor').scrollIntoView({behavior:'smooth'});
+ CL.tick=setInterval(tick,1000);await pollCloud()}
+async function pollCloud(){clearTimeout(CL.timer);if(!CL.id)return;const id=CL.id;let j;
+ try{j=await capi(`/c/job?${jq()}&log=${CL.log}&pts=${CL.pts}`)}catch(e){if(CL.id!==id)return;if(e.status===404){log('✕ '+e.message,'err');J.running=false;ui();return detachCloud()}CL.timer=setTimeout(pollCloud,15000);return}
+ if(CL.id!==id)return;const jb=j.job,act=ACTIVE(jb.status);CL.job=jb;
+ for(const l of j.logs){CL.log=l.id;log(l.line,l.cls,l.ts)}
+ for(const p of j.pages){CL.pts=Math.max(CL.pts,p.ts||0);const old=CL.rows.get(p.idx);CL.rows.set(p.idx,p);if(!old||old.status!==p.status||old.ts!==p.ts)cloudRow(p)}
+ applyUsage(j.runners);
+ const live=j.runners.filter(r=>!r.ended&&r.gen===jb.gen&&jb.now-r.last<180000),done=[...CL.rows.values()].filter(r=>r.status==='done');
+ Object.assign(J,{running:act,stop:!!jb.stop,pages:{length:jb.total},done:jb.done+jb.failed,strings:jb.strings,t0:jb.started||jb.created,end:act?null:(jb.ended||jb.updated),pageT:[],cur:'',subTxt:''});
+ ui();const avg=done.length?done.reduce((a,r)=>a+(r.sec||0),0)/done.length:0,left=jb.total-jb.done-jb.failed;J.etaAt=act&&avg&&live.length?Date.now()+avg*left/live.length*1000:null;
+ const lab={queued:['wa','In queue'],running:['run','Running in the cloud'],done:['ok','Finished'],stopped:['wa','Stopped'],paused:['er','Paused — keys used up'],error:['er','Error']}[jb.status]||['',jb.status];
+ $('#jobState').className='badge '+lab[0];$('#jobState').textContent=jb.stop&&act?'Stopping…':lab[1];
+ $('#curPage').textContent=jb.status==='queued'?`⏳ Waiting for a free cloud machine…${jb.ahead?` (${jb.ahead} job(s) ahead)`:''}`:act?`☁️ ${live.length||'Starting'} cloud machine(s) working${live.filter(r=>r.cur).length?': '+live.filter(r=>r.cur).map(r=>r.cur.replace(/^https?:\/\/[^/]+/,'')).join(' · '):''}`:'Finished';
+ $('#subTxt').textContent=act?`${jb.done} done${jb.failed?` · ${jb.failed} failed`:''} · ${left} left`:'';$('#bar2 .fill').style.width=(act?Math.min(100,live.length*20):100)+'%';
+ $('#pauseBtn').classList.add('hidden');$('#stopBtn').disabled=!act||!!jb.stop;$('#stopBtn').classList.toggle('hidden',!act);
+ const canResume=!act&&(jb.status!=='done'||jb.failed>0);$('#resumeBtn').classList.toggle('hidden',!canResume);$('#resumeBtn').textContent=jb.status==='done'?'🔁 Retry failed pages':'▶ Resume in the cloud';
+ $('#toLocalBtn').classList.toggle('hidden',!(left>0&&(act||canResume)));
+ if(jb.msg&&!act){$('#doneNote').className='note warn';$('#doneNote').textContent=jb.msg;$('#doneNote').classList.remove('hidden')}
+ renderDl();if(CL.dir)syncFolder();
+ if(!act&&!CL.finalShown){CL.finalShown=true;tick();if(jb.status==='done'){const m=`☁️ Cloud job finished: ✓ ${jb.done} translated${jb.failed?` · ✕ ${jb.failed} failed (click “Retry failed pages”)`:''}.`;$('#doneNote').className='note ok';$('#doneNote').textContent=m+(FS?' Click “Save to my folder” or “Download ZIP” below.':' Click “Download ZIP” below.');$('#doneNote').classList.remove('hidden');notify('SiteLocalizer: '+m)}histLoad();loadJobs()}
+ if(act)CL.timer=setTimeout(pollCloud,document.hidden?20000:4000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CL.id&&CL.job&&ACTIVE(CL.job.status))pollCloud()});
+function cloudRow(r){const old=document.querySelector(`#doneRows tr[data-ci="${r.idx}"]`);if(old)old.remove();if(r.status!=='done'&&r.status!=='failed')return;
+ const p={rel:r.rel,file:r.file||'index.html',url:r.url,key:r.pkey,idx:r.idx,sel:true};addRow(p,r.status==='done'?'ok':'fail',r.sec,r.n);const tr=$('#doneRows').firstElementChild;tr.dataset.ci=r.idx;if(r.err)tr.title=r.err}
+function applyUsage(rs){const d=ptDate(),tot={used:{},tok:{},cost:{},dead:{}};
+ for(const r of rs){let u;try{u=JSON.parse(r.usage||'{}')}catch{continue}if(u.date!==d)continue;for(const k of ['used','tok','cost'])for(const [id,v] of Object.entries(u[k]||{}))tot[k][id]=(tot[k][id]||0)+v;for(const [id,ms] of Object.entries(u.dead||{}))tot.dead[id]=[...new Set([...(tot.dead[id]||[]),...ms])]}
+ const a=CL.applied.date===d?CL.applied:{date:d,used:{},tok:{},cost:{}},q=quota();let ch=false;
+ for(const k of ['used','tok','cost']){q[k]=q[k]||{};for(const [id,v] of Object.entries(tot[k])){const dl=v-(a[k][id]||0);if(dl>0){q[k][id]=(q[k][id]||0)+dl;a[k][id]=v;ch=true}}}
+ for(const [id,ms] of Object.entries(tot.dead)){const was=(q.dead[id]||[]).length;q.dead[id]=[...new Set([...(q.dead[id]||[]),...ms])];if(q.dead[id].length!==was)ch=true}
+ if(ch){LS.set('quota',q);CL.applied=a;LS.set('cqa_'+CL.id,a);renderKeyMeta()}}
+function renderDl(){const jb=CL.job;if(!jb)return;const rows=[...CL.rows.values()].filter(r=>r.status==='done'),syn=rows.filter(r=>CL.synced[r.idx]===r.ts).length;
+ const name=zipName(jb.site,jb.lang,jb.created),until=new Date(jb.created+7*864e5).toLocaleDateString([],{dateStyle:'medium'});
+ $('#dlInfo').innerHTML=`<b>${rows.length}</b> of ${jb.total} page(s) ready${ACTIVE(jb.status)?' — more are added as the cloud finishes them':''} · ZIP: <code>${esc(name)}</code> · kept online until <b>${until}</b><br>`+(FS?(CL.dir?`📁 Folder <b>${esc(CL.dir.name)}</b>: ${syn} of ${rows.length} saved${CL.needPerm?' — <b>click “Save to my folder” to allow access again</b>':CL.syncing?' — saving…':syn===rows.length&&rows.length?' ✓ (same structure as the live site: each page in its own folder as index.html)':''}`:'📁 Not saved into a folder yet — click “Save to my folder” (pages keep syncing while this tab is open).'):'📱 This browser cannot save into folders — use “Download ZIP”.');
+ $('#dlZip').disabled=!rows.length;$('#dlFolder').classList.toggle('hidden',!FS)}
+async function saveTo(dir,rel,file,html){let last;for(let a=0;a<3;a++){try{return await writeFile(await subDir(dir,rel,true),file,html)}catch(e){last=e;await sleep(600*(a+1))}}throw last}
+async function syncFolder(){if(CL.syncing||!CL.dir||!CL.id)return;const id=CL.id;
+ try{if((await CL.dir.queryPermission({mode:'readwrite'}))!=='granted'){CL.needPerm=true;return renderDl()}}catch{return}
+ const todo=[...CL.rows.values()].filter(r=>r.status==='done'&&CL.synced[r.idx]!==r.ts);const fin=!ACTIVE(CL.job.status);if(!todo.length&&!(fin&&!CL.tmSaved))return;
+ CL.needPerm=false;CL.syncing=true;renderDl();let n=0;
+ try{await pool(todo,4,async r=>{if(CL.id!==id)return;const h=await cPage(r.idx);await saveTo(CL.dir,r.rel,r.file||'index.html',h);CL.synced[r.idx]=r.ts;if(++n%10===0){LS.set('sync_'+id,CL.synced);renderDl()}});
+  if(fin&&CL.id===id&&!CL.tmSaved){const code=langOf(CL.job),name=`_sitelocalizer-memory-${code}.json`;let tm={};try{tm=JSON.parse(await (await (await CL.dir.getFileHandle(name)).getFile()).text())}catch{}Object.assign(tm,await cTM());await writeFile(CL.dir,name,JSON.stringify(tm));CL.tmSaved=true}
+  if(n)log(`📁 ${n} page(s) saved into your folder "${CL.dir.name}"`,'ok')}
+ catch(e){log('Could not save into the folder: '+e.message+' — use “Download ZIP” instead.','warn')}
+ finally{CL.syncing=false;LS.set('sync_'+id,CL.synced);renderDl()}}
+async function cloudSaveFolder(){if(!FS)return toast('This browser cannot save into folders — use “Download ZIP”.');let d=CL.dir;
+ if(d){try{if((await d.queryPermission({mode:'readwrite'}))!=='granted'&&(await d.requestPermission({mode:'readwrite'}))!=='granted')d=null}catch{d=null}}
+ if(!d){try{d=await showDirectoryPicker({id:'slp-out',mode:'readwrite'})}catch(e){return}CL.dir=d;CL.tmSaved=false;try{await idb.set('dir_'+CL.id,d)}catch{}}
+ S.outDir=d;$('#outName').textContent='📁 '+d.name;$('#outName').classList.add('set');CL.needPerm=false;await syncFolder()}
+async function cloudZip(){const jb=CL.job;if(!jb)return;const rows=[...CL.rows.values()].filter(r=>r.status==='done');if(!rows.length)return toast('No finished pages yet.');
+ if(!await loadZipLib())return;const b=$('#dlZip'),z=new JSZip();let n=0;b.disabled=true;
+ try{await pool(rows,6,async r=>{z.file((r.rel?r.rel+'/':'')+(r.file||'index.html'),await cPage(r.idx));b.textContent=`Preparing ZIP… ${++n}/${rows.length}`});
+  z.file(`_sitelocalizer-memory-${langOf(jb)}.json`,JSON.stringify(await cTM()));b.textContent='Compressing…';
+  const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=zipName(jb.site,jb.lang,jb.created);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('ZIP downloaded: '+a.download)}
+ catch(e){toast('ZIP failed: '+e.message)}finally{b.disabled=false;b.textContent='⬇ Download ZIP'}}
+function copyJobLink(){const v=CL.v||(LS.get('cjobs',{})[CL.id]||{}).v,u=location.origin+location.pathname+'?job='+CL.id+(v?'.'+v:'');navigator.clipboard.writeText(u).then(()=>toast('Job link copied — open it on any device to watch or download this job (no login needed). Keep it private.'),()=>prompt('Copy this job link:',u))}
+async function cloudStop(){if(!confirm('Stop the cloud job? Finished pages are kept — you can resume later.'))return;try{await capi('/c/stop',{id:CL.id,v:CL.v});pollCloud()}catch(e){toast(e.message)}}
+async function cloudResume(){const keys=S.keys.map(o=>o.k).filter(Boolean);if(!keys.length)return toast('Add at least one API key first (step 1).');const jb=CL.job;
+ try{await capi('/c/resume',{id:CL.id,v:CL.v,keys,retryFailed:jb.status==='done'||jb.failed>0});CL.finalShown=false;CL.tmSaved=false;$('#doneNote').classList.add('hidden');toast('Resumed in the cloud.');pollCloud();loadJobs()}catch(e){toast('Could not resume: '+e.message)}}
+function moveToCloud(){if(!J||!J.running||J.cloud)return;if(!confirm('Move the rest of this job to the cloud?\n\nThis computer finishes the current batch, then the cloud continues with the remaining pages. Pages already finished stay in your folder. After that you can close the tab or turn off the laptop.'))return;
+ J.moveCloud=true;J.stop=true;J.paused=false;log('☁️ Moving to the cloud — finishing the current batch first…','warn');ui()}
+async function continueLocal(){if(!CL.id||!CL.job)return;const id=CL.id;let d=null;
+ if(FS){d=CL.dir||S.outDir;if(d){try{if((await d.requestPermission({mode:'readwrite'}))!=='granted')d=null}catch{d=null}}
+  if(!d){toast('Choose the folder for the translated pages.');try{d=await showDirectoryPicker({id:'slp-out',mode:'readwrite'})}catch{return}}
+  CL.dir=d;S.outDir=d;$('#outName').textContent='📁 '+d.name;$('#outName').classList.add('set');try{await idb.set('dir_'+id,d)}catch{}}
+ if(!confirm('Continue this job on this computer?\n\nThe cloud stops after its current page (finished pages are kept). Keep this tab open and the laptop ON until it finishes.'))return;
+ $('#toLocalBtn').disabled=true;
+ try{if(ACTIVE(CL.job.status)){await capi('/c/stop',{id,v:CL.v});log('Stopping the cloud machines…','warn');clearTimeout(CL.timer);
+   for(let i=0;i<60&&CL.id===id;i++){await sleep(3000);await pollCloud();clearTimeout(CL.timer);if(!ACTIVE(CL.job.status))break}}
+  await syncFolder();
+  const all=await capi(`/c/job?${jq()}&all=1`),cf=JSON.parse(all.cfg||'{}');applySettings(cf.settings);
+  const rows=all.pages,rest=rows.filter(r=>r.status!=='done').map(r=>({rel:r.rel,file:r.file||'index.html',url:r.url,key:r.pkey,sel:true}));
+  if(!rest.length){toast('Nothing left — every page is already done.');return}
+  if(!S.pages.length)setPages(rows.map(r=>({rel:r.rel,file:r.file||'index.html',url:r.url,key:r.pkey})));
+  const c=cfg(),tm=await cTM();const m=S.tmc[c.L.code]||(S.tmc[c.L.code]=new Map());for(const [a,b] of Object.entries(tm))m.set(a,b);
+  S.selOverride=new Set(cf.selected||rows.map(r=>r.pkey));setRun('local');
+  await runJob(rest,c,processPage,`💻 Continuing on this computer: ${rest.length} page(s) left → ${c.L.name}`,'translate')}
+ catch(e){toast('Could not continue here: '+e.message)}finally{$('#toLocalBtn').disabled=false}}
+async function loadJobs(){let r;try{r=await capi('/c/list')}catch{return []}const L=r.jobs||[];$('#jobsCard').classList.toggle('hidden',!L.length);
+ const lab={queued:['wa','In queue'],running:['run','Running'],done:['ok','Finished'],stopped:['wa','Stopped'],paused:['er','Paused — keys used up'],error:['er','Error']};
+ $('#jobsBody').innerHTML=L.map(j=>{const [c,t]=lab[j.status]||['',j.status];return `<tr><td style="white-space:nowrap">${new Date(j.created).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td><td>${esc(j.title||'')}</td><td>${j.done}/${j.total}${j.failed?` · ${j.failed} failed`:''}</td><td><span class="badge ${c}"${j.msg?` title="${esc(j.msg)}"`:''}>${t}</span></td><td><button class="btn sm ${ACTIVE(j.status)?'':'pri'}" onclick="attachCloud('${j.id}')">${ACTIVE(j.status)?'👁 Watch':'⬇ Open &amp; download'}</button></td></tr>`}).join('');return L}
+async function cloudBoot(){const m=location.search.match(/[?&]job=([0-9a-f]{32})(?:\.([0-9a-f]{32}))?/);const L=await loadJobs();
+ if(m)return attachCloud(m[1],m[2]||'');const act=L.find(j=>ACTIVE(j.status));if(act)attachCloud(act.id)}
+initSettings();renderKeys();setMode(['crawl','urls'].includes(LS.get('mode'))?LS.get('mode'):'crawl');setRun(LS.get('run',FS?'local':'cloud'));
+if(!RUNNER){histFlush().then(histLoad);cloudBoot()}setInterval(renderKeyMeta,60000);
+</script>
+</body>
+</html>
