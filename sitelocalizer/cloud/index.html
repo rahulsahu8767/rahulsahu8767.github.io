@@ -521,7 +521,7 @@ async function gemini(sys,arr){let trans=0,minute=0;
    catch(e){const er=new Error('Unusable reply ('+e.message.slice(0,80)+')');er.parse=true;throw er}}
   const who=`Key #${p.i+1} · ${p.m}`;
   if(st===429){if(OR&&/upstream|temporarily|provider/i.test(msg+txt)){S.cool[p.m]=Date.now()+120000;log(`${p.m} is busy right now — trying another free model`,'warn');await sleep(1500);continue}
-   if(/PerDay|per.?day|daily/i.test(msg+txt)||minute>=3){if(OR)chainOf(p.k).forEach(m=>markDead(p.k,m));else markDead(p.k,p.m);log(`${who}: daily free limit reached → trying next ${OR?'key':'model/key'}`,'warn');minute=0;continue}
+   if(/PerDay|per.?day|daily/i.test(msg+txt)){if(OR)chainOf(p.k).forEach(m=>markDead(p.k,m));else markDead(p.k,p.m);log(`${who}: daily free limit reached → trying next ${OR?'key':'model/key'}`,'warn');minute=0;continue}
    minute++;const d=+((txt.match(/"retryDelay":\s*"(\d+)/)||[])[1])||(OR?15:20);S.kcool[kid(p.k)+'|'+p.m]=Date.now()+(d+1)*1000;const alt=pick(true);if(alt){minute--;log(`${who}: per-minute limit — using ${alt.i!==p.i?'Key #'+(alt.i+1)+' · ':''}${alt.m} meanwhile`,'inf');continue}log(`${who}: per-minute limit — waiting ${d}s (normal on free tier)`,'warn');await sleep((d+1)*1000);continue}
   if(st===404||(st===400&&/not found|is not supported|unknown model|not a valid model/i.test(msg))){if(OR)S.orModels=S.orModels.filter(m=>m!==p.m);else S.models=S.models.filter(m=>m!==p.m);log(`Model ${p.m} not available — removed from chain`,'warn');if(!chainOf(p.k).length&&OR)await loadOrModels(true);if(!S.models.length&&!S.orModels.length)throw new Error('No usable model. Click "Test" next to your key to auto-detect models.');continue}
   if(st===401||st===403||(st===400&&/api.?key/i.test(msg))||(OR&&st===402)){S.kst[p.i]={s:'bad',msg:'Rejected: '+(msg||'HTTP '+st).slice(0,90)};renderKeyMeta();log(`Key #${p.i+1} rejected: ${msg||st}`,'err');continue}
@@ -531,7 +531,7 @@ async function gemini(sys,arr){let trans=0,minute=0;
   throw new Error(`${PNAME[p.pv]} error ${st}: ${(msg||txt).slice(0,200)}`)}}
 async function translateBatch(arr,sys,depth=0){const pk=pick();if(pk&&pk.pv==='or'&&arr.length>60){const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
  for(let a=1;;a++){try{return await gemini(sys,arr)}catch(e){if(!e.parse)throw e;
-  if(arr.length>1&&(a>=2||e.split)){log(e.split?e.message:`Splitting batch of ${arr.length} into 2 smaller batches`,e.split?'warn':'inf');const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
+  if(arr.length>1&&(a>=2||e.split||(arr.length>12&&/items, expected/.test(e.message)))){log(e.split?e.message:`Splitting batch of ${arr.length} into 2 smaller batches`,e.split?'warn':'inf');const h=Math.ceil(arr.length/2);return [...await translateBatch(arr.slice(0,h),sys,depth+1),...await translateBatch(arr.slice(h),sys,depth+1)]}
   if(a>=3){log(`Kept 1 item unchanged (the model could not translate it): "${String(arr[0]?.source??arr[0]).slice(0,60)}"`,'warn');return arr.slice()}
   log(e.message+` — retry in ${2**a}s`,'warn');await sleep(2**a*1000)}}}
 function chunks(list,n,maxChars){const out=[];let cur=[],ch=0;for(const s of list){if(cur.length&&(cur.length>=n||ch+s.length>maxChars)){out.push(cur);cur=[];ch=0}cur.push(s);ch+=s.length}if(cur.length)out.push(cur);return out}
@@ -636,7 +636,7 @@ function termHints(batch){const tm=J.tm;if(!tm||tm.size<5)return'';const text=ba
  return out.length?`\nESTABLISHED TRANSLATIONS on this website — reuse exactly the same wording for these terms:\n${out.join('\n')}`:''}
 async function translateUnits(units,c,useTM){const uniq=[...new Set(units.map(u=>u.src))],todo=useTM?uniq.filter(s=>!J.tm.has(s)):uniq;
  log(`  ${units.length} text items · ${uniq.length} unique${useTM?` · ${uniq.length-todo.length} from memory`:''}`,'inf');
- stage(2);const sys=sysPrompt(c,false),bsz=Math.max(100,Math.min(c.batch,Math.ceil(todo.length/3))),bs=chunks(todo,bsz,16000);J.sub={n:0,tot:bs.length+(c.pass2?1:0)+(c.review?1:0)};
+ stage(2);const sys=sysPrompt(c,false),bsz=Math.max(100,Math.min(c.batch,Math.ceil(todo.length/3))),bs=chunks(todo,bsz,c.L.nonLatin?7000:12000);J.sub={n:0,tot:bs.length+(c.pass2?1:0)+(c.review?1:0)};
  let next=0,err=null;const run=async()=>{while(!err&&next<bs.length){const i=next++;try{await gate();const res=await translateBatch(bs[i],sys+termHints(bs[i]));bs[i].forEach((s,j)=>J.tm.set(s,res[j]));J.strings+=bs[i].length;J.sub.n++;J.subTxt=`Translated ${J.sub.n} of ${bs.length} batch(es)`;ui()}catch(e){err=err||e}}};
  if(bs.length){J.subTxt=`Translating ${bs.length} batch(es)${bs.length>1?' in parallel':''}`;ui();await Promise.all(Array.from({length:Math.min(3,bs.length)},run));if(err)throw err}else{J.subTxt='All text found in translation memory';ui()}
  units.forEach(u=>{const t=J.tm.get(u.src);if(t!=null)u.set(t)});if(c.review)await reviewPass(units,c,new Set(todo));if(c.pass2)await qaPass(units,c)}
@@ -649,8 +649,9 @@ Never change brand, website, doctor, hospital or product names, medical acronyms
 GLOSSARY & RULES:
 ${c.glossary}`}
 async function reviewPass(units,c,fresh){const map=new Map();for(const u of units)if(fresh.has(u.src)&&!map.has(u.src)&&u.cur!==u.src&&/[A-Za-z]{2}/.test(u.src))map.set(u.src,u.cur);if(!map.size){J.sub.n++;return}
+ J.strong=true;const pk0=pick();J.strong=false;if(!pk0||(pk0.pv==='g'&&/lite/i.test(pk0.m))){if(!S.revSkipLog){S.revSkipLog=1;log('  AI proofreading paused — the stronger models have used up today’s free quota (quality checks still run)','warn')}J.sub.n++;return}
  stage(3);J.subTxt='AI proofreading';ui();const sys=reviewPrompt(c),bs=[];let cur=[],ch=0;
- for(const [s,t] of map){const l=s.length+t.length;if(cur.length&&(cur.length>=120||ch+l>14000)){bs.push(cur);cur=[];ch=0}cur.push([s,t]);ch+=l}if(cur.length)bs.push(cur);
+ for(const [s,t] of map){const l=s.length+t.length;if(cur.length&&(cur.length>=80||ch+l>(c.L.nonLatin?8000:12000))){bs.push(cur);cur=[];ch=0}cur.push([s,t]);ch+=l}if(cur.length)bs.push(cur);
  let fixed=0,next=0,err=null;J.strong=true;
  const run=async()=>{while(!err&&next<bs.length){const b=bs[next++];try{await gate();const res=await translateBatch(b,sys);b.forEach(([s,t],i)=>{const v=res[i];if(typeof v==='string'&&v.trim()&&v.trim()!==t){const nv=v.trim();if(!qaIssue(s,nv,c)||qaIssue(s,t,c)){J.tm.set(s,nv);fixed++}}})}catch(e){err=err||e}}};
  try{await Promise.all(Array.from({length:Math.min(2,bs.length)},run))}finally{J.strong=false}
@@ -812,7 +813,7 @@ function langOf(jb){const m=String(jb&&jb.lang||'').match(/\(([\w-]+)\)$/);retur
 function pageSettings(){const s={};document.querySelectorAll('[data-save]').forEach(el=>{if(['urlList','crawlUrl','rememberKeys'].includes(el.id))return;s[el.id]=el.type==='checkbox'?el.checked:el.value});return s}
 function applySettings(s){for(const [id,v] of Object.entries(s||{})){const el=document.getElementById(id);if(!el||!el.hasAttribute('data-save'))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v;LS.set('f_'+id,el.type==='checkbox'?el.checked:el.value)}onSetting()}
 
-async function cloudStart(pages,opt={}){const c=opt.cfg||cfg(),keys=S.keys.map(o=>o.k).filter(Boolean);
+async function cloudStart(pages,opt={}){const c=opt.cfg||cfg(),keys=[...new Set(S.keys.map(o=>o.k).filter(Boolean))];
  if(!keys.length)return toast('Add at least one API key (see the guide).');
  pages=pages.filter(p=>p.url);if(!pages.length)return toast('Load the pages first (Scan Website / Paste Links) and select at least one.');
  if(!opt.moved){if(!c.enRoot&&!confirm('The English site link is empty — CSS and images will not load in the translated pages and SEO links will be skipped. Continue anyway?'))return;
