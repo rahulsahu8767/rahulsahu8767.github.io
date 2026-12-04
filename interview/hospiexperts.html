@@ -60,6 +60,77 @@ details{background:var(--card);border-radius:14px;margin:8px 0;padding:10px 14px
 <details><summary>Salary expectation?</summary><div class="a">Pehle unse poocho: "What is the range for this role?" Phir: "As a fresher, I'm flexible; I'd expect a fair package in that range with growth after performance." <span class="warn">Turant koi chhota number mat bolna.</span></div></details>
 <details><summary>Notice period / current job?</summary><div class="a">"I'm currently working at Forerunner; I can join after a short notice, around 2 weeks / as discussed." (Jo sach ho wahi bolna.)</div></details>
 
+<h2>5A. NABH – thoda detail mein</h2>
+<div class="card"><ul>
+<li><b>Do level:</b> <b>Entry Level</b> (chhote hospitals, basic standards) aur <b>Full Accreditation</b>. Certificate milne ke baad har saal/beech mein <b>surveillance audit</b> hota hai.</li>
+<li><b>Process:</b> Gap analysis → SOPs/documents banana → staff training → internal audit → NABH ko application → assessor visit → NC (non-conformities) close karna → certificate.</li>
+<li><b>Chapters ek line mein:</b>
+<ul><li><b>AAC</b> – patient ka registration, admission, assessment, discharge</li>
+<li><b>COP</b> – treatment ke standard tareeke (emergency, ICU, OT, blood)</li>
+<li><b>MOM</b> – dawai store karna, prescribe karna, high-risk medicines</li>
+<li><b>PRE</b> – patient ke rights, consent, complaint system</li>
+<li><b>IPC</b> – infection control: hand hygiene, biomedical waste, sterilisation</li>
+<li><b>PSQ</b> – patient safety &amp; quality: indicators, incidents, audits</li>
+<li><b>ROM</b> – hospital management, leadership, policies</li>
+<li><b>FMS</b> – building safety, fire, equipment maintenance</li>
+<li><b>HRM</b> – staff hiring, training, records</li>
+<li><b>IMS</b> – medical records, data, confidentiality</li></ul></li>
+<li><b>Quality indicators (KPI) ke examples:</b> OPD waiting time, bed occupancy, hospital infection rate, medication errors, patient fall rate, readmission rate, patient satisfaction score.
+<br>Example: <i>100 patients mein se 2 ko infection hua → infection rate = 2/100 × 100 = 2%.</i></li>
+<li><b>CAPA example:</b> Problem – files late milti hain. Root cause – manual register. Corrective – pending files aaj clear. Preventive – software mein tracking + daily check.</li>
+<li><b>Common documents:</b> SOP, policy, checklist, registers/logs, audit report, training record, incident report.</li>
+</ul></div>
+
+<h2>5B. Hospital software (HIS/HMS) ke parts</h2>
+<div class="card"><ul>
+<li><b>Registration / Front desk</b> – patient ID (UHID), appointment</li>
+<li><b>OPD / IPD</b> – doctor visit, admission, ward/bed</li>
+<li><b>EMR</b> – patient ki digital file (diagnosis, notes)</li>
+<li><b>Billing / Insurance (TPA)</b>, <b>Pharmacy</b>, <b>Lab (LIS)</b>, <b>Radiology</b>, <b>Inventory</b>, <b>MRD</b>, <b>Reports / MIS</b></li>
+<li>NABH ke liye software mein: indicators ka data, audit checklists, incident reporting, document control (SOP version), training records.</li>
+</ul></div>
+
+<h2>5C. Support – detail</h2>
+<div class="card"><ul>
+<li><b>L1 support</b> (tum): call/WhatsApp lena, basic problem solve, user ko guide karna. <b>L2/L3</b>: developer/technical team.</li>
+<li><b>SLA</b> = kitne time mein jawab/solution dena hai (jaise urgent 2 ghante, normal 24 ghante).</li>
+<li><b>Ticket mein kya likhte hain:</b> client/hospital naam, user, module, problem, steps to reproduce, screenshot, priority (High/Medium/Low), status (Open → In progress → Resolved → Closed).</li>
+<li><b>Sample bug report:</b> <i>"Hospital: ABC, Module: Billing. Steps: open patient → add bill → save. Expected: bill saves. Actual: error 'Invalid amount'. Screenshot attached. Priority: High (billing blocked)."</i></li>
+<li><b>Common quick fixes:</b> logout-login, browser refresh / cache clear (Ctrl+Shift+R), doosra browser, internet check, user ka role/permission check, sahi date/format check.</li>
+<li><b>Remote tools:</b> AnyDesk / TeamViewer / Google Meet screen share.</li>
+<li><b>Bolne ka tareeka:</b> polite, simple Hindi/English, jargon kam; "Sir/Ma'am, main abhi check karta hoon, 10 minute mein update deta hoon."</li>
+</ul></div>
+
+<h2>5D. Excel – jo aana chahiye</h2>
+<div class="card"><ul>
+<li><b>SUM / AVERAGE</b>: <code>=SUM(B2:B20)</code></li>
+<li><b>COUNTIF</b>: kitne "Pending" → <code>=COUNTIF(C2:C100,"Pending")</code></li>
+<li><b>VLOOKUP</b>: ID se naam dhoondo → <code>=VLOOKUP(A2,Sheet2!A:B,2,FALSE)</code></li>
+<li><b>IF</b>: <code>=IF(D2&gt;30,"Late","OK")</code></li>
+<li>Filter, Sort, Freeze panes, Conditional formatting, simple <b>Pivot table</b> (count by status/department), chart.</li>
+</ul></div>
+
+<h2>5E. Aur sawaal (technical + HR)</h2>
+<details><summary>What is a database? / SQL basic</summary><div class="a">"Database stores data in tables, like patients table with ID, name, date. SQL is used to read/update it, for example <code>SELECT name FROM patients WHERE date = '2026-12-05';</code>"</div></details>
+<details><summary>Bug vs feature request?</summary><div class="a">"Bug = something that should work but doesn't. Feature request = a new thing the client wants. Bugs go to fixing by priority; feature requests go to the product team for planning."</div></details>
+<details><summary>How will you train a nurse who is not good with computers?</summary><div class="a">"Step by step, one task at a time, show on screen, let them do it themselves, give a 1-page guide with screenshots, and check after a day."</div></details>
+<details><summary>Data privacy in hospitals?</summary><div class="a">"Patient data is confidential – never share outside, use own login only, don't send data on personal WhatsApp, lock screen when away."</div></details>
+<details><summary>Your strengths?</summary><div class="a">"Quick learner, patient with users, and I explain technical things simply. I also like making things organised and documented."</div></details>
+<details><summary>Your weakness?</summary><div class="a">"I sometimes go too deep into fixing one problem. Now I set a time limit and escalate if needed, so other work doesn't wait."</div></details>
+<details><summary>Why leave current job?</summary><div class="a">"My current role is small; I want a structured company with more learning, a real team and long-term growth." (Kabhi purani company ki burai mat karna.)</div></details>
+<details><summary>Where do you see yourself in 3–5 years?</summary><div class="a">"Growing into a senior support / implementation or product role here, handling bigger clients and improving the product with feedback."</div></details>
+<details><summary>Multiple clients calling at once?</summary><div class="a">"Prioritise by impact – billing/emergency first – reply to everyone with a time estimate, log all tickets, and update one by one."</div></details>
+<details><summary>Ek mistake jo tumse hui?</summary><div class="a">Sach wala chhota example + kya seekha. Jaise: "Once I updated a website without a backup and a page broke; I fixed it fast and now I always take a backup before changes."</div></details>
+
+<h2>5F. Interview ke time</h2>
+<div class="card"><ul>
+<li>Andar jaate hi smile + "Good afternoon". Baithne ke liye poochne ka wait karo.</li>
+<li>Seedha baitho, aankh milake baat, dheere aur saaf bolo. Na aaye to: "I'm not sure, but I will learn it quickly" – jhooth mat bolna.</li>
+<li>Resume ki har line pe bolne ko taiyaar raho (YouTube automation, website work).</li>
+<li>End mein: "Thank you for your time. When can I expect to hear back?"</li>
+<li><b>Ghar aake WhatsApp:</b> <i>"Thank you Nikita ma'am for today's interview. I'm very interested in the role and look forward to hearing from you. – Rahul Sahu"</i></li>
+</ul></div>
+
 <h2>6. Tum unse poochna (2-3 sawaal)</h2>
 <div class="card"><ul><li>What will my first 30 days look like? Any training on Nabh Buddy / NABH?</li>
 <li>How many hospital clients do you support, and how does the support team work (tickets, calls, visits)?</li>
