@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why broken link checkers miss deleted YouTube videos (and what to use instead)</title>
+<meta name="description" content="A deleted YouTube video still returns 200 OK, so broken link checkers think it works. Here is the reliable way to detect dead YouTube embeds on a WordPress site.">
+<style>body{margin:0;background:#fff;color:#1b2433;font:18px/1.7 Georgia,serif}main{max-width:720px;margin:0 auto;padding:28px 18px 60px}h1{font:800 32px/1.25 system-ui,sans-serif}h2{font:700 23px system-ui,sans-serif;margin-top:34px}code{background:#f1f3f7;padding:2px 6px;border-radius:6px}table{border-collapse:collapse;width:100%;font-family:system-ui,sans-serif;font-size:16px}td,th{border:1px solid #dde3ec;padding:8px}.cta{background:#fff1f3;border-left:5px solid #ff5d73;padding:14px 16px;border-radius:8px;font-family:system-ui,sans-serif}a{color:#d6334b}</style></head><body><main>
+<h1>Why broken link checkers miss deleted YouTube videos</h1>
+<p>You ran a broken link checker, it said everything is fine – but readers still tell you a video in your post "doesn't play". Here's why.</p>
+<h2>The 200 OK problem</h2>
+<p>Link checkers send a request to each URL and flag it only when the server answers with an error such as <code>404 Not Found</code>. When a YouTube video is deleted or made private, the watch page still loads and answers <code>200 OK</code> – it just shows "Video unavailable" inside. To a link checker, that is a healthy link.</p>
+<h2>What actually tells you the truth</h2>
+<p>YouTube's public <b>oEmbed</b> endpoint (the same one WordPress uses to turn a link into a player) answers differently:</p>
+<table><tr><th>oEmbed answer</th><th>Meaning</th></tr>
+<tr><td>200</td><td>Video works and can be embedded</td></tr>
+<tr><td>401 / 403</td><td>Private, or the owner disabled embedding</td></tr>
+<tr><td>404 / 400</td><td>Deleted or never existed</td></tr></table>
+<h2>Checking a whole site</h2>
+<p>Doing this by hand for hundreds of posts is not realistic. <a href="../">EmbedPulse</a> extracts every YouTube video from your posts (blocks, iframes, shortcodes, plain links), checks each one through oEmbed, caches the result, hides dead videos from visitors and gives you one-click Replace/Remove – then repeats the check every week.</p>
+<div class="cta">💓 Free download, no API key: <a href="../">EmbedPulse for WordPress →</a></div>
+</main></body></html>
