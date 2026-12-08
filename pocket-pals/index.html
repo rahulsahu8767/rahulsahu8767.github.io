@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Pals: Island Puzzles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff;font-family:Fredoka,system-ui,sans-serif;color:#fff;user-select:none}
+#app canvas{display:block}
+.ui{position:fixed;pointer-events:none;inset:0}.ui *{pointer-events:auto}
+.card{background:rgba(35,25,85,.82);border-radius:22px;padding:14px 20px;box-shadow:0 8px 30px rgba(0,0,0,.18);backdrop-filter:blur(6px)}
+.btn{font:700 22px Fredoka,sans-serif;border:0;border-radius:18px;padding:14px 28px;cursor:pointer;color:#3a2a00;background:#ffd23c;box-shadow:0 6px 0 #c99a10;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a10}.btn.alt{background:#fff;color:#4a3a9a;box-shadow:0 6px 0 #b9b0e8}
+.screen{display:none}
+body[data-phase=menu] #menu,body[data-phase=play] #play,body[data-phase=win] #play,body[data-phase=win] #win{display:block}
+#menu{position:fixed;inset:0;display:none;background:linear-gradient(90deg,rgba(40,25,100,.55),rgba(40,25,100,.05) 60%)}
+#menu .left{position:absolute;left:4vw;top:6vh;width:min(560px,46vw)}
+h1{font-size:clamp(40px,5.6vw,84px);margin:0;line-height:.95;text-shadow:0 6px 0 #6a3cc0,0 10px 24px rgba(0,0,0,.25)}
+h1 span{color:#ffd23c}.sub{font-size:20px;margin:10px 0 18px;opacity:.95}
+#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.lvl{font-family:Fredoka;border:0;border-radius:14px;background:rgba(255,255,255,.92);color:#4a3a9a;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.lvl b{font-size:22px}.lvl small{font-size:11px;white-space:nowrap;overflow:hidden;max-width:100%}.lvl i{font-style:normal;color:#f0a800;font-size:13px}.lvl.lock{opacity:.45;cursor:default}
+.join{position:absolute;right:4vw;top:6vh;width:min(330px,30vw);text-align:center}
+.qr{background:#fff;border-radius:16px;padding:10px;margin:10px auto;width:100%;aspect-ratio:1}.qr svg{width:100%;height:100%;display:block}
+.code{font-size:40px;letter-spacing:8px;color:#ffd23c;font-weight:700}.url{font-size:12px;opacity:.8;word-break:break-all}
+.players{display:grid;gap:6px;margin-top:10px}.pl{background:var(--c);color:#1d1530;border-radius:12px;padding:6px 10px;font-weight:700}.pl.empty{background:rgba(255,255,255,.12);color:#fff;font-weight:500;font-size:14px}
+#play .top{position:absolute;left:18px;top:14px;display:flex;gap:12px;align-items:stretch}
+#play .stat{text-align:center;min-width:90px}.stat small{display:block;font-size:13px;opacity:.8}.stat b{font-size:28px}
+#lvNum{font-size:13px;opacity:.8}#lvName{font-size:26px;font-weight:700}
+#play .mini{position:absolute;right:16px;top:14px;display:flex;gap:10px;align-items:center}
+#play .mini .qr{width:96px;margin:0;padding:5px;border-radius:10px}#play .mini .code{font-size:24px;letter-spacing:4px}
+#play .bottom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;white-space:nowrap}
+#hint{font-size:18px}.small{font-size:15px;padding:9px 16px;border-radius:14px}
+#win{position:fixed;inset:0;display:none;background:rgba(30,20,80,.35)}
+#win .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:30px 50px;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+#winTitle{font-size:56px;font-weight:700;color:#ffd23c;text-shadow:0 5px 0 #a36a00}
+#winCrowns{font-size:70px;letter-spacing:6px;color:rgba(255,255,255,.25)}#winCrowns .on{color:#ffd23c;text-shadow:0 0 18px #ffb000}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
+#toast{position:fixed;left:50%;top:90px;transform:translate(-50%,-20px);opacity:0;transition:.25s;font-size:24px;font-weight:700;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.keys{font-size:13px;opacity:.85;margin-top:12px;line-height:1.5}
+</style>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script><script src="vendor/qrcode.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body data-phase="menu">
+<div id="app"></div>
+<div class="ui">
+  <div id="menu" class="screen">
+    <div class="left">
+      <h1>POCKET <span>PALS</span></h1>
+      <div class="sub">Island Puzzles · 1–4 players · your phone is the controller</div>
+      <button class="btn" id="playBtn">▶ PLAY</button>
+      <div id="levels"></div>
+      <div class="keys">No phone? Keyboard: Arrows = player 1 · WASD = player 2 · Z undo · R restart · M music</div>
+    </div>
+    <div class="join card">
+      <div style="font-size:20px;font-weight:700">📱 Scan to join</div>
+      <div class="qr"></div>
+      <div>or open the link, code</div><div class="code">····</div><div class="url"></div>
+      <div class="players"></div>
+    </div>
+  </div>
+  <div id="play" class="screen">
+    <div class="top">
+      <div class="card"><div id="lvNum"></div><div id="lvName"></div></div>
+      <div class="card stat"><small>STARS</small><b id="starCount">0/0</b></div>
+      <div class="card stat"><small>MOVES</small><b id="moves">0</b></div>
+      <div class="card stat"><small>PAR</small><b id="par">0</b></div>
+    </div>
+    <div class="mini card"><div class="qr"></div><div><div style="font-size:13px">Join</div><div class="code">····</div></div></div>
+    <div class="bottom"><div class="card" id="hint"></div><button class="btn alt small" id="undoBtn">↶ Undo</button><button class="btn alt small" id="resetBtn">⟲ Restart</button></div>
+  </div>
+  <div id="win" class="screen"><div class="card">
+    <div id="winTitle">ISLAND CLEAR!</div><div id="winCrowns"></div><div id="winText" style="font-size:22px;margin-bottom:18px"></div>
+    <button class="btn" id="nextBtn">Next island ▶</button> <button class="btn alt" id="againBtn">Try again</button> <button class="btn alt" id="menuBtn">Menu</button>
+  </div></div>
+  <div id="toast"></div>
+</div>
+<script type="module" src="game.js"></script>
+</body></html>

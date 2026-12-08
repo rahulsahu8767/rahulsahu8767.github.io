@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2a1f6a"><title>Pocket Pals Controller</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif;color:#fff;background:#2a1f6a}
+body{display:flex;flex-direction:column;--c:#ffd23c}
+header{background:var(--c);color:#1d1530;padding:12px 16px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}
+header .e{font-size:38px}header small{display:block;font-weight:600;font-size:13px;opacity:.75}
+main{flex:1;display:flex;align-items:center;justify-content:space-around;gap:10px;padding:12px}
+.dpad{position:relative;width:min(78vw,52vh,340px);aspect-ratio:1}
+.dpad button{position:absolute;width:36%;height:36%;border:0;border-radius:22px;background:#4a3a9a;color:#fff;font-size:44px;box-shadow:0 7px 0 #241a5a}
+.dpad button.on{transform:translateY(5px);box-shadow:0 2px 0 #241a5a;background:var(--c);color:#1d1530}
+.u{left:32%;top:0}.d{left:32%;bottom:0}.l{left:0;top:32%}.r{right:0;top:32%}
+.dpad .mid{position:absolute;left:32%;top:32%;width:36%;height:36%;border-radius:50%;background:#3a2c80;display:flex;align-items:center;justify-content:center;font-size:42px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:120px}
+.side button{border:0;border-radius:18px;padding:16px 10px;font-size:18px;font-weight:800;background:#fff;color:#4a3a9a;box-shadow:0 5px 0 #b9b0e8}
+.side button:active{transform:translateY(3px);box-shadow:0 2px 0 #b9b0e8}
+#go{background:#ffd23c;color:#3a2a00;box-shadow:0 5px 0 #c99a10;font-size:22px;padding:22px 10px}
+@media (orientation:portrait){main{flex-direction:column}.side{flex-direction:row;width:100%}.side button{flex:1}}
+#cover{position:fixed;inset:0;background:#2a1f6a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font-size:20px}
+#cover input{font-size:34px;letter-spacing:10px;text-align:center;width:210px;border-radius:14px;border:0;padding:10px;text-transform:uppercase}
+#cover button{font-size:22px;font-weight:800;border:0;border-radius:16px;padding:14px 30px;background:#ffd23c;color:#3a2a00}
+</style>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
+</head><body>
+<header><span class="e" id="emo">🎮</span><div><span id="who">Connecting…</span><small id="st">Pocket Pals controller</small></div></header>
+<main>
+  <div class="dpad"><button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button><div class="mid" id="mid">🐾</div><button class="r" data-d="right">▶</button><button class="d" data-d="down">▼</button></div>
+  <div class="side"><button id="go">▶ PLAY</button><button data-a="undo">↶ Undo</button><button data-a="reset">⟲ Restart</button></div>
+</main>
+<div id="cover"><div style="font-size:30px;font-weight:800">🐾 Pocket Pals</div><div id="msg">Type the code shown on the big screen</div>
+  <input id="code" maxlength="4" autocomplete="off"><button id="joinBtn">Join</button></div>
+<script type="module">
+import { pad } from "./net.js";
+const $ = (id) => document.getElementById(id);
+let link = null, wake = null;
+const params = new URLSearchParams(location.search);
+function connect(code) {
+  $("msg").textContent = "Connecting to " + code + "…"; $("joinBtn").style.display = "none";
+  link = pad(code, onMsg, (s, how) => {
+    if (s === "on") { $("st").dataset.how = how; $("cover").style.display = "none"; localStorage.setItem("pp_last", code); keepAwake(); }
+    else { $("cover").style.display = "flex"; $("joinBtn").style.display = ""; $("joinBtn").textContent = "Retry";
+      $("msg").textContent = s === "nohost" ? "Screen not found. Check the code." : s === "off" ? "Disconnected." : "Could not connect. Check internet and try again."; }
+  });
+}
+function onMsg(m) {
+  if (m.t === "you") { document.body.style.setProperty("--c", m.color); $("emo").textContent = m.emoji; $("mid").textContent = m.emoji; $("who").textContent = `You are ${m.name}!`; $("st").textContent = `Player ${m.k + 1} · ${$("st").dataset.how || ""} link`; }
+  if (m.t === "buzz" && navigator.vibrate) navigator.vibrate(m.ms);
+  if (m.t === "phase") $("go").textContent = m.p === "menu" ? "▶ PLAY" : m.p === "win" ? "NEXT ▶" : "▶ GO";
+  if (m.t === "full") { $("msg").textContent = "Game is full (4 players)."; $("cover").style.display = "flex"; }
+}
+async function keepAwake() { try { wake = await navigator.wakeLock.request("screen"); } catch (_) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && link) keepAwake(); });
+// D-pad: press = move, hold = repeat
+document.querySelectorAll(".dpad button").forEach((b) => {
+  let t = null;
+  const go = () => { link && link.send({ t: "mv", d: b.dataset.d }); if (navigator.vibrate) navigator.vibrate(8); };
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("on"); go(); clearInterval(t); t = setTimeout(function rep() { go(); t = setTimeout(rep, 150); }, 280); });
+  const stop = () => { b.classList.remove("on"); clearTimeout(t); };
+  b.addEventListener("pointerup", stop); b.addEventListener("pointercancel", stop); b.addEventListener("lostpointercapture", stop);
+});
+document.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", () => link && link.send({ t: "act", a: b.dataset.a })));
+$("go").addEventListener("click", () => link && link.send({ t: "act", a: "go" }));
+// swipe anywhere outside the buttons also moves
+let sx = 0, sy = 0;
+document.querySelector("main").addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
+document.querySelector("main").addEventListener("pointerup", (e) => { if (e.target.tagName === "BUTTON") return; const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 40) link && link.send({ t: "mv", d: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up") }); });
+$("joinBtn").onclick = () => { const c = $("code").value.trim().toUpperCase(); if (c.length === 4) connect(c); };
+$("code").value = params.get("r") || localStorage.getItem("pp_last") || "";
+if (params.get("r")) connect(params.get("r"));
+</script>
+</body></html>
