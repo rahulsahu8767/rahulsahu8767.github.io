@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14102e"><title>Turbo Pals Wheel</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif;color:#fff;background:#14102e}
+body{--c:#ff4757;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--c);font-weight:800}header .e{font-size:26px}#info{margin-left:auto;font-size:15px}
+main{flex:1;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:10px;padding:10px}
+.pedal{border:0;border-radius:24px;font-size:26px;font-weight:900;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35)}.pedal.on{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.35);filter:brightness(1.25)}
+#brake{background:#e84a5f}#gas{background:#2ecc71}#nitro{background:linear-gradient(#3db5ff,#2a6cff);height:34%;font-size:22px}
+.mid{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:space-between}
+#wheel{width:min(30vw,44vh);aspect-ratio:1;border-radius:50%;border:12px solid #444;position:relative;background:radial-gradient(circle,#333 22%,transparent 23%);transition:transform .05s}
+#wheel::before{content:"";position:absolute;left:50%;top:8%;width:10px;height:42%;background:var(--c);transform:translateX(-50%);border-radius:5px}
+.bar{width:100%;height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#66ccff,#ffc41f)}
+.row{display:flex;gap:8px;width:100%}.row button{flex:1}.sm{border:0;border-radius:12px;padding:8px;font-weight:800;background:#fff;color:#2a2070;font-size:14px}
+#steerBtns{display:none;gap:10px;width:100%}#steerBtns button{flex:1;height:100%}
+body.btns #wheel{display:none}body.btns #steerBtns{display:flex;flex:1}
+#cover,#rot{position:fixed;inset:0;background:#14102e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;font-size:19px}
+#rot{display:none;z-index:5}@media (orientation:portrait){#rot.need{display:flex}}
+#cover input{font-size:30px;letter-spacing:10px;text-align:center;width:200px;border-radius:14px;border:0;padding:8px;text-transform:uppercase}
+.big{font-size:22px;font-weight:900;border:0;border-radius:16px;padding:14px 30px;background:#ffc41f;color:#3a2a00}
+#go{display:none}body.wait #go{display:block}
+</style>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
+</head><body>
+<header><span class="e" id="emo">🏎️</span><span id="who">Connecting…</span><span id="info"></span></header>
+<main>
+  <button class="pedal" id="brake">BRAKE<br><small style="font-size:13px">hold + turn = DRIFT</small></button>
+  <div class="mid">
+    <div id="wheel"></div>
+    <div id="steerBtns"><button class="pedal" id="sl" style="background:#5a4ad1">◀</button><button class="pedal" id="sr" style="background:#5a4ad1">▶</button></div>
+    <div class="bar"><i id="nbar"></i></div>
+    <button class="pedal" id="nitro" style="width:100%">🔥 NITRO</button>
+    <div class="row"><button class="sm" id="mode">Use buttons</button><button class="sm" id="cal">Re-center</button><button class="sm big" id="go">START ▶</button></div>
+  </div>
+  <button class="pedal" id="gas">GAS</button>
+</main>
+<div id="rot">🔄<br>Turn your phone sideways<br><small>hold it like a steering wheel</small></div>
+<div id="cover"><div style="font-size:30px;font-weight:900">🏎️ Turbo Pals</div><div id="msg">Type the code on the big screen</div>
+  <input id="code" maxlength="4" autocomplete="off"><button class="big" id="joinBtn">🔑 START ENGINE</button></div>
+<script type="module">
+import { pad } from "./net.js";
+const $ = (id) => document.getElementById(id);
+let link = null, steer = 0, a0 = null, ang = 0, gotMotion = false, btnMode = localStorage.getItem("tp_btns") === "1";
+const st = { g: 0, b: 0, n: 0, l: 0, r: 0 };
+document.body.classList.toggle("btns", btnMode); $("mode").textContent = btnMode ? "Use tilt" : "Use buttons";
+async function start() {
+  const c = $("code").value.trim().toUpperCase(); if (c.length !== 4) { $("msg").textContent = "Code has 4 letters"; return; }
+  try { if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (_) {}
+  try { await document.documentElement.requestFullscreen(); await screen.orientation.lock("landscape"); } catch (_) {}
+  try { await navigator.wakeLock.request("screen"); } catch (_) {}
+  $("rot").classList.add("need");
+  $("msg").textContent = "Connecting to " + c + "…"; $("joinBtn").style.display = "none";
+  link = pad(c, onMsg, (s) => {
+    if (s === "on") { $("cover").style.display = "none"; localStorage.setItem("tp_last", c); }
+    else { $("cover").style.display = "flex"; $("joinBtn").style.display = ""; $("joinBtn").textContent = "Retry";
+      $("msg").textContent = s === "nohost" ? "Screen not found. Check the code." : s === "off" ? "Disconnected." : "Could not connect. Check internet."; }
+  });
+  setTimeout(() => { if (!gotMotion && !btnMode) { btnMode = true; document.body.classList.add("btns"); $("mode").textContent = "Use tilt"; } }, 2500);
+}
+function onMsg(m) {
+  if (m.t === "you") { document.body.style.setProperty("--c", m.color); $("emo").textContent = m.emoji; $("who").textContent = `${m.name}`; }
+  if (m.t === "buzz" && navigator.vibrate) navigator.vibrate(m.ms);
+  if (m.t === "phase") { document.body.classList.toggle("wait", m.p !== "race"); $("go").textContent = m.p === "done" ? "NEXT ▶" : "START ▶"; }
+  if (m.t === "hud") { $("info").textContent = `${m.pos} · LAP ${m.lap}`; $("nbar").style.width = m.n * 100 + "%"; }
+  if (m.t === "full") { $("msg").textContent = "Race is full (4 players)."; $("cover").style.display = "flex"; }
+}
+// tilt steering: angle of gravity in the screen plane, relative to the calibrated neutral
+addEventListener("devicemotion", (e) => {
+  const g = e.accelerationIncludingGravity; if (!g || g.x === null) return; gotMotion = true;
+  ang = Math.atan2(g.y, g.x); if (a0 === null) a0 = ang;
+  let d = Math.atan2(Math.sin(ang - a0), Math.cos(ang - a0));
+  if (!btnMode) { steer = Math.max(-1, Math.min(1, d / 0.6)); if (Math.abs(steer) < 0.06) steer = 0; $("wheel").style.transform = `rotate(${steer * 90}deg)`; }
+});
+$("cal").onclick = () => (a0 = ang);
+$("mode").onclick = () => { btnMode = !btnMode; localStorage.setItem("tp_btns", btnMode ? "1" : "0"); document.body.classList.toggle("btns", btnMode); $("mode").textContent = btnMode ? "Use tilt" : "Use buttons"; steer = 0; };
+// hold buttons (multi-touch)
+const hold = (id, key) => { const b = $(id);
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); st[key] = 1; b.classList.add("on"); navigator.vibrate && navigator.vibrate(10); });
+  const up = () => { st[key] = 0; b.classList.remove("on"); }; b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("lostpointercapture", up); };
+hold("gas", "g"); hold("brake", "b"); hold("nitro", "n"); hold("sl", "l"); hold("sr", "r");
+$("go").onclick = () => link && link.send({ t: "act", a: "go" });
+// send loop: 20x/s when something changed, plus a heartbeat
+let lastS = "", lastT = 0;
+setInterval(() => {
+  if (!link) return;
+  const s = btnMode ? st.r - st.l : steer, m = { t: "in", s: +s.toFixed(2), g: st.g, b: st.b, n: st.n }, k = JSON.stringify(m), now = performance.now();
+  if (k !== lastS || now - lastT > 400) { link.send(m); lastS = k; lastT = now; }
+}, 50);
+$("joinBtn").onclick = start;
+const r = new URLSearchParams(location.search).get("r");
+$("code").value = r || localStorage.getItem("tp_last") || "";
+if (r) $("msg").textContent = "Tap START ENGINE, then hold your phone sideways like a steering wheel";
+</script>
+</body></html>

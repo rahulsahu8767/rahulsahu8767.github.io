@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turbo Pals Rally</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#222;font-family:Fredoka,system-ui,sans-serif;color:#fff;user-select:none}
+#app canvas{display:block}.ui{position:fixed;inset:0;pointer-events:none}.ui *{pointer-events:auto}
+.card{background:rgba(20,16,50,.8);border-radius:18px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+.btn{font:700 22px Fredoka,sans-serif;border:0;border-radius:16px;padding:14px 26px;cursor:pointer;color:#fff;background:#ff4757;box-shadow:0 6px 0 #b02a37}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b02a37}.btn.alt{background:#fff;color:#2a2070;box-shadow:0 6px 0 #b9b0e8}
+.screen{display:none}body[data-phase=menu] #menu,body[data-phase=race] #race,body[data-phase=done] #race,body[data-phase=done] #done{display:block}
+#menu{position:fixed;inset:0;background:linear-gradient(90deg,rgba(15,10,40,.75),rgba(15,10,40,0) 65%)}
+#menu .left{position:absolute;left:4vw;top:7vh;width:min(560px,48vw)}
+h1{font-size:clamp(44px,6vw,92px);margin:0;line-height:.9;font-style:italic;text-shadow:0 6px 0 #b02a37,0 12px 30px rgba(0,0,0,.4)}h1 span{color:#ffc41f}
+.sub{font-size:20px;margin:12px 0 18px}#tracks{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.trk{font:600 17px Fredoka;border:0;border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.9);color:#2a2070;cursor:pointer}.trk.on{background:#ffc41f;outline:3px solid #fff}
+.keys{font-size:14px;opacity:.9;line-height:1.6}
+.join{position:absolute;right:4vw;top:7vh;width:min(320px,30vw);text-align:center}
+.qr{background:#fff;border-radius:14px;padding:8px;margin:8px auto;width:100%;aspect-ratio:1}.qr svg{width:100%;height:100%;display:block}
+.code{font-size:38px;letter-spacing:8px;color:#ffc41f;font-weight:700}.url{font-size:12px;opacity:.8;word-break:break-all}
+.players{display:grid;gap:6px;margin-top:8px}.pl{background:var(--c);border-radius:12px;padding:6px 10px;font-weight:700}.pl.empty{background:rgba(255,255,255,.12);font-weight:500;font-size:14px}
+#me{position:absolute;left:14px;top:14px;display:flex;gap:10px;flex-wrap:wrap;max-width:70vw}
+.mine{display:flex;gap:12px;align-items:center;border-left:6px solid var(--c);min-width:210px}.mine .pos{font-size:44px;font-weight:700;font-style:italic;color:#ffc41f}.mine small{opacity:.85}
+.bar{height:8px;background:rgba(255,255,255,.2);border-radius:5px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#66ccff,#ffc41f)}
+#side{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#map{width:190px;height:190px;background:rgba(20,16,50,.55);border-radius:18px}
+#board{min-width:190px;padding:8px 12px}.row{padding:2px 0;font-size:15px;opacity:.85}.row b{display:inline-block;width:20px;color:var(--c)}.row.me{opacity:1;font-weight:700}
+.mini{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;align-items:center}.mini .qr{width:80px;margin:0;padding:4px;border-radius:8px}.mini .code{font-size:20px;letter-spacing:3px}
+#big{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.5);font-size:clamp(50px,9vw,130px);font-weight:700;font-style:italic;opacity:0;pointer-events:none;text-shadow:0 6px 0 rgba(0,0,0,.35);white-space:nowrap}
+#big.on{animation:big 1.4s ease-out}@keyframes big{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#done{position:fixed;inset:0;background:rgba(10,8,30,.45)}#done .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:26px 40px;min-width:420px}
+#done h2{margin:0 0 12px;font-size:46px;font-style:italic;color:#ffc41f}.res{display:flex;gap:10px;align-items:center;font-size:20px;padding:5px 10px;border-radius:10px;opacity:.85}.res span{margin-left:auto;opacity:.8}.res.me{background:var(--c);opacity:1;font-weight:700}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);opacity:0;transition:.25s;font-size:22px;font-weight:700;pointer-events:none;background:rgba(20,16,50,.8);padding:8px 18px;border-radius:14px}#toast.on{opacity:1}
+</style>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script><script src="vendor/qrcode.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body data-phase="menu">
+<div id="app"></div>
+<div class="ui">
+  <div id="menu" class="screen"><div class="left">
+    <h1>TURBO <span>PALS</span><br>RALLY</h1>
+    <div class="sub">Kart racing · 1–4 players · tilt your phone to steer 🏎️</div>
+    <button class="btn" id="startBtn">🏁 START RACE</button>
+    <div id="tracks"></div>
+    <div class="keys">📱 Phone: tilt = steer · GAS · BRAKE (hold + turn = DRIFT, fills nitro) · NITRO<br>⌨️ Keyboard: P1 arrows + Right-Shift nitro · P2 WASD + Q nitro · Enter = start</div>
+  </div>
+  <div class="join card"><div style="font-size:20px;font-weight:700">📱 Scan = steering wheel</div><div class="qr"></div><div>or code</div><div class="code">····</div><div class="url"></div><div class="players"></div></div></div>
+  <div id="race" class="screen">
+    <div id="me"></div>
+    <div id="side"><canvas id="map" width="190" height="190"></canvas><div id="board" class="card"></div></div>
+    <div class="mini card"><div class="qr"></div><div><div style="font-size:12px">Join</div><div class="code">····</div></div></div>
+  </div>
+  <div id="done" class="screen"><div class="card"><h2>🏁 RACE OVER</h2><div id="results"></div><div style="margin-top:16px;display:flex;gap:10px;justify-content:center">
+    <button class="btn" id="nextBtn">Next ▶</button><button class="btn alt" id="againBtn">Again</button><button class="btn alt" id="menuBtn">Menu</button></div></div></div>
+  <div id="big"></div><div id="toast"></div>
+</div>
+<script type="module" src="racer.js"></script>
+</body></html>
