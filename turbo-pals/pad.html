@@ -6,7 +6,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif;color:#fff;background:#14102e}
 body{--c:#ff4757;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--c);font-weight:800}header .e{font-size:26px}#info{margin-left:auto;font-size:15px}
-main{flex:1;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:10px;padding:10px}
+main{flex:1;display:grid;grid-template-columns:1fr 1.1fr 1fr;grid-template-rows:1.5fr 1fr;grid-template-areas:'brake mid gas' 'brake mid gas';gap:10px;padding:10px;min-height:0}
+#brake{grid-area:brake}#gas{grid-area:gas}.mid{grid-area:mid}#steerBtns{grid-area:steer}
+body.btns main{grid-template-columns:1.25fr 0.9fr 1fr;grid-template-areas:'steer mid gas' 'steer mid brake'}
 .pedal{border:0;border-radius:24px;font-size:26px;font-weight:900;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35)}.pedal.on{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.35);filter:brightness(1.25)}
 #brake{background:#e84a5f}#gas{background:#2ecc71}#nitro{background:linear-gradient(#3db5ff,#2a6cff);height:34%;font-size:22px}
 .mid{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:space-between}
@@ -14,8 +16,8 @@ main{flex:1;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:10px;padding:10
 #wheel::before{content:"";position:absolute;left:50%;top:8%;width:10px;height:42%;background:var(--c);transform:translateX(-50%);border-radius:5px}
 .bar{width:100%;height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#66ccff,#ffc41f)}
 .row{display:flex;gap:8px;width:100%}.row button{flex:1}.sm{border:0;border-radius:12px;padding:8px;font-weight:800;background:#fff;color:#2a2070;font-size:14px}
-#steerBtns{display:none;gap:10px;width:100%}#steerBtns button{flex:1;height:100%}
-body.btns #wheel{display:none}body.btns #steerBtns{display:flex;flex:1}
+#steerBtns{display:none;gap:10px}#steerBtns button{flex:1;font-size:54px}
+body.btns #wheel{display:none}body.btns #steerBtns{display:flex}
 #cover,#rot{position:fixed;inset:0;background:#14102e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;font-size:19px}
 #rot{display:none;z-index:5}@media (orientation:portrait){#rot.need{display:flex}}
 #cover input{font-size:30px;letter-spacing:10px;text-align:center;width:200px;border-radius:14px;border:0;padding:8px;text-transform:uppercase}
@@ -26,10 +28,10 @@ body.btns #wheel{display:none}body.btns #steerBtns{display:flex;flex:1}
 </head><body>
 <header><span class="e" id="emo">🏎️</span><span id="who">Connecting…</span><span id="info"></span></header>
 <main>
+  <div id="steerBtns"><button class="pedal" id="sl" style="background:#5a4ad1">◀</button><button class="pedal" id="sr" style="background:#5a4ad1">▶</button></div>
   <button class="pedal" id="brake">BRAKE<br><small style="font-size:13px">hold + turn = DRIFT</small></button>
   <div class="mid">
     <div id="wheel"></div>
-    <div id="steerBtns"><button class="pedal" id="sl" style="background:#5a4ad1">◀</button><button class="pedal" id="sr" style="background:#5a4ad1">▶</button></div>
     <div class="bar"><i id="nbar"></i></div>
     <button class="pedal" id="nitro" style="width:100%">🔥 NITRO</button>
     <div class="row"><button class="sm" id="mode">Use buttons</button><button class="sm" id="cal">Re-center</button><button class="sm big" id="go">START ▶</button></div>

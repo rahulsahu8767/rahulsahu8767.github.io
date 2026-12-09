@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b1540"><title>Party Pals Controller</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif;color:#fff;background:#1b1540}
+body{--c:#ffc41f;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--c);color:#1d1530;font-weight:800;font-size:18px;flex-shrink:0}header .e{font-size:28px}#hint{margin-left:auto;font-size:13px;font-weight:700;opacity:.8}
+.v{display:none;flex:1;min-height:0;flex-direction:column;padding:12px;gap:10px;overflow:auto}.v.on{display:flex}
+.big{font-size:20px;font-weight:900;border:0;border-radius:18px;padding:16px;background:#ffc41f;color:#3a2a00;box-shadow:0 5px 0 #c99a10}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a10}
+.msg{font-size:24px;font-weight:800;text-align:center;margin:auto 0 10px}
+/* menu */
+.gbtn{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:12px;background:#fff;color:#2a2070;font-weight:800;font-size:19px}.gbtn small{display:block;font-weight:600;font-size:12px;opacity:.7}.gbtn .ge{font-size:36px}
+/* stick */
+#stick{flex-direction:row;padding:0;touch-action:none;overflow:hidden}
+#zone{flex:1.2;position:relative;border-right:2px dashed rgba(255,255,255,.15)}#zone .lbl{position:absolute;left:0;right:0;bottom:10px;text-align:center;opacity:.5;font-weight:700}
+#base{position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.3);transform:translate(-50%,-50%);display:none}
+#knob{position:absolute;left:50%;top:50%;width:66px;height:66px;border-radius:50%;background:var(--c);transform:translate(-50%,-50%)}
+#btns{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px}
+.pb{flex:1;border:0;border-radius:26px;font-size:28px;font-weight:900;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35);touch-action:none}.pb.on{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.35);filter:brightness(1.2)}
+#ba{background:#ff4757;flex:1.6}#bb{background:#3d9bff}
+/* dress */
+.theme{background:linear-gradient(90deg,#ff7ad9,#a66bff);border-radius:16px;padding:10px;text-align:center;font-weight:900;font-size:20px}.theme small{display:block;font-size:13px;font-weight:600}
+.cat{background:rgba(255,255,255,.08);border-radius:14px;padding:8px}.cat b{display:block;margin-bottom:6px;font-size:14px;opacity:.85}
+.opts{display:flex;gap:6px;flex-wrap:wrap}.opt{border:0;border-radius:12px;padding:9px 12px;font-weight:800;background:#fff;color:#2a2070;font-size:15px}.opt.sel{background:#ffc41f;outline:3px solid #fff}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}.sw.sel{border-color:#fff;transform:scale(1.15)}
+/* vote */
+.vrow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;border-left:8px solid var(--pc)}.vrow .nm{font-weight:800;flex:1}
+.st{font-size:30px;border:0;background:none;color:rgba(255,255,255,.25);padding:0 2px}.st.on{color:#ffc41f}
+/* draw */
+#draw{padding:6px;gap:6px}#cv{background:#fff;border-radius:14px;touch-action:none;width:100%;flex:1;min-height:0}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tools .sw{width:30px;height:30px}.tb{border:0;border-radius:10px;padding:7px 10px;font-weight:800}
+#word{font-size:20px;font-weight:900;text-align:center}
+/* guess */
+#gin{font-size:24px;border-radius:14px;border:0;padding:12px;width:100%}#glog{display:flex;flex-direction:column;gap:4px;font-size:16px}
+#cover{position:fixed;inset:0;background:#1b1540;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-size:19px;z-index:9}
+#cover input{font-size:32px;letter-spacing:10px;text-align:center;width:210px;border-radius:14px;border:0;padding:10px;text-transform:uppercase}
+</style>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
+</head><body>
+<header><span class="e" id="emo">🎉</span><span id="who">Party Pals</span><span id="hint"></span></header>
+<div class="v on" id="wait"><div class="msg" id="wmsg">Connecting…</div><button class="big" id="wgo" style="display:none"></button></div>
+<div class="v" id="menu"><div class="msg" style="margin:0" id="mmsg">Pick a game!</div><div id="mlist" style="display:flex;flex-direction:column;gap:10px"></div></div>
+<div class="v" id="stick"><div id="zone"><div id="base"><div id="knob"></div></div><div class="lbl">drag here to move</div></div><div id="btns"><button class="pb" id="ba">A</button><button class="pb" id="bb">B</button></div></div>
+<div class="v" id="dress"><div class="theme" id="dtheme"></div><div id="dcats" style="display:flex;flex-direction:column;gap:8px"></div><button class="big" id="dready">✨ I'm ready!</button></div>
+<div class="v" id="vote"><div class="msg" style="margin:0">⭐ Rate each look!</div><div id="vlist" style="display:flex;flex-direction:column;gap:8px"></div><button class="big" id="vsend">Send votes</button></div>
+<div class="v" id="choose"><div class="msg">✏️ You draw! Pick a word:</div><div id="clist" style="display:flex;flex-direction:column;gap:10px"></div></div>
+<div class="v" id="draw"><div id="word"></div><canvas id="cv"></canvas><div class="tools" id="tools"></div></div>
+<div class="v" id="guess"><div class="msg" style="margin:0" id="ghint">Guess the drawing!</div><input id="gin" placeholder="type your guess" autocomplete="off" autocapitalize="off"><button class="big" id="gsend">Guess!</button><div id="glog"></div></div>
+<div id="cover"><div style="font-size:30px;font-weight:900">🎉 Party Pals</div><div id="msg">Type the code on the big screen</div><input id="code" maxlength="4" autocomplete="off"><button class="big" id="joinBtn">Join</button></div>
+<script type="module">
+import { pad } from "./net.js";
+const $ = (id) => document.getElementById(id);
+let link = null, ui = null;
+const send = (m) => link && link.send(m);
+function view(id) { document.querySelectorAll(".v").forEach((v) => v.classList.toggle("on", v.id === id)); }
+function connect(code) {
+  $("msg").textContent = "Connecting to " + code + "…"; $("joinBtn").style.display = "none";
+  try { navigator.wakeLock.request("screen"); } catch (_) {}
+  link = pad(code, onMsg, (s) => {
+    if (s === "on") { $("cover").style.display = "none"; localStorage.setItem("pp_last_party", code); }
+    else { $("cover").style.display = "flex"; $("joinBtn").style.display = ""; $("joinBtn").textContent = "Retry";
+      $("msg").textContent = s === "nohost" ? "Screen not found. Check the code." : s === "off" ? "Disconnected." : "Could not connect. Check internet."; }
+  });
+}
+function onMsg(m) {
+  if (m.t === "you") { document.body.style.setProperty("--c", m.color); $("emo").textContent = m.emoji; $("who").textContent = m.name; }
+  else if (m.t === "buzz") navigator.vibrate && navigator.vibrate(m.ms);
+  else if (m.t === "ui") show(m);
+  else if (m.t === "gres") { const d = document.createElement("div"); d.textContent = m.msg; d.style.color = m.ok ? "#33d17a" : m.close ? "#ffc41f" : "#fff"; $("glog").prepend(d); if (m.ok) { $("gin").disabled = true; $("gsend").disabled = true; } }
+  else if (m.t === "full") { $("msg").textContent = "Room is full (8 players)."; $("cover").style.display = "flex"; }
+}
+function show(m) {
+  ui = m; $("hint").textContent = "";
+  if (m.ui === "wait") { $("wmsg").textContent = m.msg || "Watch the big screen!"; $("wgo").style.display = m.go ? "" : "none"; $("wgo").textContent = m.go || ""; view("wait"); }
+  if (m.ui === "menu") { $("mmsg").textContent = m.leader ? "👑 You pick the game!" : "The 👑 leader picks the game…";
+    $("mlist").innerHTML = m.games.map((g) => `<button class="gbtn" data-id="${g.id}" ${m.leader ? "" : "disabled style='opacity:.6'"}><span class="ge">${g.emoji}</span><span>${g.name}<small>${g.pad}</small></span></button>`).join("");
+    document.querySelectorAll(".gbtn").forEach((b) => (b.onclick = () => send({ t: "pick", id: b.dataset.id }))); view("menu"); }
+  if (m.ui === "stick") { $("ba").textContent = m.a || "A"; $("bb").textContent = m.b || "B"; $("hint").textContent = m.title || "turn phone sideways"; view("stick"); }
+  if (m.ui === "dress") dressUI(m);
+  if (m.ui === "vote") voteUI(m);
+  if (m.ui === "choose") { $("clist").innerHTML = m.words.map((w, i) => `<button class="big" data-i="${i}">${w}</button>`).join(""); document.querySelectorAll("#clist button").forEach((b) => (b.onclick = () => send({ t: "word", i: +b.dataset.i }))); view("choose"); }
+  if (m.ui === "draw") { $("word").textContent = "Draw: " + m.word; view("draw"); setupCanvas(); }
+  if (m.ui === "guess") { $("ghint").textContent = m.hint || "Guess the drawing!"; $("gin").disabled = false; $("gsend").disabled = false; $("glog").innerHTML = ""; $("gin").value = ""; view("guess"); }
+}
+$("wgo").onclick = () => send({ t: "act", a: "go" });
+// ---------------- joystick
+const st = { x: 0, y: 0, a: 0, b: 0 }; let sid = null, ox = 0, oy = 0;
+const zone = $("zone"), base = $("base"), knob = $("knob");
+zone.addEventListener("pointerdown", (e) => { e.preventDefault(); zone.setPointerCapture(e.pointerId); sid = e.pointerId; const r = zone.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; base.style.left = ox + "px"; base.style.top = oy + "px"; base.style.display = "block"; move(e); });
+zone.addEventListener("pointermove", (e) => { if (e.pointerId === sid) move(e); });
+const release = (e) => { if (e.pointerId !== sid) return; sid = null; st.x = st.y = 0; base.style.display = "none"; knob.style.transform = "translate(-50%,-50%)"; };
+zone.addEventListener("pointerup", release); zone.addEventListener("pointercancel", release);
+function move(e) { const r = zone.getBoundingClientRect(); let dx = e.clientX - r.left - ox, dy = e.clientY - r.top - oy; const d = Math.hypot(dx, dy), R = 60; if (d > R) { dx *= R / d; dy *= R / d; }
+  st.x = +(dx / R).toFixed(2); st.y = +(dy / R).toFixed(2); knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; }
+for (const [id, k] of [["ba", "a"], ["bb", "b"]]) { const b = $(id);
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); st[k] = 1; b.classList.add("on"); navigator.vibrate && navigator.vibrate(12); });
+  const up = () => { st[k] = 0; b.classList.remove("on"); }; b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("lostpointercapture", up); }
+let lastS = "", lastT = 0;
+setInterval(() => { if (!ui || ui.ui !== "stick") return; const m = { t: "in", ...st }, k = JSON.stringify(m), now = performance.now(); if (k !== lastS || now - lastT > 400) { send(m); lastS = k; lastT = now; } }, 50);
+// ---------------- dress up
+let look = {};
+function dressUI(m) {
+  look = { ...(m.pick || {}) };
+  $("dtheme").innerHTML = `Theme: ${m.theme}<small>${m.tip || ""}</small>`;
+  $("dcats").innerHTML = m.cats.map((c) => `<div class="cat"><b>${c.name}</b><div class="opts">${c.items ? c.items.map((it, i) => `<button class="opt" data-c="${c.id}" data-i="${i}">${it}</button>`).join("") : ""}${c.colors ? c.colors.map((h, i) => `<button class="sw" data-c="${c.id}" data-i="${i}" style="background:${h}"></button>`).join("") : ""}</div></div>`).join("");
+  const mark = () => document.querySelectorAll("#dcats [data-c]").forEach((b) => b.classList.toggle("sel", look[b.dataset.c] === +b.dataset.i));
+  document.querySelectorAll("#dcats [data-c]").forEach((b) => (b.onclick = () => { look[b.dataset.c] = +b.dataset.i; mark(); send({ t: "dress", o: look }); navigator.vibrate && navigator.vibrate(8); }));
+  mark(); $("dready").disabled = false; $("dready").textContent = "✨ I'm ready!"; view("dress");
+}
+$("dready").onclick = () => { send({ t: "ready" }); $("dready").textContent = "Ready! Waiting for others…"; $("dready").disabled = true; };
+// ---------------- voting
+let votes = {};
+function voteUI(m) {
+  votes = {}; $("vlist").innerHTML = m.items.map((it) => `<div class="vrow" style="--pc:${it.color}"><span class="nm">${it.emoji} ${it.name}</span>${[1, 2, 3, 4, 5].map((s) => `<button class="st" data-k="${it.k}" data-s="${s}">★</button>`).join("")}</div>`).join("");
+  const paint = () => document.querySelectorAll(".st").forEach((b) => b.classList.toggle("on", (votes[b.dataset.k] || 0) >= +b.dataset.s));
+  document.querySelectorAll(".st").forEach((b) => (b.onclick = () => { votes[b.dataset.k] = +b.dataset.s; paint(); send({ t: "vote", r: votes }); }));
+  $("vsend").disabled = false; $("vsend").textContent = "Send votes"; view("vote");
+}
+$("vsend").onclick = () => { send({ t: "vote", r: votes, done: 1 }); $("vsend").textContent = "Votes sent ✔"; $("vsend").disabled = true; };
+// ---------------- drawing
+const PAL = ["#1d1530", "#ff4757", "#ff8a2b", "#ffc41f", "#33d17a", "#3d9bff", "#a66bff", "#ff7ad9", "#8a5a30", "#ffffff"];
+let col = PAL[0], wid = 0.012, cv = $("cv"), cx = cv.getContext("2d"), pts = [], drawing = false, made = false;
+function setupCanvas() {
+  const r = cv.getBoundingClientRect(); cv.width = r.width * 2; cv.height = r.height * 2; send({ t: "asp", r: +(r.width / r.height).toFixed(3) }); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.lineCap = cx.lineJoin = "round";
+  if (!made) { made = true;
+    $("tools").innerHTML = PAL.map((c) => `<button class="sw" data-col="${c}" style="background:${c}"></button>`).join("") + `<button class="tb" data-w="0.006">•</button><button class="tb" data-w="0.012">●</button><button class="tb" data-w="0.03">⬤</button><button class="tb" id="clr">🗑 Clear</button>`;
+    const mark = () => { document.querySelectorAll("[data-col]").forEach((b) => b.classList.toggle("sel", b.dataset.col === col)); document.querySelectorAll("[data-w]").forEach((b) => (b.style.outline = +b.dataset.w === wid ? "3px solid #ffc41f" : "")); };
+    document.querySelectorAll("[data-col]").forEach((b) => (b.onclick = () => { col = b.dataset.col; mark(); }));
+    document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { wid = +b.dataset.w; mark(); }));
+    $("clr").onclick = () => { cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); send({ t: "clr" }); }; mark(); }
+}
+const norm = (e) => { const r = cv.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(3), +((e.clientY - r.top) / r.height).toFixed(3)]; };
+cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; const p = norm(e); pts = [p[0], p[1], p[0], p[1]]; seg(pts); });
+cv.addEventListener("pointermove", (e) => { if (!drawing) return; const p = norm(e), l = pts.length; seg([pts[l - 2], pts[l - 1], p[0], p[1]]); pts.push(p[0], p[1]); });
+const end = () => { drawing = false; flush(); }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+function seg(s) { cx.strokeStyle = col; cx.lineWidth = wid * cv.width; cx.beginPath(); cx.moveTo(s[0] * cv.width, s[1] * cv.height); for (let i = 2; i < s.length; i += 2) cx.lineTo(s[i] * cv.width, s[i + 1] * cv.height); cx.stroke(); }
+function flush() { if (pts.length >= 4) { send({ t: "st", c: col, w: wid, s: pts }); const l = pts.length; pts = drawing ? [pts[l - 2], pts[l - 1]] : []; } }
+setInterval(() => { if (drawing) flush(); }, 120);
+// ---------------- guessing
+const guess = () => { const v = $("gin").value.trim(); if (!v) return; send({ t: "guess", text: v }); $("gin").value = ""; };
+$("gsend").onclick = guess; $("gin").addEventListener("keydown", (e) => e.key === "Enter" && guess());
+// ---------------- join
+$("joinBtn").onclick = () => { const c = $("code").value.trim().toUpperCase(); if (c.length === 4) connect(c); };
+const r = new URLSearchParams(location.search).get("r");
+$("code").value = r || localStorage.getItem("pp_last_party") || "";
+if (r) connect(r);
+</script>
+</body></html>

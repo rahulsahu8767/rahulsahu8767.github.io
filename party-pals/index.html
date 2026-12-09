@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Party Pals - phone-controller party games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:#fff;user-select:none;background:#1b1540}
+#stage{position:fixed;inset:0}#stage canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.card{background:rgba(25,18,60,.82);border-radius:20px;padding:12px 18px;box-shadow:0 8px 26px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+.btn{font:700 20px Fredoka,sans-serif;border:0;border-radius:16px;padding:12px 24px;cursor:pointer;color:#3a2a00;background:#ffc41f;box-shadow:0 6px 0 #c99a10}
+.screen{display:none}body[data-phase=menu] #menu,body[data-phase=results] #results,body[data-phase=game] #mini{display:block}
+#menu{position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,#ff7ad9 0,transparent 35%),radial-gradient(circle at 80% 80%,#3d9bff 0,transparent 40%),linear-gradient(135deg,#2a1f6a,#1b1540);overflow:auto}
+#menu .wrap{display:flex;gap:28px;padding:4vh 4vw;align-items:flex-start}
+h1{font-size:clamp(44px,6vw,90px);margin:0;line-height:.9;text-shadow:0 6px 0 #7a3cc0}h1 span{color:#ffc41f}
+.sub{font-size:20px;margin:10px 0 18px;opacity:.95}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;flex:1}
+.gcard{font-family:Fredoka;text-align:left;border:0;border-radius:22px;padding:16px;background:rgba(255,255,255,.95);color:#2a2070;cursor:pointer;text-decoration:none;display:block;transition:transform .12s;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.gcard:hover,.gcard.sel{transform:translateY(-4px) rotate(-1deg);outline:4px solid #ffc41f}
+.ge{font-size:54px}.gn{font-size:26px;font-weight:700}.gd{font-size:15px;margin:6px 0;opacity:.9}.gp{font-size:13px;color:#7a3cc0;font-weight:700}
+.join{width:300px;text-align:center;flex-shrink:0}
+.qr{background:#fff;border-radius:14px;padding:8px;margin:8px auto;width:100%;aspect-ratio:1}.qr svg{width:100%;height:100%;display:block}
+.code{font-size:38px;letter-spacing:8px;color:#ffc41f;font-weight:700}.url{font-size:12px;opacity:.8;word-break:break-all}
+.players{display:grid;gap:6px;margin-top:8px}.pl{background:var(--c);color:#1d1530;border-radius:12px;padding:5px 10px;font-weight:700}.pl.empty{background:rgba(255,255,255,.12);color:#fff;font-weight:500;font-size:14px}
+#mini{position:fixed;right:12px;bottom:12px;display:none}#mini .in{display:flex;gap:8px;align-items:center}#mini .qr{width:74px;margin:0;padding:4px;border-radius:8px}#mini .code{font-size:20px;letter-spacing:3px}
+#backBtn{font:600 13px Fredoka;border:0;border-radius:10px;padding:4px 10px;margin-top:4px;cursor:pointer}
+#results{position:fixed;inset:0;background:rgba(15,10,40,.7)}#results .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:440px;text-align:center;padding:26px 36px}
+#resTitle{font-size:38px;font-weight:700;color:#ffc41f;margin-bottom:12px}.res{display:flex;gap:10px;align-items:center;font-size:22px;padding:6px 12px;border-radius:12px;margin:4px 0;background:rgba(255,255,255,.08);border-left:8px solid var(--c)}.res span{margin-left:auto;font-weight:700}
+#big{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(44px,8vw,120px);font-weight:700;opacity:0;pointer-events:none;text-shadow:0 6px 0 rgba(0,0,0,.35);white-space:nowrap;z-index:5}
+#big.on{animation:big 1.6s ease-out}@keyframes big{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);opacity:0;transition:.25s;font-size:20px;font-weight:700;pointer-events:none;background:rgba(25,18,60,.85);padding:8px 18px;border-radius:14px;z-index:6}#toast.on{opacity:1}
+/* shared in-game HUD bits */
+.chips{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;max-width:75vw}.chip{background:rgba(25,18,60,.8);border-left:6px solid var(--c);border-radius:12px;padding:5px 10px;font-weight:700;font-size:17px}.chip.out{opacity:.4;text-decoration:line-through}
+.timer{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:34px;font-weight:700;background:rgba(25,18,60,.8);border-radius:16px;padding:4px 18px}
+.tag{position:absolute;transform:translate(-50%,-100%);font-weight:700;font-size:15px;padding:2px 8px;border-radius:8px;background:var(--c);color:#1d1530;white-space:nowrap}
+</style>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script><script src="vendor/qrcode.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body data-phase="menu">
+<div id="stage"></div><div id="hud"></div>
+<div id="menu" class="screen"><div class="wrap">
+  <div style="flex:1"><h1>PARTY <span>PALS</span></h1><div class="sub">4 party games · up to 8 players · scan once, your phone becomes the controller</div><div id="cards"></div>
+    <div style="margin-top:14px;font-size:14px;opacity:.85">⌨️ No phone? Bumper Brawl and Paint Blast work with WASD + Space/K. Leader phone (👑) can pick games too.</div></div>
+  <div class="join card"><div style="font-size:20px;font-weight:700">📱 Scan to join</div><div class="qr"></div><div>or code</div><div class="code">····</div><div class="url"></div><div class="players"></div></div>
+</div></div>
+<div id="mini" class="card"><div class="in"><div class="qr"></div><div><div style="font-size:12px">Join</div><div class="code">····</div><button id="backBtn">☰ Menu</button></div></div></div>
+<div id="results" class="screen"><div class="card"><div id="resTitle"></div><div id="resRows"></div><button class="btn" id="resBtn" style="margin-top:16px">Back to menu</button></div></div>
+<div id="big"></div><div id="toast"></div>
+<script type="module" src="hub.js"></script>
+</body></html>
