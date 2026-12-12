@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mission 90 · PyReels</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0e1724);--card:light-dark(#fff,#16233a);--ink:light-dark(#122033,#e8eef7);
+--mute:light-dark(#5b6b80,#9fb0c6);--blue:#2f6aa8;--yellow:#ffd43b;--line:light-dark(#dbe4ef,#24364f);--good:#1f9d5b;--bad:#d9433c;--code:light-dark(#0f1b2b,#0a121e)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.top b{flex:1}.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:14px}
+a.btn,button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--blue);color:#fff;text-decoration:none;display:inline-block}
+button.ghost,a.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}button:disabled{opacity:.5;cursor:wait}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card h2{margin:0 0 4px;font-size:19px}.muted{color:var(--mute);font-size:14px}
+.hero{background:linear-gradient(135deg,#1c4a7c,#2f6aa8);color:#fff;border-radius:18px;padding:18px}
+.hero h1{margin:0;font-size:24px}.bar{height:10px;background:#ffffff33;border-radius:9px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yellow)}
+pre{background:var(--code);color:#e8eef7;padding:12px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.45}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ai{border-left:4px solid var(--yellow);padding:4px 12px;margin:10px 0;overflow-wrap:anywhere}
+.task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.task:first-child{border-top:0}
+.task input{width:22px;height:22px;margin-top:3px;accent-color:var(--good)}.task div{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}.grid span{aspect-ratio:1;border-radius:4px;background:var(--line);font-size:9px;display:grid;place-items:center;color:var(--mute)}
+.grid .done{background:var(--good);color:#fff}.grid .now{outline:2px solid var(--yellow)}
+.chat p{margin:6px 0}.me{text-align:right;color:var(--blue)}
+.big{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><b>🎯 Mission 90</b><span class="chip" id="streak">🔥 0</span><a class="ghost btn" href="./">🐍 PyReels</a></div>
+<main id="app">Loading…</main>
+<script>
+const API = "https://pyreels-tutor.rahulsahu-ai.workers.dev/ask";
+const S = JSON.parse(localStorage.getItem("mission90") || "{}");
+S.done ||= {}; S.ticks ||= {}; S.ai ||= {}; S.days ||= [];
+const save = () => localStorage.setItem("mission90", JSON.stringify(S));
+const today = () => new Date().toLocaleDateString("en-CA");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md = t => esc(t).replace(/```(\w*)\n([\s\S]*?)```/g, (_, l, c) => `<pre>${c}</pre>`)
+  .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+let D = [], cur = 1;
+
+async function ask(q, context = "", lesson = "", history = []) {
+  try {
+    const r = await fetch(API, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({q, context, lesson, history})});
+    const j = await r.json(); return j.text || "AI abhi jawab nahi de paya, thodi der baad try karo.";
+  } catch { return "Internet / AI se connect nahi hua. Thodi der baad try karo."; }
+}
+function streak() {
+  let n = 0, d = new Date();
+  if (!S.days.includes(today())) d.setDate(d.getDate() - 1);
+  while (S.days.includes(d.toLocaleDateString("en-CA"))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function mark() { if (!S.days.includes(today())) S.days.push(today()); save(); }
+
+function render() {
+  const day = D[cur - 1], k = "d" + cur, t = S.ticks[k] ||= {};
+  const doneN = Object.keys(S.done).length;
+  document.getElementById("streak").textContent = "🔥 " + streak();
+  const focus = {code: "📖 Apna code samjho (30 min)", concept: "💡 Naya concept (30 min)",
+                 interview: "🎤 Interview sawaal (30 min)", mock: "🧑‍💼 Mock interview (30-60 min)"}[day.kind];
+  let body = "";
+  if (day.kind === "code") body = `<p class="muted">${esc(day.snip.file)} · ye tere bot ka asli code hai</p><pre>${esc(day.snip.code)}</pre>`;
+  if (day.kind === "interview") body = `<p class="big">“${esc(day.title)}”</p><p class="muted">Pehle khud bolo/likho, fir AI se feedback lo.</p>
+    <textarea id="ans" placeholder="Apna jawab yahan likho ya 🎙️ se bolo..."></textarea>
+    <div class="row"><button onclick="mic('ans','hi-IN')">🎙️ Bolo</button><button onclick="feedback()">✅ Feedback do</button></div>`;
+  if (day.kind === "mock") body = `<div class="chat" id="chat"></div><textarea id="ans" placeholder="Jawab..."></textarea>
+    <div class="row"><button onclick="mock()">${(S.ai[k + "mock"] || []).length ? "➡️ Jawab bhejo" : "▶️ Interview shuru"}</button><button class="ghost" onclick="mic('ans','en-IN')">🎙️ Bolo</button></div>`;
+  const aiBox = id => S.ai[k + id] ? `<div class="ai">${md(S.ai[k + id])}</div>` : "";
+  const tasks = [
+    ["focus", focus, `<b>${esc(day.title)}</b>`],
+    ["eng", "🗣️ English 10 min", `Topic: <b>${esc(day.english)}</b><br><textarea id="eng" placeholder="🎙️ dabao aur English mein bolo, ya likho...">${esc(S.ai[k + "engtxt"] || "")}</textarea>
+      <div class="row"><button onclick="mic('eng','en-IN')">🎙️ Bolo</button><button onclick="english()">✍️ English check</button></div>${aiBox("eng")}`],
+    ["jobs", `💼 ${day.jobs} jobs pe apply`, `<a class="ghost btn" target="_blank" href="https://mail.google.com/mail/u/0/#search/subject%3A%22new+jobs+for+you%22">Job mail kholo</a>`],
+    ["wa", `📲 ${day.wa} business ko WhatsApp (apne haath se)`, `<a class="ghost btn" target="_blank" href="https://mail.google.com/mail/u/0/#search/WhatsApp+leads">Lead report kholo</a>`],
+  ];
+  if (day.extra) tasks.push(["extra", "📝 Aaj ka extra", esc(day.extra)]);
+  document.getElementById("app").innerHTML = `
+  <section class="hero"><h1>Day ${cur} / 90 · Week ${day.week}</h1>
+    <div>Bas 45 minute. Thaka hai toh sirf pehla kaam kar — zero wala din nahi hona chahiye. 💪</div>
+    <div class="bar"><i style="width:${doneN / 90 * 100}%"></i></div><small>${doneN} din poore</small></section>
+  <div class="card"><h2>${focus}</h2>${body}
+    ${day.kind === "code" || day.kind === "concept" ? `<div class="row"><button onclick="explain()">🧠 Hindi mein samjhao</button><button class="ghost" onclick="quiz()">❓ 5 sawaal do</button></div>` : ""}
+    ${aiBox("exp")}${aiBox("quiz")}${S.ai[k + "quiz"] ? `<textarea id="qa" placeholder="1) ...  2) ...  apne jawab likho"></textarea><div class="row"><button onclick="check()">✅ Check karo</button></div>` : ""}${aiBox("check")}${aiBox("fb")}
+  </div>
+  <div class="card"><h2>Aaj ki list</h2>${tasks.map(([id, h, b]) => `<label class="task"><input type="checkbox" ${t[id] ? "checked" : ""} onchange="tick('${id}',this.checked)"><div><b>${h}</b><br>${b}</div></label>`).join("")}
+    <div class="row"><button onclick="finish()" ${t.focus ? "" : "disabled"}>🏁 Day ${cur} complete</button></div>
+    <p class="muted">Pehla kaam (focus) tick hote hi din complete kar sakte ho.</p></div>
+  <div class="card"><h2>90 din</h2><div class="grid">${D.map(x => `<span class="${S.done["d" + x.day] ? "done" : ""} ${x.day === cur ? "now" : ""}" onclick="go(${x.day})">${x.day}</span>`).join("")}</div>
+    <p class="muted">Kisi bhi din pe click karke dekh sakte ho. Week 1-4: apna code · 5-8: concepts + code · 9-13: interview prep · har 7th din mock interview.</p></div>`;
+  if (day.kind === "mock") drawChat();
+}
+function tick(id, v) { (S.ticks["d" + cur] ||= {})[id] = v; if (v) mark(); save(); render(); }
+function go(n) { cur = n; render(); scrollTo(0, 0); }
+function finish() { S.done["d" + cur] = today(); mark(); save(); confetti();
+  cur = Math.min(90, (D.find(x => !S.done["d" + x.day]) || {day: 90}).day); setTimeout(render, 900); }
+function confetti() { const a = document.createElement("div"); a.textContent = "🎉 Shabaash! Day complete!";
+  a.style = "position:fixed;inset:40% 0 auto;text-align:center;font-size:28px;font-weight:800;z-index:9"; document.body.append(a); setTimeout(() => a.remove(), 1400); }
+async function run(btn, key, fn) { const b = event?.target; if (b) { b.disabled = true; b.textContent = "⏳ soch raha hai..."; }
+  S.ai["d" + cur + key] = await fn(); mark(); save(); render(); }
+const ctx = () => { const d = D[cur - 1]; return d.kind === "code" ? `${d.snip.what}\n\n${d.snip.code}` : d.title; };
+function explain() { const d = D[cur - 1];
+  run(0, "exp", () => d.kind === "code"
+    ? ask("Ye code mere apne bot ka hai. Isko line by line simple Hinglish mein samjhao: ye kya karta hai, kyun, kaunse Python concepts use hue (har concept 1 line mein). End mein heading 'Interview mein aise bolo:' ke neeche 3 line ka English jawab do.", ctx(), d.title)
+    : ask(`Topic: ${d.title}. Simple Hinglish mein samjhao (zero se), ek chhota Python example do, batao mere bots (YouTube automation, Job Finder, Lead Machine) mein ye kahan use hota hai, aur end mein ek 10-minute ka mini task do.`, "", d.title)); }
+function quiz() { run(0, "quiz", () => ask("Is topic/code par 5 chhote sawaal pucho (1 se 5 numbered), aasan se thoda mushkil. Answers abhi mat batana.", ctx(), D[cur - 1].title)); }
+function check() { const a = document.getElementById("qa").value.trim(); if (!a) return;
+  run(0, "check", () => ask(`Sawaal the:\n${S.ai["d" + cur + "quiz"]}\n\nMere jawab:\n${a}\n\nHar jawab check karo (✅/❌), galat ho toh sahi jawab simple mein batao, aur end mein score /5 do.`, ctx(), D[cur - 1].title)); }
+function feedback() { const a = document.getElementById("ans").value.trim(); if (!a) return;
+  run(0, "fb", () => ask(`Interview question: "${D[cur - 1].title}"\nMera jawab: ${a}\n\nMain fresher hoon (B.Tech CSE 2026, AI automation projects: YouTube automation bots, Job Finder, Lead Machine). Mere jawab ko /10 do, kya achha tha, kya missing tha, fir ek better model answer do (English mein, jo interview mein bol sakun), aur 2 tips Hinglish mein.`)); }
+function english() { const a = document.getElementById("eng").value.trim(); if (!a) return; S.ai["d" + cur + "engtxt"] = a;
+  run(0, "eng", () => ask(`Maine English practice ke liye ye bola/likha (topic: ${D[cur - 1].english}):\n"${a}"\n\nMeri English check karo: galtiyan simple Hinglish mein batao, poora sahi aur natural version English mein likho, aur 2 chhote tips do. Pyaar se, daanto mat.`)); }
+function drawChat() { const h = S.ai["d" + cur + "mock"] || [];
+  document.getElementById("chat").innerHTML = h.map(m => `<p class="${m.role === "user" ? "me" : ""}">${m.role === "user" ? "🙋 " : "🧑‍💼 "}${md(m.content)}</p>`).join(""); }
+async function mock() { const k = "d" + cur + "mock", h = S.ai[k] ||= [], a = document.getElementById("ans").value.trim();
+  const sys = "Tum ek friendly HR + technical interviewer ho, fresher role 'Junior AI Automation Developer' ke liye. Candidate Rahul: B.Tech CSE 2026, projects = YouTube automation bots (Python, GitHub Actions, YouTube API), Job Finder bot, Lead Machine (leads + demo websites + email). Ek time pe sirf EK sawaal pucho (English mein, simple). Har jawab par 1 line feedback Hinglish mein do, fir agla sawaal. 6 sawaal ke baad interview khatam karo aur final report do: score /10, 3 strong points, 3 improve points (Hinglish).";
+  if (h.length && !a) return;
+  const b = event.target; b.disabled = true; b.textContent = "⏳ ...";
+  const asked = h.filter(m => m.role === "assistant").length;
+  const q = h.length ? `Mera jawab: ${a}\n\n[Tum interviewer ho. Ab tak ${asked} sawaal hue. ${asked >= 6 ? "Ab interview khatam karo aur final report do." : "1 line feedback, fir agla sawaal."}]`
+                     : `[${sys}]\n\nInterview shuru karo: pehle 1 line welcome, fir pehla sawaal.`;
+  const r = await ask(q, sys, "Mock interview", h.slice(-6));
+  h.push({role: "user", content: a || "(start)"}, {role: "assistant", content: r}); mark(); save(); render(); }
+function mic(id, lang) { const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return alert("Is browser mein mic typing nahi hai. Chrome use karo ya keyboard ka 🎙️ dabao.");
+  const r = new R(); r.lang = lang; r.continuous = true; r.interimResults = false; const el = document.getElementById(id);
+  const b = event.target; b.textContent = "⏹️ Rok do"; b.onclick = () => r.stop();
+  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) el.value += (el.value ? " " : "") + e.results[i][0].transcript; };
+  r.onend = () => { b.textContent = "🎙️ Phir bolo"; b.onclick = () => mic(id, lang); }; r.start(); }
+fetch("data/mission.json").then(r => r.json()).then(j => { D = j.days;
+  cur = (D.find(x => !S.done["d" + x.day]) || {day: 90}).day; render(); });
+</script>
+</body>
+</html>
